@@ -15,8 +15,6 @@ _none logged yet_
 
 ## Ideas
 - [ ] (Claude, 2026-11-21) Wound conditions beyond the tokens (Severely/Fatally Wounded extra penalties, Bodily Harm/Disaster tables), the Bleeding condition's duration, and SP spent adding a BT are not automated.
-- [ ] Remove item qty from the compendium.
-- [ ] Weapon size/style should track values. Instead of free input, a dropdown list of all combinations of size (light, balanced, heavy) and style (melee, mid-range, and projectile). They're listed as one string of characters, but each property is tracked separately; e.g. a weapon listed as "balanced mid-range" has both the balanced and mid-range properties. Use title capitalization.
 
 ## Watch (untested)
 - [ ] (Claude, 2026-11-23) Version 4 layout (item row with Qty at the right, Charges/REMOVE inside the item, drop Carried row, SAVE/EDIT buttons, labelled attack Cost) is tested in jsdom only, not seen in a real browser; check on a phone.

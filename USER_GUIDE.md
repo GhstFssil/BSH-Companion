@@ -55,6 +55,8 @@ Sheets save automatically. The sheet has nine tabs:
 
 **Attacks.** Every attack has a name, a cost (such as `2 AP`), an Attack Dmg formula, a range, a damage type and an effect. Your character's own attacks are on the ABILITIES tab (every character starts with **Unarmed Strike**) and are always in the Actions menu. A weapon's attacks are on its item card, under **ADD ATTACK**; they appear in the Actions menu only while the weapon is in your hand, and a **Two-handed** weapon must be in both hands. Older weapons were converted to one attack named after the weapon.
 
+**Size/Style.** A weapon's Size/Style is picked from a list: Light, Balanced or Heavy, with Melee, Mid-Range or Projectile (for example **Balanced Mid-Range**).
+
 **Loading.** Give a weapon a **Load Cost** (such as `5 AP`) and, if it uses ammunition, the **Ammo** item's name (such as `Crossbow Bolt`). While it is in your hand, the Actions menu has **Load: &lt;weapon&gt;**: it spends the cost, uses up 1 of that ammo and marks the weapon loaded, all at once. Tick **Needs loading** on any attack that fires it: that attack shows **LOAD FIRST** until you load, and making the attack empties the weapon again. Loading is refused, with nothing spent, if you have none of the ammo left. A weapon stays loaded until it is fired.
 
 **Item buffs.** Each item has an ITEM BUFFS card: pick a talent or skill, enter an amount (negatives allowed), then tick **Hold** (active while in a hand) and/or **Wear** (active on the body). If neither is ticked, the buff is active whenever you carry the item.
@@ -66,7 +68,7 @@ Sheets save automatically. The sheet has nine tabs:
 **Compendium.** A compendium is your own library of things you make once and then copy onto sheets: items, mobs, abilities, attacks and custom actions. **COMPENDIUM** on the home screen lists yours; **NEW COMPENDIUM** makes one (you can have several). It opens like a sheet with four tabs:
 
 - **INFO**: its name, what is in it, and DELETE COMPENDIUM.
-- **ITEMS**: items, made the same way as on a sheet (weapons, attacks, magic, buffs). The quantity and charges are what a copy starts with.
+- **ITEMS**: items, made the same way as on a sheet (weapons, attacks, magic, buffs). They have no quantity: you choose how many when you add or give a copy. Charges are what a copy starts with.
 - **MOBS**: enemies and other NPCs. **ADD MOB** opens a new mob as a sheet; **MAKE MOB** turns one of your characters into a mob (its items become compendium items it always carries). **COPY** duplicates a mob.
 - **ABILITIES**: abilities, attacks and custom actions.
 

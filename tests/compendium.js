@@ -39,7 +39,8 @@ async function scenario(label, makeAs) {
   const weaponCb = R.d.querySelectorAll('#panel-items [aria-label="Weapon"]')[0];
   weaponCb.checked = true; weaponCb.dispatchEvent(new R.w.Event('change', { bubbles: true })); await wait(20);
   ok(!buttons(R, /^LEFT HAND$|^RIGHT HAND$|^GIVE$/).length, P('no hand or GIVE buttons on compendium items'));
-  await addItem('Arrow'); R.setv(R.d.querySelectorAll('#panel-items [aria-label="Quantity"]')[1], 5);
+  await addItem('Arrow');
+  ok(!R.d.querySelector('#panel-items [aria-label="Quantity"]') && !buttons(R, /^[-+]1$/).length, P('compendium items have no quantity'));
   B = await saved();
   ok(B.data.items.length === 2 && B.data.items[0].weapon && B.data.items[0].attacks.length === 1 && B.data.items.every((x) => x.cid), P('items are saved with ids; the weapon has an attack'));
 
@@ -129,8 +130,8 @@ async function scenario(label, makeAs) {
   // give an item from it
   await waitFor(() => R.$('ccTo') && [...R.$('ccTo').options].some((o) => /Hero/.test(o.textContent)));
   R.$('ccItem').value = B.data.items[1].cid; R.$('ccItem').dispatchEvent(new R.w.Event('change'));
-  ok(R.$('ccQty').value === '5', P('the quantity starts at the compendium item\'s'));
-  R.$('ccTo').value = hero.id; R.click(R.$('ccGive'));
+  ok(R.$('ccQty').value === '1', P('the quantity starts at 1'));
+  R.setv(R.$('ccQty'), 5); R.$('ccTo').value = hero.id; R.click(R.$('ccGive'));
   await waitFor(() => /Gave 5 Arrow to Hero/.test(R.$('ccMsg').textContent));
   ok(/Gave 5 Arrow to Hero/.test(R.$('ccMsg').textContent), P('GIVE ITEM sends it to a player\'s character'));
   const gifts = await bS.pendingGifts();

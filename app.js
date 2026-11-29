@@ -637,7 +637,7 @@
       // weapon fields: its properties, plus one attack (more can be added on the sheet)
       const GIVE_W = WEAPON_PROPS.filter(([k]) => k !== 'effect').concat([['cost', 'Attack Cost'], ['dmg', 'Attack Dmg'], ['range', 'Range'], ['damage', 'Dmg Type'], ['effect', 'Effect']]);
       const wf = {}, wbox = h('div', { class: 'wpgrid', hidden: true }, GIVE_W.map(([k, label]) => {
-        wf[k] = k === 'effect' ? h('textarea', { id: 'giveW' + k, 'aria-label': 'Weapon ' + label, placeholder: label }) : h('input', { type: 'text', id: 'giveW' + k, maxlength: '200', 'aria-label': 'Weapon ' + label, placeholder: label, autocomplete: 'off' });
+        wf[k] = k === 'size' ? sizeSelect('', 'Weapon ' + label, null, 'giveWsize') : k === 'effect' ? h('textarea', { id: 'giveW' + k, 'aria-label': 'Weapon ' + label, placeholder: label }) : h('input', { type: 'text', id: 'giveW' + k, maxlength: '200', 'aria-label': 'Weapon ' + label, placeholder: label, autocomplete: 'off' });
         return k === 'effect' ? h('div', { class: 'wp-wide' }, wf[k]) : wf[k];
       }));
       fl[1].cb.addEventListener('change', () => { wbox.hidden = !fl[1].cb.checked; });
@@ -662,7 +662,7 @@
           const mp = fl[2].cb.checked ? cleanMagic({ type: mf.type.value, attunement: mf.attunement.value, maxCharges: mf.maxCharges.value, effect: mf.effect.value, spellbook: mf.spellbook.checked }) : {};
           await backend.giveItem(null, to.ch.id, { name: name.value.trim(), qty: n, charges: mp.maxCharges === '' || mp.maxCharges == null ? null : mp.maxCharges, desc: desc.value, magicProps: mp,
             wearable: fl[0].cb.checked, weapon: fl[1].cb.checked, magic: fl[2].cb.checked,
-            weaponProps: fl[1].cb.checked ? cleanWeapon(Object.fromEntries(WEAPON_PROPS.map(([k]) => [k, wf[k].value]))) : {},
+            weaponProps: fl[1].cb.checked ? (() => { const o = cleanWeapon(Object.fromEntries(WEAPON_PROPS.map(([k]) => [k, wf[k].value]))); return setSizeStyle(o, o.size); })() : {},
             attacks: fl[1].cb.checked ? attacksFor(name.value.trim(), null, { cost: wf.cost.value, dmg: wf.dmg.value, range: wf.range.value, damage: wf.damage.value }) : [] });
           msg.textContent = 'Gave ' + n + ' ' + name.value.trim() + ' to ' + (to.ch.info.name || 'Unnamed character') + '.';
           name.value = ''; desc.value = ''; qty.value = '1'; mbox.hidden = true; ['type', 'attunement', 'maxCharges', 'effect'].forEach((k) => { mf[k].value = ''; }); mf.spellbook.checked = false; fl.forEach((f) => { f.cb.checked = false; }); wbox.hidden = true; GIVE_W.forEach(([k]) => { wf[k].value = ''; });
@@ -3506,7 +3506,7 @@
         : [h('option', { value: '', text: 'Nothing of that kind in it yet' })]));
       qtyFld.hidden = kindSel.value !== 'items'; syncQty();
     };
-    const syncQty = () => { const p = pick(), e = p && p.list.find((x) => x.cid === entSel.value); qty.value = e && kindSel.value === 'items' ? String(effQty(e) || 1) : '1'; };
+    const syncQty = () => { const p = pick(), e = p && p.list.find((x) => x.cid === entSel.value); qty.value = '1'; };   // a compendium item has no quantity: a copy starts at 1 unless you say otherwise
     bookSel.addEventListener('change', fill); kindSel.addEventListener('change', fill); entSel.addEventListener('change', syncQty);
     const add = h('button', { class: 'btn', type: 'button', id: 'cpAdd', text: 'ADD', onclick: () => {
       const p = pick(), e = p && p.list.find((x) => x.cid === entSel.value), kind = kindSel.value;
@@ -3806,7 +3806,7 @@
       const toSel = h('select', { id: 'ccTo', 'aria-label': 'Give to which character' }, h('option', { value: '', text: people.length ? 'Give to...' : 'No characters here yet' }),
         ...people.map((r) => h('option', { value: r.ch.id, text: (r.ch.info.name || 'Unnamed character') + (r.ch.isNpc ? ' (NPC)' : ' (' + r.owner + ')') })));
       const iq = h('input', { type: 'number', id: 'ccQty', class: 'num', min: '1', max: '9999', step: '1', 'aria-label': 'How many' });
-      const syncQ = () => { const it = d.items.find((x) => x.cid === itemSel.value); iq.value = String(it ? Math.max(1, Math.floor(effQty(it)) || 1) : 1); };
+      const syncQ = () => { const it = d.items.find((x) => x.cid === itemSel.value); iq.value = '1'; };   // compendium items have no quantity
       itemSel.addEventListener('change', syncQ); syncQ();
       const giveGo = h('button', { class: 'btn', type: 'button', id: 'ccGive', text: 'GIVE ITEM', disabled: !d.items.length, onclick: async () => {
         const it = d.items.find((x) => x.cid === itemSel.value), to = people.find((r) => r.ch.id === toSel.value), n = Math.floor(Number(iq.value));
@@ -4291,6 +4291,22 @@
   // Weapon properties (all free text). Its attacks are a list of their own (it.attacks), as on the character (ch.attacks).
   // Load Cost (e.g. "5 AP") makes a Load action; Ammo names the item one Load uses up (none if blank).
   const WEAPON_PROPS = [['type', 'Type'], ['size', 'Size/Style'], ['weight', 'Weight'], ['cr', 'CR'], ['loadCost', 'Load Cost'], ['ammo', 'Ammo'], ['effect', 'Effect']];
+  // Size/Style: one of the 9 combinations of size (Light, Balanced, Heavy) and style (Melee, Mid-Range, Projectile).
+  // Kept as the combined text in `size` (e.g. "Balanced Mid-Range") and as two separate properties, `sizeClass` and `style`.
+  const W_SIZES = ['Light', 'Balanced', 'Heavy'], W_STYLES = ['Melee', 'Mid-Range', 'Projectile'];
+  const W_COMBOS = W_SIZES.flatMap((a) => W_STYLES.map((b) => a + ' ' + b));
+  const parseSizeStyle = (txt) => {
+    const t = String(txt || '').toLowerCase();
+    const sizeClass = W_SIZES.find((x) => new RegExp('\\b' + x.toLowerCase() + '\\b').test(t)) || '';
+    const style = /mid[\s-]?range/.test(t) ? 'Mid-Range' : /\bmelee\b/.test(t) ? 'Melee' : /\bprojectile\b/.test(t) ? 'Projectile' : '';
+    return { sizeClass, style };
+  };
+  // Sets size, sizeClass and style together. Text that names both a size and a style becomes the matching option; other text is kept as typed.
+  const setSizeStyle = (wp, txt) => {
+    const raw = String(txt == null ? '' : txt).trim(), p = parseSizeStyle(raw);
+    wp.size = p.sizeClass && p.style ? p.sizeClass + ' ' + p.style : raw; wp.sizeClass = p.sizeClass; wp.style = p.style;
+    return wp;
+  };
   const cleanWeapon = (w) => { const o = {}; WEAPON_PROPS.forEach(([k]) => { o[k] = w && w[k] != null ? String(w[k]).slice(0, 1000) : ''; }); return o; };
   // An attack: name, cost ("2 AP"), Attack Dmg formula, range, damage type, effect; needsLoad (weapon attacks) means the weapon must be loaded
   const ATTACK_FIELDS = [['name', 'Name', 60], ['cost', 'Cost', 20], ['dmg', 'Attack Dmg', 100], ['range', 'Range', 60], ['damage', 'Dmg Type', 60], ['effect', 'Effect', 1000]];
@@ -4319,6 +4335,7 @@
     it.attacks = attacksFor(it.name, it.attacks, wp);
     LEGACY_ATTACK.forEach((k) => { delete wp[k]; });
     if (typeof it.twoHanded !== 'boolean') it.twoHanded = /\b(2|two)[ -]hand/i.test(String(wp.effect || '') + ' ' + String(wp.size || ''));
+    setSizeStyle(wp, wp.size);
     if (!it.uid) it.uid = uuid();
     it.loaded = it.loaded === true;
     return it;
@@ -4415,8 +4432,8 @@
     } });
     const acts = h('div', { class: 'iact' },
       chargesIn ? h('label', { class: 'chg', 'data-keep': '1' }, h('small', { text: 'CHARGES' }), chargesIn) : null,
-      keep(h('button', { class: 'btn', type: 'button', text: '-1', 'aria-label': 'Remove one', onclick: () => setQty(effQty(it) - 1) })),
-      keep(h('button', { class: 'btn', type: 'button', text: '+1', 'aria-label': 'Add one', onclick: () => setQty(effQty(it) + 1) })),
+      cur.book ? null : keep(h('button', { class: 'btn', type: 'button', text: '-1', 'aria-label': 'Remove one', onclick: () => setQty(effQty(it) - 1) })),
+      cur.book ? null : keep(h('button', { class: 'btn', type: 'button', text: '+1', 'aria-label': 'Add one', onclick: () => setQty(effQty(it) + 1) })),
       cur.book || it.loot ? null : HANDS.map((x) => keep(handBtn(x))),
       it.wearable && !cur.book && !it.loot ? keep(h('button', { class: 'btn', type: 'button', text: 'BODY', 'aria-pressed': String(!!it.eqB), onclick: () => {
         it.eqB = !it.eqB; if (it.eqB) { it.eqL = false; it.eqR = false; }   // any number of things on the body, but not also in a hand
@@ -4446,7 +4463,7 @@
     };
     const line = h('div', { class: 'iline' }, chev, name,
       h('span', { class: 'htag', text: it.loot ? 'LOOT' : held, title: it.loot ? 'Loot: not carried, so never used or equipped' : HANDS.filter(([k]) => it[k]).map((x) => x[1]).join(' and ') }),
-      qtyIn);
+      cur.book ? h('span') : qtyIn);   // compendium items have no quantity: you choose how many when adding or giving a copy
     if (it.loot) card.classList.add('loot');
     chev.addEventListener('click', () => setOpen(!cur.itemOpen.has(it)));
     line.addEventListener('click', (e) => { if (e.target === line) setOpen(!cur.itemOpen.has(it)); });   // the empty part of the line
@@ -4479,12 +4496,23 @@
       h('label', { class: 'chk' }, spell, h('span', { text: 'Spellbook' })),
       h('div', { class: 'wp-wide' }, field('Effect', area('items.' + i + '.magicProps.effect', 'Magic Effect')))));
   }
+  // The Size/Style dropdown: none, the 9 combinations, and an old typed value that matches none of them (kept until changed)
+  function sizeSelect(value, label, onPick, id) {
+    const v = String(value || '');
+    const opts = [['', '-']].concat(W_COMBOS.map((x) => [x, x]));
+    if (v && !W_COMBOS.includes(v)) opts.push([v, v + ' (old)']);
+    const sel = h('select', Object.assign({ 'aria-label': label }, id ? { id } : {}), opts.map(([val, text]) => h('option', { value: val, text })));
+    sel.value = v;
+    if (onPick) ['change', 'input'].forEach((ev) => sel.addEventListener(ev, () => onPick(sel.value)));
+    return sel;
+  }
   function weaponCard(i) {
     const it = cur.ch.items[i];
     if (!it.weaponProps || typeof it.weaponProps !== 'object') it.weaponProps = {};
     fixWeapon(it);
     const fld = ([k, label]) => {
       const path = 'items.' + i + '.weaponProps.' + k;
+      if (k === 'size') return field(label, sizeSelect(it.weaponProps.size, 'Weapon ' + label, (v) => { setSizeStyle(it.weaponProps, v); touch(); }));
       return k === 'effect' ? h('div', { class: 'wp-wide' }, field(label, area(path, 'Weapon ' + label)))
         : field(label, txtIn(path, 'Weapon ' + label, 200));
     };
@@ -4614,11 +4642,11 @@
     const bk = !!cur.book, canAdd = !cur.viewOnly || cur.qmItems;
     return [
       sec('Items'),
-      bk ? h('p', { class: 'hint', text: 'Items kept in this compendium. Quantity and charges are what a copy starts with.' }) : null,
+      bk ? h('p', { class: 'hint', text: 'Items kept in this compendium. Charges are what a copy starts with; how many is chosen when you add or give a copy.' }) : null,
       note ? h('p', { class: 'msg', role: 'status', text: note }) : null,
       bk ? null : h('p', { class: 'note hands', id: 'handsLine', text: 'Left hand: ' + inHand(HANDS[0]) + '  ·  Right hand: ' + inHand(HANDS[1]) + '  ·  Body: ' + (cur.ch.items.filter((t) => t.eqB).map(itemLabel).join(', ') || 'nothing') }),
       bk ? null : (() => { const l = BSH.itemBuffs(cur.ch).list; return l.length ? h('p', { class: 'note hands', id: 'itemBuffLine', text: 'Item buffs: ' + l.map((b) => buffName(b) + ' ' + signedAmt(b.amt)).join(', ') }) : null; })(),
-      cur.ch.items.length ? h('div', { class: 'iline ihead' }, h('span'), h('span', { text: 'Item' }), h('span'), h('span', { text: 'Qty' })) : null,
+      cur.ch.items.length ? h('div', { class: 'iline ihead' }, h('span'), h('span', { text: 'Item' }), h('span'), h('span', { text: bk ? '' : 'Qty' })) : null,
       list,
       h('button', { class: 'btn small', type: 'button', text: 'ADD ITEM', onclick: () => {
         cur.ch.items.push({ name: '', qty: null, charges: null, desc: '', wearable: false, weapon: false, magic: false, buffs: [], weaponProps: {}, magicProps: {} }); touch(); rebuild('items');
