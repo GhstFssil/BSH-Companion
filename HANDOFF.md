@@ -15,12 +15,11 @@ BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supaba
 - Nothing mid-flight.
 
 ## Decisions
-- Ricky (2026-11-28): do only the two quick fixes now; ability automation, magic items and wound conditions wait for a later date.
+- Ricky (2026-11-28): do only the two quick fixes now; ability automation, magic items and wound conditions were removed from the backlog (2026-11-29); he'll bring them back later.
 - Ricky (2026-11-23 and earlier): see README release sections; unreviewed assumptions for Releases 4 and 5 still stand (Undo restores whole snapshots, QM column needs 1000px+, floor/ceiling on totals, etc.).
 
 ## Next steps
 1. Publish when Ricky says so: merge `main` into `next`, bump to version 5 (`APP_VERSION`, cache `bloodsoup-v61`), push `next` to `main`. No `campaigns.sql` re-run needed for these changes.
-2. Magic items track needs Ricky's numbers first: attunement time, how charges recover, any attunement cap.
 
 ## Gotchas
 - `waitFor` in tests/h.js does not await async predicates (a Promise counts as true): use an `until` helper for server checks.

@@ -4,17 +4,12 @@ Format: `- [ ] (who, YYYY-MM-DD) short description; where/how to reproduce`
 
 ## Release plan (agreed 2026-11-22)
 - Releases 4 and 5 (mobs and sheet cleanup; running the table): published together as version 4 on 2026-11-23.
-- Release 6+, rules automation: magic items track, then all-abilities track (blank descriptions first), with the wound-conditions idea.
 
 ## Bugs
 _none logged yet_
 
-## Tracks
-- [ ] (Ricky, 2026-11-21) Give mechanics to all abilities: go through every ability (class, totem, talent) and automate its effect where it is text only. Covers filling in the blank descriptions (Gary's Meat Matron, Spell Duelist) first.
-- [ ] (Ricky, 2026-11-21) Create mechanics for magic items, namely attunement, charge recovery, and spellcasting.
-
 ## Ideas
-- [ ] (Claude, 2026-11-21) Wound conditions beyond the tokens (Severely/Fatally Wounded extra penalties, Bodily Harm/Disaster tables), the Bleeding condition's duration, and SP spent adding a BT are not automated.
+_none logged yet_
 
 ## Watch (untested)
 - [ ] (Claude, 2026-11-23) Version 4 layout (item row with Qty at the right, Charges/REMOVE inside the item, drop Carried row, SAVE/EDIT buttons, labelled attack Cost) is tested in jsdom only, not seen in a real browser; check on a phone.
