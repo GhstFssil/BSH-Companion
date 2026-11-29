@@ -30,3 +30,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-11-23 17:22 | v4 | Published Releases 4 and 5 as version 4 (APP_VERSION 4, cache bloodsoup-v60); campaigns.sql must be re-run
 - 2026-11-28 22:20 | next | Compendium items have no quantity (copies and gifts start at 1); weapon Size/Style is a dropdown of the 9 size x style combinations, stored as size plus sizeClass and style; old values converted
 - 2026-11-29 07:30 | main (docs) | BACKLOG: removed the abilities and magic items tracks, the wound-conditions idea and the Release 6+ plan line (Ricky)
+- 2026-11-29 08:15 | main (docs) | Rules and notes: hosting is GitHub Pages at the custom domain, not Netlify; dropped the Netlify-credits batching rule (Ricky)

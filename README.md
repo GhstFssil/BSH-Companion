@@ -2,8 +2,8 @@
 
 A progressive web app (PWA): one codebase that runs in any browser and installs on iPhone, Android, Mac and Windows.
 
-## Deploy (Netlify)
-Needs HTTPS to install on phones. Drag this folder's contents (or the zip) onto Netlify's deploy area (Netlify Drop); GitHub Pages or Cloudflare Pages also work. Then open the link on each device:
+## Deploy (GitHub Pages)
+The live app is served by GitHub Pages from the `main` branch at https://bsh-companion.theunassumingtavern.dev (the `CNAME` file sets the custom domain). Pushing to `main` publishes it. It needs HTTPS to install on phones; GitHub Pages provides it. Each release's zip (Releases page) also works on any other static host. Open the link on each device:
 - iPhone: Safari › Share › Add to Home Screen
 - Android: Chrome › menu › Install app
 - Mac / Windows: Chrome or Edge › install icon in the address bar
@@ -13,7 +13,7 @@ Needs HTTPS to install on phones. Drag this folder's contents (or the zip) onto 
 2. SQL Editor › New query: paste all of `supabase/schema.sql` and press Run.
 3. Same place: New query, paste all of `supabase/campaigns.sql` and press Run. (Run it after `schema.sql`. Safe to run again. If you ever re-run `schema.sql`, run `campaigns.sql` again after it.)
 4. Same place: paste all of `supabase/username-login.sql` and press Run. (It lets players log in with a username instead of an email.)
-5. Authentication › URL Configuration: set Site URL to your app's address (for example `https://verdant-stardust-605101.netlify.app`) and add the same address, with `/` or `/index.html` on the end if you like, under Redirect URLs. Without this the Forgot password email link will not bring players back to the app.
+5. Authentication › URL Configuration: set Site URL to your app's address (`https://bsh-companion.theunassumingtavern.dev`) and add the same address, with `/` or `/index.html` on the end if you like, under Redirect URLs. Without this the Forgot password email link will not bring players back to the app.
 6. Authentication › Sign In / Providers › Email: turn off "Confirm email" and Save, so sign-up works without sending emails. Supabase's built-in email service only sends a few emails per hour; for more, add your own SMTP under Authentication › Emails › SMTP Settings.
 7. `config.js` already holds your project URL and the publishable key. If the project ever changes, copy the new ones from Project Settings › API Keys (or API) into `config.js` before deploying.
 
