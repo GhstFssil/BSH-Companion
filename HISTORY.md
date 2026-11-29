@@ -29,3 +29,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-11-23 17:02 | next | Release 5: QM tools column; QM edits any character's current values (qm_set_vitals); QM END TURN on NPC rows; Undo Action (push_undo/undo_action, private encounter_undo table, two per character, cleared by END TURN, reverses finished attacks); roll result box with larger calculation text; roster value hold-then-flash; tests/release5.js and SQL cases; docs
 - 2026-11-23 17:22 | v4 | Published Releases 4 and 5 as version 4 (APP_VERSION 4, cache bloodsoup-v60); campaigns.sql must be re-run
 - 2026-11-29 07:30 | main (docs) | BACKLOG: removed the abilities and magic items tracks, the wound-conditions idea and the Release 6+ plan line (Ricky)
+- 2026-11-29 08:15 | main (docs) | Rules and notes: hosting is GitHub Pages at the custom domain, not Netlify; dropped the Netlify-credits batching rule (Ricky)

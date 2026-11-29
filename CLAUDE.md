@@ -22,15 +22,15 @@ Companion PWA for Ricky's homemade tabletop RPG, BLOODSOUP HELL. Don't edit this
 - A database change means updating three things together: `supabase/campaigns.sql`, the Supabase branch of `backend.js` (and its local-backend twin), and `tests/mock.js`. Add a case to `tests/sql.mjs`.
 
 ## Project
-- Plain-JS PWA, hash-routed, no build step. Hosted on Netlify (https://verdant-stardust-605101.netlify.app); Ricky publishes to Netlify himself; Claude does not deploy.
+- Plain-JS PWA, hash-routed, no build step. Hosted on GitHub Pages from `main` at the custom domain https://bsh-companion.theunassumingtavern.dev (`CNAME`). Pushing to `main` publishes the live site, so only push there when Ricky says so.
 - `backend.js` has two implementations, Supabase and a localStorage "local" backend. Keep both in step.
 - `supabase/campaigns.sql` is idempotent. Ricky re-runs it in the Supabase SQL editor after any database change. Always tell him whether it must be re-run.
 - Only the publishable Supabase key may go in `config.js`. Never the secret/service_role key. Don't belabor confirmations about the publishable key.
 - `tools/build_artifact.py [out.html]` builds the single-file demo page Ricky previews as a Claude artifact (https://claude.ai/artifact/2qcasGSVxcbuwHbWt1gqGA). Only when Ricky asks.
 
 ## Shipping
-- Interactive work goes on `next`; agents never work on `main`. Publish only when Ricky says so: merge `main` into `next`, bump the version (unless docs-only), then push `next` to `main`. Ricky is careful with Netlify free credits, so batch changes.
-- Never give Ricky zips or artifacts unless he asks. The release workflow (`.github/workflows/release.yml`) turns each non-docs push into a GitHub release with the zip; he downloads it and handles Netlify himself.
+- Interactive work goes on `next`; agents never work on `main`. Publish only when Ricky says so: merge `main` into `next`, bump the version (unless docs-only), then push `next` to `main`.
+- Never give Ricky zips or artifacts unless he asks. The release workflow (`.github/workflows/release.yml`) turns each non-docs push into a GitHub release with the zip, for a manual deploy elsewhere if ever needed.
 - By default, every push to `main` that isn't docs-only bumps `APP_VERSION` (app.js) to the next whole number and `CACHE` (sw.js) with it (`bloodsoup-v56` -> `bloodsoup-v57`), in that same push, unless Ricky says otherwise. The next such push makes the version 1 (0.6 -> 1), then 2, 3 and so on.
 - Docs-only pushes (only `.md` files) never change the version unless Ricky explicitly says so. They go straight to `main` by default, then merge `main` into `next`.
 - Ship checklist: bump cache; update README; give Ricky `supabase/campaigns.sql` if the database changed; state clearly whether it must be re-run.
