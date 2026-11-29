@@ -1,6 +1,6 @@
 # Publishes a GitHub release for every app change pushed to main: tag vN (N = APP_VERSION in app.js), the app zip, and supabase/campaigns.sql.
 # A push that only changes docs, tests or tools makes no release. A new push with the same version replaces that release's files.
-# Ricky downloads the zip from the Releases page and uploads it to Netlify himself. Run it by hand from the Actions tab to rebuild the current release.
+# The live site is GitHub Pages from main; the zip is for a manual deploy elsewhere if ever needed. Run it by hand from the Actions tab to rebuild the current release.
 name: Release
 on:
   push:
@@ -34,7 +34,7 @@ jobs:
           {
             echo "BLOODSOUP HELL Companion $TAG. Built from commit ${GITHUB_SHA::7}."
             echo
-            echo "- bloodsoup-companion-$TAG.zip: the app, ready to upload to Netlify."
+            echo "- bloodsoup-companion-$TAG.zip: the app, ready to upload to any static host."
             echo "- campaigns.sql: the database script. Re-run it in the Supabase SQL editor only if the changes below touch the database."
             echo
             echo "Changes:"
