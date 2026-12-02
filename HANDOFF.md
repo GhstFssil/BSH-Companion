@@ -1,33 +1,31 @@
 # Handoff
-Last updated 2026-11-23 17:22 (version 4 published: Releases 4 and 5). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-01 21:00 (docs cleanup; two backlog fixes still waiting on `next`). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
-BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs.
+BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Hosted on GitHub Pages from `main` (https://bsh-companion.theunassumingtavern.dev); Netlify is no longer used.
 
 ## Done
-- Version 4 published 2026-11-23 (cache `bloodsoup-v60`) = Releases 4 and 5. Ricky must re-run `campaigns.sql`. Version 3 was 2026-11-22.
-- Release 4 (README "Mobs and sheet cleanup (version 4)"): mobs only from the compendium, deleted on removal, floors/ceilings, random looks, carried/loot drops, whole-number mob stats, SAVE/EDIT locks, item row layout.
-- Release 5 (README "Running the table (version 5)"): QM tools column on wide screens; QM edits any character's HP/AP/SP/EP and DMG/HEAL (`qm_set_vitals`); QM END TURN on NPC rows; Undo Action (`push_undo`/`undo_action`, private `encounter_undo` table, two per character, cleared by END TURN, reverses finished attacks); roll results in a big highlighted box with larger calculation text; changed roster values hold 0.5 s then flash.
-- Tests: `tests/release5.js` (56), 18 new SQL cases; roster.js/enc.js updated for QM value boxes. Full suite passes (compendium.js "gift carries the compendium link" failed once on supabase, passed twice on rerun: timing).
-- Both releases change the database: `campaigns.sql` must be re-run when they ship.
+- Version 4 is live (published 2026-11-23, cache `bloodsoup-v60`) = Releases 4 and 5 (see README). Ricky cleared the version 4 Watch items on 2026-12-01.
+- On `next` 2026-11-28 (unpublished, no database change):
+  - Compendium items have no quantity: no Qty box or -1/+1 in a compendium; FROM COMPENDIUM and the campaign GIVE ITEM start at 1. Old `qty` values in compendium data are ignored, not deleted.
+  - Weapon Size/Style is a dropdown (`sizeSelect`, `W_COMBOS` in app.js) on sheets and the QM give form. `setSizeStyle` keeps `weaponProps.size` (combined, title case) plus `sizeClass` and `style`; `fixWeapon` converts old typed values, unmatched text stays, labelled "(old)".
+  - Tests: weapon.js (+4 cases), compendium.js, imp3.js, imp7.js updated. Full suite passed (known compendium.js supabase flake aside).
+- 2026-12-01 docs cleanup: those two items removed from BACKLOG (done on `next`); Release plan and Watch sections emptied; claude.ai project handoff doc replaced with a pointer to this file.
 
 ## In progress
-- Nothing mid-flight. Version 4 not yet seen in a real browser (BACKLOG Watch).
+- Nothing mid-flight.
 
 ## Decisions
-- Ricky (2026-11-23): Undo must reverse a finished attack too; feedback = result box, bigger calculation text, half-second delay (nothing more this round). Approved Release 4 plan incl. random looks and carried drops.
-- Ricky (2026-11-22): Undo up to two actions, not after END TURN; removal deletes a mob.
-- Assumptions Ricky has not reviewed:
-  - Release 5: Undo covers attacks, combos, spends, loads and rests during an encounter (not skill checks or sheet edits). It restores whole snapshots (vitals, Explode Tokens, loaded marks) of the actor and those touched, so other changes to them in between are undone too; Load's ammo isn't returned. A QM can undo for NPCs and for players' characters. The half-second delay is a fade-in of the result and a hold-then-flash on roster numbers. The QM column needs 1000px+ width.
-  - Release 4: floor/ceiling on totals (Talent/Proficiency level); height in inches shown 5'10"; UPDATE keeps rolled looks; loot = `loot: true` item; locked entries allow qty/charges/hands/GIVE/UPDATE; a leaving QM hands mobs on.
+- Ricky (2026-11-29): ability automation, magic items and wound conditions are off the backlog; he'll bring them back later.
+- Ricky (2026-11-23 and earlier): see README release sections; unreviewed assumptions for Releases 4 and 5 still stand (Undo restores whole snapshots, QM column needs 1000px+, floor/ceiling on totals, etc.).
 
 ## Next steps
-1. Confirm Ricky re-ran `campaigns.sql` and tried version 4 on phone and desktop (BACKLOG Watch items).
-2. Release 6+ (rules automation: magic items track first) on his go-ahead, in a fresh session.
+1. Publish when Ricky says so: merge `main` into `next`, bump to version 5 (`APP_VERSION`, cache `bloodsoup-v61`), push `next` to `main`. No `campaigns.sql` re-run needed.
+2. Open idea (only when asked): dev requests page on the main menu.
 
 ## Gotchas
 - `waitFor` in tests/h.js does not await async predicates (a Promise counts as true): use an `until` helper for server checks.
 - Under jsdom `FX_DELAY` is 0, so roster values change at once in tests.
-- Weapon attacks in tests need the weapon in a hand (`eqR: true`). Item charges: `[aria-label="Charges (0 to Max Charges)"]`; REMOVE is in the item's `.iact` row.
+- Weapon attacks in tests need the weapon in a hand (`eqR: true`). The Size/Style control is a `select`, not a text box.
 - After editing `USER_GUIDE.md`, rebuild `guide.js` (`python3 tools/build_guide.py`).
 - Late SQL test blocks must use `kim`/`sam`/`ava` (ricky's account is gone by then). Don't bump `seq` on undo: it marks turn starts.

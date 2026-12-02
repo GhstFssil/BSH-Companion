@@ -30,3 +30,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-11-23 17:22 | v4 | Published Releases 4 and 5 as version 4 (APP_VERSION 4, cache bloodsoup-v60); campaigns.sql must be re-run
 - 2026-11-29 07:30 | main (docs) | BACKLOG: removed the abilities and magic items tracks, the wound-conditions idea and the Release 6+ plan line (Ricky)
 - 2026-11-29 08:15 | main (docs) | Rules and notes: hosting is GitHub Pages at the custom domain, not Netlify; dropped the Netlify-credits batching rule (Ricky)
+- 2026-12-01 21:00 | main (docs) | Docs cleanup: BACKLOG drops compendium-qty and Size/Style items (done on next), empty Release plan and Watch sections, tags the dev requests idea; HANDOFF brought up to date
