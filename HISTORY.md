@@ -33,3 +33,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-11-29 08:15 | main (docs) | Rules and notes: hosting is GitHub Pages at the custom domain, not Netlify; dropped the Netlify-credits batching rule (Ricky)
 - 2026-11-29 08:16 | next | release.yml: release notes and comment no longer mention Netlify
 - 2026-12-01 21:00 | main (docs) | Docs cleanup: BACKLOG drops compendium-qty and Size/Style items (done on next), empty Release plan and Watch sections, tags the dev requests idea; HANDOFF brought up to date
+- 2026-12-01 21:10 | v5 | Published version 5 (APP_VERSION 5, cache bloodsoup-v61): compendium items without quantity, weapon Size/Style dropdown; no campaigns.sql re-run
