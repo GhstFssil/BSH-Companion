@@ -12,7 +12,7 @@ const { ok, done } = checker();
   ok(A.$('rulesBtn').hidden, 'the RULES button hides on the rules page');
   ok(w.document.body.classList.contains('on-rules'), 'rules page gets the dark-gray background class');
   const doc = A.$('rulesDoc');
-  ok(doc.querySelector('h1').textContent === 'Bloodsoup Hell Rules 0.3', 'title');
+  ok(doc.querySelector('h1').textContent === 'Bloodsoup Hell Rules 0.3.1', 'title');
   const heads = [...doc.querySelectorAll('h2[id],h3[id]')].filter((h) => !h.closest('.rtoc'));
   const links = [...doc.querySelectorAll('.rtoc a[data-goto]')];
   ok(heads.length === 35 && links.length === 35, `35 headings, 35 contents links (${heads.length}/${links.length})`);
