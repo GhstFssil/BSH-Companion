@@ -43,3 +43,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-04 22:11 | main (docs) | HANDOFF.md from next after rulebook batch 4 (shared-branch rule)
 - 2026-12-04 22:21 | main (docs) | HANDOFF.md from next (shared-branch rule)
 - 2026-12-04 22:56 | main (docs) | HANDOFF.md and BACKLOG.md from next after rulebook batch 5 (shared-branch rule)
+- 2026-12-04 23:06 | main (docs) | HANDOFF.md from next (shared-branch rule)

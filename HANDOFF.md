@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-04 22:55. Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-04 23:05. Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Hosted on GitHub Pages from `main` (https://bsh-companion.theunassumingtavern.dev); Netlify is no longer used.
@@ -11,10 +11,11 @@ BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supaba
 - Batch 3 (still 0.3.1): Commoner = Talents total 90 or lower; "see below" dropped; base stat = aggregate from Talents, Skills and Totem before bonuses, a bonus adds to it; weights in lbs; armor = worn item giving an AC bonus; shields have a CR, worn or held; drawing/swapping a weapon is 2 AP; Salves are healing items (none written yet; many will mitigate Bleeding); Respite no longer needs training.
 - Batch 4 (still 0.3.1): critical hit threshold defined (DA+10; Keen makes it +7); Lazy doubles standard rest benefits (rolled values: double constants and dice); Always So Defensive = effects controlled by another character or mob; Indecisive/Highly Capable reroll themselves; tokens spent by Meat Matron / Forgotten But Not Gone give no bonus; Totem Bonus includes inherited Totem Bonuses; Rolling in Their Graves uses come from dead players. Then: Defender D10 keeps the natural max/min rule (a deliberate trade-off); No Sell = Reaction, 0 AP, after damage roll; Bat Out of Hell = +4 SP on top of the move; Survivor heal = Action, 1 AP + 3 ET, 25% of max HP, repeatable.
 - Batch 5 (still 0.3.1): ET-raised max counts for +5; rounding = nearest, halves away from zero (as engine.js ROUND); % cuts stack by multiplying; Contested Check defined; skill abbreviations = first 3 letters; ET rewards split evenly, rounded up; move "speed"/"max distance" = RD; Focus break CL uses "or"; no-hesitation AP is QM judgement; Combo check uses the table CL columns, Finisher-only hit = no bonus; crits double before AC and before combo sums; camp setup removed; SP refills when an encounter ends.
+- Batch 6 (still 0.3.1): Ambusher is now an initiative-reroll Reaction (1 AP, round 1); general rule: a condition imposed "for the duration" ignores the auto-end after failed saves, but a successful save still ends it; damage types listed, Psychic added (no Wound Tokens, no Bodily table column).
 - `rules.js` is now edited by hand (it is the source; no .odt in the repo). tests/rulesui.js title updated. Full suite passed 2026-12-04.
 
 ## In progress
-- Rulebook review: Ricky is sending clarifications in batches. Batches 1-5 done (items 1-51 except 46 Surprise/Jump/swim/climb/Unconscious and 50 Fatally Wounded vs Stunned, awaiting Ricky; 49 was already fixed in batch 1). Then: review complete of the review.
+- Rulebook review: Ricky is sending clarifications in batches. Items 1-51 done except: Jump action and Swim/Climb move actions (Claude proposed drafts 2026-12-04, awaiting Ricky), Unconscious (Exhaustion 4) still undefined. Review then complete of the review.
 
 ## Decisions
 - Ricky (2026-11-29): ability automation, magic items and wound conditions are off the backlog; he'll bring them back later.
