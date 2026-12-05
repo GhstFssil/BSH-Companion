@@ -81,7 +81,7 @@ See `ARCHITECTURE.md` for what each file does.
 
 ## Rules page and version
 
-- **RULES**, **GUIDE** and **NOTES** sit together at the top of every screen (a second row under BACK / LOG OUT on screens 640px wide or less; NOTES only when logged in; each is hidden on its own page). **RULES** opens the rulebook, converted from `Rulebook_0.3.odt` into `rules.js`. The contents list is clickable. To update the rulebook, send a new .odt and it gets re-converted.
+- **RULES**, **GUIDE** and **NOTES** sit together at the top of every screen (a second row under BACK / LOG OUT on screens 640px wide or less; NOTES only when logged in; each is hidden on its own page). **RULES** opens the rulebook (version 0.3.1, from version 6), stored in `rules.js`. The contents list is clickable. It was converted from `Rulebook_0.3.odt` and is now edited directly in `rules.js`: send rule changes in chat.
 - **GUIDE** opens the user guide (how to use the app), on the same dark-gray page with a clickable contents list. It is in the top bar on every screen and on the home screen. The text lives in `USER_GUIDE.md`; run `python3 tools/build_guide.py` after editing it to rebuild `guide.js`. Edit the .md, never `guide.js`.
 - The app version shows at the bottom of the title page. It lives in `app.js` as `APP_VERSION` and is bumped with every release (CLAUDE.md, Shipping).
 - **Weapons:** ticking Weapon on an item shows the rulebook's weapon properties (Type, Size/Style, Weight, Dmg Type, Range, Cost, CR, Attack Dmg, Effect). They travel with the item when it is given. Size/Style is a dropdown of the 9 combinations of size (Light, Balanced, Heavy) and style (Melee, Mid-Range, Projectile); `weaponProps` keeps the combined text in `size` plus `sizeClass` and `style` separately. An older typed value that names a size and a style is converted; one that doesn't is kept and shown as "(old)". The rest are free text.
@@ -151,3 +151,6 @@ Not changed: a QM who steps down still passes their NPCs in that campaign to a Q
 ## Compendium quantity and weapon Size/Style (version 5)
 - **Compendium items have no quantity:** no Qty box or -1/+1 inside a compendium. FROM COMPENDIUM and the campaign GIVE ITEM start the copy at 1. Old `qty` values in compendium data are ignored, not deleted.
 - **Weapon Size/Style dropdown:** see Items › Weapons. No database change: `campaigns.sql` does not need re-running.
+
+## Rulebook 0.3.1 (version 6)
+- **RULES** now shows rulebook 0.3.1: a full review settled contradictions and gaps (D12 attacks, death at 0 HP, Parry/Block, Wound Tokens, Exhaustion by % of EP, Winded, Challenge Level (CL), rounding, ranges in meters, Swim/Climb/Jump, Unconscious and more). Only the rulebook text changed; the app's own math does not match every new rule yet (see BACKLOG.md). No database change: `campaigns.sql` does not need re-running.
