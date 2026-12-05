@@ -3,7 +3,8 @@ Either of us adds items here (bugs, ideas, questions). Newest at the top of each
 Format: `- [ ] (who, YYYY-MM-DD) short description; where/how to reproduce`
 
 ## Bugs
-- [ ] (Claude, 2026-12-04) App math vs Rules 0.3.1: hit needs total >= DA (app >); Block/Parry 2 AP + roll the CR (app 1 AP, d12 + CR); 0 to -9 damage costs 1 HP (app 0); death at 0 HP; 2+ WT = -3 on Skill Checks (app -5); initiative d12 with no +/-5 (app d20 with +/-5); crits double the damage roll before AC (engine.js COMBAT.damage doubles after); % cuts stack by multiplying (engine.js adds the token cut to overallPct); Shift text "avoids reaction attacks" is not in the rules; copied rule text in app.js (Respite "Trained") and spawndata.js (bow/crossbow range) is out of date.
+- [ ] (2026-12-05-backlog) Block that turns a hit into a miss: Rules 0.3.1 say the defender is still treated as hit (no damage, so on-hit effects still apply); the app treats it as a plain miss; app.js resolveAttackNow.
+- [ ] (Claude, 2026-12-04) App math vs Rules 0.3.1: 0 to -9 damage costs 1 HP (app 0); death at 0 HP; 2+ WT = -3 on Skill Checks (app -5); initiative d12 with no +/-5 (app d20 with +/-5); crits double the damage roll before AC (engine.js COMBAT.damage doubles after); % cuts stack by multiplying (engine.js adds the token cut to overallPct); Shift text "avoids reaction attacks" is not in the rules; copied rule text in app.js (Respite "Trained") and spawndata.js (bow/crossbow range) is out of date.
 
 ## Ideas
 - [ ] (Claude, 2026-12-04) Winded: auto at 0 SP; +1 AP per action, SP actions cost double AP plus an overspend check; no SP at turn start; ends after 3 turns or on SP gain.
@@ -21,6 +22,10 @@ Format: `- [ ] (who, YYYY-MM-DD) short description; where/how to reproduce`
 - [ ] (Claude, 2026-12-04) Out of combat: travel calculator (slowest RD x10 miles, 1 EP per RD-mile, double when overencumbered); ET rewards split evenly, rounded up; Spiritual Guidance buttons; reincarnation flow carrying Totem (with inherited) and Legacy bonuses.
 - [ ] (Claude, 2026-12-04) Parked by Ricky 2026-11-29, listed for when they come back: ability and fighting-style automation (Keen +7 crit threshold, Defender D10, Scrapper/Janitor, Mobile, Lazy rest doubling, No Sell, Bat Out of Hell, Survivor), wound conditions and the Bodily Harm/Disaster rollers.
 - [ ] (Ricky, 2026-12-01) Add a dev requests page to the main menu.
+
+## Built on Nightly-backlog (not yet published)
+- [x] (2026-12-05-backlog) App math vs Rules 0.3.1: an attack hits when its total equals or beats the DA; tests/combo.js
+- [x] (2026-12-05-backlog) App math vs Rules 0.3.1: Block/Parry costs 2 AP and adds a roll of the CR; tests/wa.js
 
 ## Watch (untested)
 _none_
