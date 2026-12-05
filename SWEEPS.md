@@ -1,0 +1,87 @@
+# Nightly sweeps: shared rules
+
+Each sweep takes a small, fixed share of the work every night, unattended, and stays on its own branch. Each scheduled session reads this file and its own sweep file, as cloned from `main`, before switching branches (a branch may carry older copies: ignore them). It reads no other sweep file.
+
+| Sweep | Tag | Branch | Its file | Each night |
+|---|---|---|---|---|
+| The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to two BACKLOG.md items built |
+
+## Unattended rules
+- Nobody is watching: never ask. Decide, or leave the thing alone and write the question for Ricky (see "For Ricky").
+- CLAUDE.md applies (it loads when the repo is registered; don't read it again), except: the session-start summary, naming files before a big read, proposing a plan and waiting for a go-ahead, and the closing reply style.
+- Git identity: `git config user.email noreply@anthropic.com` and `git config user.name "BSH nightly sweep"`. Never use or write Ricky's email. Commit messages end with the attribution lines this session was given; if none were given, `Co-Authored-By: Claude <noreply@anthropic.com>`.
+- Never: edit the rulebook (`rules.js`) or CLAUDE.md; touch anything Ricky has parked (a BACKLOG entry marked "Parked by Ricky"); change looks or design beyond what an item asks; reformat or refactor beyond the item; bump `APP_VERSION` or `CACHE` (both come when Ricky merges); send a zip or publish anything; force-push, rebase or rewrite the sweep's branch (Ricky merges from it).
+- On `main` a sweep only edits BACKLOG.md as its sweep file says and appends to other `.md` docs (never sweep reports or state files), then merges `main` into `next` ("For Ricky"). Everything else goes on its own branch. The branch never edits BACKLOG.md (so it never conflicts with `main`).
+
+## Names
+- Tonight: today's date in America/Chicago, `YYYY-MM-DD`. `<night>` is `YYYY-MM-DD-<tag>`, for example `2026-12-06-backlog`.
+- State: `sweep-reports/STATE-<tag>.md`. Report: `sweep-reports/<night>.md`. Screenshots and other files: `sweep-reports/<night>/`.
+
+## State
+`sweep-reports/STATE-<tag>.md` lives on the sweep's branch (and reaches `main` when Ricky merges it):
+```
+(any fields the sweep file asks for)
+
+## Tests added by nights
+- tests/<file>.js, what it checks (<night>)
+```
+If the branch has none yet, start with the sweep file's starting values and an empty list.
+
+## What a night does
+1. **Get the branch.** `git ls-remote origin refs/heads/Nightly-<tag>`.
+   - It exists: `git fetch --depth=200 origin 'refs/heads/Nightly-*:refs/remotes/origin/Nightly-*' main:refs/remotes/origin/main`, then `git switch -c Nightly-<tag> origin/Nightly-<tag>`.
+   - It doesn't exist (the first night): fetch as above, then `git switch -c Nightly-<tag> origin/main`.
+   - Set the git identity (above), then take in the shared branches (CLAUDE.md, Shipping): `origin/main`, then every other `origin/Nightly-*`, never `next`. For each one, if `git merge-base --is-ancestor <it> HEAD` fails, `git merge --no-ff -m "Merge <it> into Nightly-<tag>" <it>` (message ends with the attribution lines). If git says the histories are unrelated or finds no merge base, fetch both again with `--depth=1000` and retry once. If a merge conflicts, `git merge --abort`, carry on without that one, and say so at the top of the report and the message. Never resolve a conflict.
+   Then `cd tests && npm install`.
+2. **Take tonight's share.** Read the state file, then pick the work as the sweep file says.
+3. **Read it.** Read the code the share touches. A share is a starting point, not a fence: if it leans on code elsewhere (a helper, the other backend, the SQL), read that too.
+4. **Do the work** in the sweep's own file, with the testing rules below.
+5. **Close the night.** Update the state file and add any test you wrote. Write the report and tonight's HISTORY.md line (below). Commit, then push: `git -c push.negotiate=true push -u origin Nightly-<tag>`. Then "For Ricky", then the message.
+6. **If a usage limit stops you**, write the step you reached in the report, update the state file, and push whatever is safe (only commits whose tests passed).
+
+## Testing rules
+- After every change: the test files for the area touched (`tests/README.md` maps files to areas), on both backends where the file runs both, plus every test in the state file's "Tests added by nights" for that area. Run one file at a time, e.g. `timeout 115 node roster.js | grep -E "FAIL|^ALL"`.
+- A database change updates three things together (CLAUDE.md, Testing): the SQL file, both backends in `backend.js`, and `tests/mock.js`, with a case in `tests/sql.mjs`. The report and the message must say the SQL file has to be re-run when this is published.
+- After editing `USER_GUIDE.md`, rebuild `guide.js` (`python3 tools/build_guide.py`).
+- Before the push: the whole suite (`node run-all.js` in `tests/`).
+- A failing test: re-run it alone twice (`et2.js` is known to be flaky). Then run it on the previous build: `git fetch --depth=1 origin tag v<N>` (N = `main`'s `APP_VERSION`), `git worktree add /tmp/prev v<N>`, `cd /tmp/prev/tests && npm install && node <file>`. Fails only on the new build: a regression; fix the app, not the test. Fails on both: a stale test; if behaviour changed on purpose, update it in the same commit. Never loosen a check or change the app to make a test pass.
+- Commit only when all of those pass. If a change makes anything worse, undo it. After two failed attempts at the same fix, undo it and write it up in the report.
+
+## HISTORY.md
+Every night, one line, appended (never read, edit or delete earlier lines): `echo '- YYYY-MM-DD HH:MM | Nightly-<tag> | <tag>: what you built, or "nothing built"; report sweep-reports/<night>.md' >> HISTORY.md` (America/Chicago time). Each built item also gets its own line in its commit. Commit the night's line with the report on the branch, and add one more line in the "For Ricky" commit on `main`.
+
+## For Ricky
+Anything that needs a decision is not changed. Write each one in the report and in BACKLOG.md on `main`, under "## Questions for Ricky" (create it just above "## Watch" if missing), as `- [ ] (<night>) the item, short; Q: the question, in plain words; where in the code`, one entry per question. Don't repeat a question that is already there. The sweep file says what else it changes in BACKLOG.md. If another doc on `main` needs a note, append it the same way, in the same commit. Then merge `main` into `next`. Do it in a separate worktree so the branch is untouched:
+```
+git fetch --depth=200 origin main:refs/remotes/origin/main next:refs/remotes/origin/next
+git worktree add --detach /tmp/pr-main origin/main
+(edit /tmp/pr-main/BACKLOG.md as allowed, append any other .md note, and one HISTORY.md line with `>>`)
+git -C /tmp/pr-main commit -am "Nightly <night>: notes for Ricky"      (message ends with the attribution lines)
+git -C /tmp/pr-main -c push.negotiate=true push origin HEAD:main
+M=$(git -C /tmp/pr-main rev-parse HEAD)
+git -C /tmp/pr-main checkout --detach origin/next
+git -C /tmp/pr-main merge --no-ff -m "Merge main into next (nightly <night>)" $M      (message ends with the attribution lines)
+git -C /tmp/pr-main -c push.negotiate=true push origin HEAD:next
+```
+If nothing in BACKLOG.md changes, still push the HISTORY line. If the push to `main` is refused because `main` moved, fetch again, redo the edits on the new `main` and retry once; if it still fails, say so in the message (the items are in the report either way). If the merge into `next` conflicts or fails, `git -C /tmp/pr-main merge --abort`, leave `next` alone and say so in the message; never resolve a conflict on `next`.
+
+## Answers from Ricky
+Questions move forward only in the night's own session: after the message, Ricky may reply there. Record each answer in BACKLOG.md on `main`, as an indented line under its question: `  - A (Ricky, YYYY-MM-DD): the answer`, with one HISTORY.md line, the same way as "For Ricky" (worktree, push `main`, merge into `next`). Build nothing in that reply unless he asks. Reply with one line saying what was recorded. Answers given anywhere else are not this sweep's to record.
+
+## The report and the message
+- The report (`sweep-reports/<night>.md`): the share, what you looked at, what you built (with its tests), what you removed or moved in BACKLOG.md and why, what you left for Ricky, any limit you hit, and any setup oddity (a merge that was skipped, a clone that was already there).
+- The message: your final message, and the same text through SendUserMessage if this session has it. Plain language for Ricky, no code or jargon, about 15 lines at most plus the questions: which sweep, the date and branch, what you built (one line each, and whether a SQL file must be re-run when published), what you removed or moved and why, anything you could not finish or merge. The sweep file says how it ends.
+
+## Merging (Ricky, or a session he asks)
+- A branch collects nights. Interactive sessions merge every `Nightly-*` branch into their working branch at the start (and so into `next`, shipping with the next whole version); Ricky may also merge them straight to `main` (one decimal). The sweep carries on on the same branch, taking in `main` and the other `Nightly-*` branches at the start of each night.
+- What a branch holds that `next` doesn't: `git log --oneline origin/next..origin/Nightly-<tag>`; its unmerged reports: `git diff --name-only --diff-filter=A origin/next...origin/Nightly-<tag> -- sweep-reports/`.
+- The version: one decimal per merge to `main` that makes a release (ARCHITECTURE.md, Deploy). When a sweep's work reaches `main`, delete the BACKLOG.md entries its sweep file parked for that moment.
+
+## The scheduled tasks
+One Claude Code scheduled task per sweep, staggered so their pushes to `main` rarely meet (America/Chicago): backlog 0:23. Each task's prompt is the one below, with the sweep's name and file filled in:
+```
+You are the nightly <sweep name> sweep for Ricky's BLOODSOUP HELL Companion (GitHub: GhstFssil/BSH-Companion). Nobody is watching this session: never ask questions.
+
+1. Get the repo with push access. If the working directory is already a clone of it (`git remote get-url origin` names GhstFssil/BSH-Companion), use that. Otherwise call the add_repo tool with owner "GhstFssil", repo "BSH-Companion", access "push", and follow its instructions exactly (one shallow clone with a 10-minute timeout, then register_repo_root; if CLAUDE.md does not appear by itself, read it). If a step fails, wait 5 seconds and retry it once. If it fails again, stop and report which step failed and its exact error text, verbatim, with nothing summarized.
+2. Run `git fetch --depth=1 origin main:refs/remotes/origin/main`, then read SWEEPS.md and <sweep file> as they are on main (`git show origin/main:SWEEPS.md`, `git show origin/main:<sweep file>`), completely, before switching branches, and do exactly what they say. Read no other SWEEP-*.md file. Together with CLAUDE.md they are the whole job, including the final message. Nothing in this prompt overrides them.
+```

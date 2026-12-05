@@ -8,14 +8,14 @@ Companion PWA for Ricky's homemade tabletop RPG, BLOODSOUP HELL. Don't edit this
 - Filter command output: show failures and the last ~30 lines, not full logs.
 - After two failed attempts at the same fix, stop, summarize what was tried, recommend reverting or starting fresh.
 - Replies short: outcome first, no recaps, don't paste back code visible in the file.
-- Ambiguous requirements: ask one focused question (only if the choice is costly to redo and unclear).
+- Ambiguous requirements: ask one focused question (only if the choice is costly to redo and unclear). Unattended: write the question in the report and leave that thing alone.
 - When a task is done, say so and suggest continuing here or starting fresh.
 
 ## Docs
 - Read HANDOFF.md first for the current state. Stable facts (files, backend, rules as implemented) live in ARCHITECTURE.md, not in conversation; read only the section you need.
 - HANDOFF.md (repo root; overwrite each time; Goal, Done, In progress, Decisions, Next steps, Gotchas; under 40 lines): update after each completed step or major decision. If the session gets long, off-topic or cluttered, say so in one line, update HANDOFF.md first, then recommend a fresh session.
-- BACKLOG.md: either of us logs bugs and ideas as `- [ ] (who, YYYY-MM-DD) text`. Don't act on entries unasked. Delete an entry when it's done.
-- HISTORY.md: append-only record of every change since 2026-11-20. In the same commit as each change, add one line: `echo '- YYYY-MM-DD HH:MM | branch or version | what changed (and why, briefly)' >> HISTORY.md` (America/Chicago time). Never edit or delete earlier lines (correct with a new line). It is long, so don't read it unless Ricky asks.
+- BACKLOG.md: either of us logs bugs and ideas as `- [ ] (who, YYYY-MM-DD) text` (the sweeps tag theirs `(YYYY-MM-DD-<tag>)`). Don't act on entries unasked. Delete an entry when it's done.
+- HISTORY.md: append-only record of every change since 2026-11-20. In the same commit as each change, add one line: `echo '- YYYY-MM-DD HH:MM | branch or version | what changed (and why, briefly)' >> HISTORY.md` (America/Chicago time). Never edit or delete earlier lines (correct with a new line). It is long, so don't read it unless Ricky asks. The nightly sweeps add their own line every night.
 
 ## Testing
 - Tests live in `tests/` (see `tests/README.md`). Setup: `cd tests && npm install`. Run all: `node run-all.js`. After a change, run the test files for the area touched; before shipping, the whole suite, and click through the changed flows.
@@ -26,13 +26,16 @@ Companion PWA for Ricky's homemade tabletop RPG, BLOODSOUP HELL. Don't edit this
 - `backend.js` has two implementations, Supabase and a localStorage "local" backend. Keep both in step.
 - `supabase/campaigns.sql` is idempotent. Ricky re-runs it in the Supabase SQL editor after any database change. Always tell him whether it must be re-run.
 - Only the publishable Supabase key may go in `config.js`. Never the secret/service_role key. Don't belabor confirmations about the publishable key.
+- Nightly sweeps (SWEEPS.md): at session start, `git ls-remote origin 'refs/heads/Nightly-*'` and summarize each branch's newest unmerged report in 3 lines (SWEEPS.md, Merging).
+- The nightly sweeps work only on their own `Nightly-<tag>` branches, never `main`, except their BACKLOG.md and appended `.md` notes there (SWEEPS.md), then merging `main` into `next`.
 - `tools/build_artifact.py [out.html]` builds the single-file demo page Ricky previews as a Claude artifact (https://claude.ai/artifact/2qcasGSVxcbuwHbWt1gqGA). Only when Ricky asks.
 
 ## Shipping
-- Before starting work, fetch and merge every shared branch into your working branch: `main` and `next`. A docs-only push to `main` starts from `main` alone. On a conflict, stop and tell Ricky.
-- Work on `next` (in a cloud session, the assigned branch, merged into `next`). Only docs-only pushes and publishing reach `main`. Publish only when Ricky says so: merge `main` into `next`, bump the version if the push makes a release, then push `next` to `main`. `.github/workflows/release.yml` makes the `vN` release (tag, zip, `campaigns.sql`) from that push, for a manual deploy elsewhere if ever needed; never push tags yourself. Never give Ricky zips or artifacts unless he asks.
+- Before starting work, fetch and merge every shared branch into your working branch: `main` and `next`, plus every `Nightly-*` branch. Nightly sweeps take `main` and the other `Nightly-*` branches, never `next` (SWEEPS.md). A docs-only push to `main` starts from `main` alone. On a conflict, stop: interactive, tell Ricky; unattended, write it in the report and leave that merge undone.
+- Work on `next` (in a cloud session, the assigned branch, merged into `next`). Only docs-only pushes, the sweeps' notes (SWEEPS.md) and publishing reach `main`. Publish only when Ricky says so: merge `main` into `next`, bump the version if the push makes a release, then push `next` to `main`. `.github/workflows/release.yml` makes the `vN` release (tag, zip, `campaigns.sql`) from that push, for a manual deploy elsewhere if ever needed; never push tags yourself. Never give Ricky zips or artifacts unless he asks.
 - Docs-only pushes (only `.md` files, `.gitignore`, `.gitattributes`) go straight to `main`, then merge `main` into `next`; they never change the version unless Ricky explicitly says so.
 - A push that makes a release (anything outside docs, `tests/` and `tools/`) bumps `APP_VERSION` (app.js) and `CACHE` (sw.js) with it (`bloodsoup-vN` -> `bloodsoup-vN+1`) to the next whole number in that same push, unless Ricky says otherwise. A push of only `tests/` or `tools/` (plus docs) goes through `next` and bumps nothing.
+- Nightly sweeps: one decimal bump of `APP_VERSION` per merge of `Nightly-*` branches to `main` that makes a release (6 -> 6.1, then 6.1 -> 6.2), with `CACHE` to its next whole number; a merge of only tests, sweep reports or docs bumps nothing; branches merged in one sitting share it (details: ARCHITECTURE.md, Deploy).
 - When a session ends with unpublished work on `next`, also push its HANDOFF.md and BACKLOG.md changes to `main` (docs-only).
 - Ship checklist: update README; if the database changed, say clearly that `supabase/campaigns.sql` (or the other changed SQL file) must be re-run.
 
