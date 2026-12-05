@@ -44,3 +44,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-04 22:00 | next | Rulebook batch 3 (rules.js, still 0.3.1): Commoner by Talent total, base stats and bonuses defined, lbs, armor, shields, 2 AP weapon draw/swap, Salves as healing items, training mention removed (Ricky clarifications)
 - 2026-12-04 22:01 | main (docs) | HANDOFF.md and BACKLOG.md from next after rulebook batch 3 (shared-branch rule)
 - 2026-12-04 22:10 | next | Rulebook batch 4 (rules.js, still 0.3.1): critical hit threshold and Keen, Lazy, Always So Defensive, Indecisive/Highly Capable rerolls, token-spending abilities, Totem Bonus inheritance, Rolling in Their Graves (Ricky clarifications)
+- 2026-12-04 22:11 | main (docs) | HANDOFF.md from next after rulebook batch 4 (shared-branch rule)
