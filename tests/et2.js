@@ -121,7 +121,7 @@ async function scenario(label, makeAs) {
 
   // ---- block with Explode Tokens ----
   await setAb(bS, sam, []);
-  const avaC = await stored(bV, ava.id); avaC.items = [{ name: 'Shield', qty: 1, eqL: true, weapon: true, weaponProps: { cr: '3' } }]; await bV.saveCharacter(avaC);
+  const avaC = await stored(bV, ava.id); avaC.items = [{ name: 'Shield', qty: 1, eqL: true, weapon: true, weaponProps: { cr: '6+1D4' } }]; await bV.saveCharacter(avaC);
   await bR.setExplodeTokens(ava.id, 2); await bR.setExplodeTokens(sam.id, 0);
   for (const A of [R, S, V]) await kick(A); await wait(400); for (const A of [S, V]) await kick(A);
   await startAtk(12, 0);
@@ -129,13 +129,13 @@ async function scenario(label, makeAs) {
   await kick(V); await until(() => !V.$('defendModal').hidden);
   const vst = V.$('defendBody').querySelector('.etstep');
   vst.querySelector('button[aria-label="More Explode Tokens"]').click();
-  V.$('defendBody').querySelector('input[type=number]').value = '5';
+  V.$('defendBody').querySelector('input[type=number]').value = '2';
   V.click([...V.$('defendBody').querySelectorAll('button')].find((b) => /MY ROLL/.test(b.textContent))); await wait(100);
   ok(!V.$('etModal').hidden, P('defender gets the ET roller'));
   V.click(V.$('etApply')); await wait(30); V.click(V.$('etDone')); await wait(500);
   ok((await stored(bV, ava.id)).info.explodeTokens === 1, P('block spent 1 ET'));
   await kick(S); await until(() => !/Waiting/.test(S.$('atkOut').textContent));
-  ok(/block \(d12 5 \[ET 6\] \+ CR 3 = 9, spent 1 AP\)/.test(S.$('atkOut').textContent), P('block text: ' + S.$('atkOut').textContent));
+  ok(/block \(CR 6\+1D4: d4 2 \[ET 3\] = 9, spent 2 AP\)/.test(S.$('atkOut').textContent), P('block text: ' + S.$('atkOut').textContent));
 
   // ---- skill check ----
   await bR.setExplodeTokens(sam.id, 2);

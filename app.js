@@ -1154,7 +1154,7 @@
     { name: 'Half Movement', desc: 'Run up to half your RD, rounded up.', cost: '2 AP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
     { name: 'Shift', desc: 'Move 1 space, avoiding standard reaction attacks.', cost: '1 AP' },
     { name: 'Combo Attack', combo: true, desc: 'Declare a Combo Attack with another character in the encounter (the Finisher) and roll a Skill Check from the Combo Check table. It then waits for the Finisher\'s turn and ends when your next turn begins.', cost: '3 AP' },
-    { name: 'Block/Parry', desc: 'Attempt to stop an Attack with an Equipped Weapon or Shield that has a CR. Use only as a Reaction to being Attacked.', cost: '1 AP',
+    { name: 'Block/Parry', desc: 'Attempt to stop an Attack with an Equipped Weapon or Shield that has a CR. Use only as a Reaction to being Attacked.', cost: '2 AP',
       refs: (st, c) => [['CR', highestCr(c)]] },
     { name: 'Equip', desc: 'Equip an ordinary Item you have at the ready.', cost: '2 AP' },
     { name: 'Prepare Spellbook', desc: 'Equip a Spellbook and turn it to the Keyrune, enabling yourself to cast Spells from it.', cost: '3 AP' },
@@ -1163,16 +1163,21 @@
   ];
   let actionChar = null, actionMine = false;
   // Highest CR among items currently equipped (hands or body); CR is free text, so the number in it is what counts
+  // The equipped item with the best Coverage Rating: { text, pp } where pp is the CR as a dice formula (e.g. "1+1D4"), picked by its average roll.
   function bestCr(c) {
     let best = null;
     (c.items || []).forEach((it) => {
       if (!it || !(it.eqL || it.eqR || it.eqB)) return;
-      const t = it.weaponProps && it.weaponProps.cr != null ? String(it.weaponProps.cr) : '', m = t.match(/-?\d+(\.\d+)?/);
-      if (m && (best === null || Number(m[0]) > best)) best = Number(m[0]);
+      const t = it.weaponProps && it.weaponProps.cr != null ? String(it.weaponProps.cr).trim() : '';
+      let pp = t ? parsePower(t) : null;
+      if (pp && pp.terms.some((x) => x.k === 'bp')) pp = null;
+      if (!pp) { const m = t.match(/-?\d+(\.\d+)?/); if (!m) return; pp = parsePower(m[0]); }
+      const avg = pp.terms.reduce((a, x) => a + x.sign * (x.k === 'num' ? x.v : x.n * (pp.sides[x.first] + 1) / 2), 0);
+      if (best === null || avg > best.avg) best = { text: pp.sides.length ? t.replace(/\s+/g, '').toUpperCase() : fmt(powerFrom(pp, [], []).total), pp, avg };
     });
     return best;
   }
-  function highestCr(c) { const b = bestCr(c); return b === null ? 'N/A' : fmt(b); }
+  function highestCr(c) { const b = bestCr(c); return b === null ? 'N/A' : b.text; }
   // Rests from the rulebook (Travel, Rest, and Sustenance). hp/ep: dice [count, sides], flat add, pct of total HP.
   const REST_TYPES = [
     { name: 'Respite', duration: '1 hour', effect: 'You can roll a Med Check to make and apply a Salve if you are Trained in it. You recover 1D2 HP and 1D2-1 EP; this effect cannot be used again until you recover at least 2 EP.',
@@ -1367,7 +1372,8 @@
   }
 
   // ----- Block / Parry: the target answers an attack aimed at them -----
-  const canBlock = (c) => bestCr(c) !== null && vitalNow(c, BSH.compute(c), 'AP') >= 1;
+  const canBlock = (c) => bestCr(c) !== null && vitalNow(c, BSH.compute(c), 'AP') >= BLOCK_AP;
+  const BLOCK_AP = 2;   // Rules 0.3.1: Block/Parry costs 2 AP and adds a roll of the CR to the DA
   let atkWatch = null;
   function attackWatchTick() {
     if (!atkWatch) return;
@@ -1486,9 +1492,9 @@
     if (hitTarget) {
       try { const extra = await applyHitTokens(tc, dmg, res.stat[0]); if (extra.text) txt += extra.text; dmg = r2(dmg + extra.hpLoss); } catch (e) { txt += ' (Could not update tokens: ' + e.message + ')'; }
     }
-    // the target's own points: a block spends 1 AP; some combo bonuses drain AP or SP
+    // the target's own points: a block spends 2 AP; some combo bonuses drain AP or SP
     let ap = vitalNow(tc, res, 'AP'), sp = vitalNow(tc, res, 'SP'), apNew = ap, spNew = sp;
-    if (blockText && /spent 1 AP/.test(blockText)) apNew = r2(apNew - 1);
+    if (blockText && /spent 2 AP/.test(blockText)) apNew = r2(apNew - BLOCK_AP);
     if (eff2.ap) apNew = Math.max(0, r2(apNew - eff2.ap));
     if (eff2.sp) spNew = Math.max(0, r2(spNew - eff2.sp));
     tc.vitals = tc.vitals || {};
@@ -1531,20 +1537,26 @@
     }
     const nodes = [
       h('p', { class: 'enc-sub', text: (at.combo ? an + ' and the Leader make a Combo Attack (' + at.combo.skill + (at.combo.level ? ' CL ' + at.combo.level : '') + '): ' + at.text + ' and ' + (at.combo.lText || '') : an + ' attacks: ' + at.text) + ' against your DA ' + fmt(da) + '.' }),
-      h('p', { class: 'note', text: 'Your AC is ' + fmt(ar) + (can ? '. You can block or parry for 1 AP using your CR ' + fmt(cr) + ': roll a d12 and your DA goes up by the roll plus the CR.' : '.') })
+      h('p', { class: 'note', text: 'Your AC is ' + fmt(ar) + (can ? '. You can block or parry for 2 AP: roll your CR ' + cr.text + ' and add it to your DA.' : '.') })
     ];
-    if (can) {
-      const die = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '12', step: '1', placeholder: 'd12', 'aria-label': 'Your d12' });
+    if (can && !cr.pp.sides.length) {
+      // a flat CR: nothing to roll
+      const inc = powerFrom(cr.pp, res.stat, []).total;
+      nodes.push(h('button', { class: 'btn small', type: 'button', text: 'BLOCK / PARRY (CR ' + cr.text + ')', onclick: () => finish(' + block (CR ' + cr.text + ' = ' + fmt(inc) + ', spent 2 AP) = DA ' + fmt(da + inc), da + inc) }));
+    } else if (can) {
+      // a CR with dice (e.g. 1+1D4): advantage and a typed number apply to its first die
+      const sd = cr.pp.sides[0];
+      const die = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: String(sd), step: '1', placeholder: 'd' + sd, 'aria-label': 'Your d' + sd });
       const advB = advStepper();
       const blk = async (n) => {
         const advNote = advB.take();
-        if (!(n >= 1 && n <= 12) || Math.floor(n) !== n) { out.textContent = 'Enter the number on your d12 (1 to 12).'; return; }
-        const rr = await etRoll({ ch: tc, title: 'Block / Parry', sides: [12], typed: [n], labels: ['Block d12'] });
+        if (!(n >= 1 && n <= sd) || Math.floor(n) !== n) { out.textContent = 'Enter the number on your d' + sd + ' (1 to ' + sd + ').'; return; }
+        const rr = await etRoll({ ch: tc, title: 'Block / Parry', sides: cr.pp.sides, typed: [n], labels: cr.pp.sides.map((x) => 'CR d' + x) });
         if (!rr) return;
-        const gb = rr.groups[0], inc = gb.total + cr;
-        finish(' + block (' + (advNote ? advNote + '; ' : '') + gb.text + ' + CR ' + fmt(cr) + ' = ' + fmt(inc) + ', spent 1 AP) = DA ' + fmt(da + inc), da + inc);
+        const inc = powerFrom(cr.pp, res.stat, rr.groups.map((x) => x.total)).total;
+        finish(' + block (' + (advNote ? advNote + '; ' : '') + 'CR ' + cr.text + ': ' + rr.groups.map((x) => x.text).join(', ') + ' = ' + fmt(inc) + ', spent 2 AP) = DA ' + fmt(da + inc), da + inc);
       };
-      nodes.push(etStepper(tc), advB.el, h('button', { class: 'btn small', type: 'button', text: 'BLOCK / PARRY (ROLL D12)', onclick: () => { const n = advB.roll(12); die.value = n; blk(n); } }), die,
+      nodes.push(etStepper(tc), advB.el, h('button', { class: 'btn small', type: 'button', text: 'BLOCK / PARRY (ROLL CR)', onclick: () => { const n = advB.roll(sd); die.value = n; blk(n); } }), die,
         h('button', { class: 'btn small', type: 'button', text: 'BLOCK WITH MY ROLL', onclick: () => blk(die.value === '' ? NaN : Number(die.value)) }));
     }
     nodes.push(h('button', { class: 'btn', type: 'button', text: 'TAKE IT', onclick: () => finish('', da) }), out);

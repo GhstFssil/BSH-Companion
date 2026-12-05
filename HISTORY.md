@@ -55,3 +55,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-04 23:20 | main (docs) | HANDOFF.md updated for version 6 (missed in the publish commit)
 - 2026-12-05 12:09 | main (docs) | Added the nightly backlog sweep: SWEEPS.md (shared rules) and SWEEP-BACKLOG.md; CLAUDE.md and ARCHITECTURE.md take in Nightly-* branches and their decimal version bumps (Ricky asked, to match Poly Runner)
 - 2026-12-05 12:29 | Nightly-backlog | backlog: an attack hits when its total equals or beats the target's DA (was strictly higher), single and combo attacks, per Rules 0.3.1; docs and tests/combo.js updated
+- 2026-12-05 12:34 | Nightly-backlog | backlog: Block/Parry costs 2 AP and adds a roll of the best equipped CR (dice such as 1+1D4; a flat CR is just added) instead of 1 AP and d12 + CR, per Rules 0.3.1; docs, guide.js, tests/wa.js, et2.js, roster.js updated
