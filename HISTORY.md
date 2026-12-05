@@ -42,3 +42,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-04 21:50 | next | Rulebook batch 2 (rules.js, still 0.3.1): Pike/Crossbow rows, Talents start at 10, AvP/ExP/Level and weapon training removed, Weapon Attack uses weapon cost, ranges in meters, bow range limits, spellbook 3 AP (Ricky clarifications)
 - 2026-12-04 21:52 | main (docs) | HANDOFF.md and BACKLOG.md from next after rulebook batch 2 (shared-branch rule)
 - 2026-12-04 22:00 | next | Rulebook batch 3 (rules.js, still 0.3.1): Commoner by Talent total, base stats and bonuses defined, lbs, armor, shields, 2 AP weapon draw/swap, Salves as healing items, training mention removed (Ricky clarifications)
+- 2026-12-04 22:01 | main (docs) | HANDOFF.md and BACKLOG.md from next after rulebook batch 3 (shared-branch rule)
