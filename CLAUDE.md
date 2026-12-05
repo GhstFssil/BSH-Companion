@@ -29,6 +29,7 @@ Companion PWA for Ricky's homemade tabletop RPG, BLOODSOUP HELL. Don't edit this
 - `tools/build_artifact.py [out.html]` builds the single-file demo page Ricky previews as a Claude artifact (https://claude.ai/artifact/2qcasGSVxcbuwHbWt1gqGA). Only when Ricky asks.
 
 ## Shipping
+- Before starting work, fetch and merge every shared branch into your working branch: `main` and `next`. A docs-only push to `main` starts from `main` alone. On a conflict, stop and tell Ricky.
 - Work on `next` (in a cloud session, the assigned branch, merged into `next`). Only docs-only pushes and publishing reach `main`. Publish only when Ricky says so: merge `main` into `next`, bump the version if the push makes a release, then push `next` to `main`. `.github/workflows/release.yml` makes the `vN` release (tag, zip, `campaigns.sql`) from that push, for a manual deploy elsewhere if ever needed; never push tags yourself. Never give Ricky zips or artifacts unless he asks.
 - Docs-only pushes (only `.md` files, `.gitignore`, `.gitattributes`) go straight to `main`, then merge `main` into `next`; they never change the version unless Ricky explicitly says so.
 - A push that makes a release (anything outside docs, `tests/` and `tools/`) bumps `APP_VERSION` (app.js) and `CACHE` (sw.js) with it (`bloodsoup-vN` -> `bloodsoup-vN+1`) to the next whole number in that same push, unless Ricky says otherwise. A push of only `tests/` or `tools/` (plus docs) goes through `next` and bumps nothing.
