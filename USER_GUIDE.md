@@ -116,7 +116,7 @@ When the QM starts an encounter, a popup appears on everyone's device: **An Enco
 2. Pick a target.
 3. Tap **ROLL D12** (or type your own roll), then **ATTACK WITH MY ROLL**.
 
-Your roll is a d12 plus your SA. A natural 1 gives -5 and a natural 12 gives +5. If the total is **higher than the target's DA**, it hits. Damage is your Attack Power minus the target's AC, never below 0. A hit that AC fully absorbs still counts as a hit, it just does 0 damage.
+Your roll is a d12 plus your SA. A natural 1 gives -5 and a natural 12 gives +5. If the total **equals or beats the target's DA**, it hits. Damage is your Attack Power minus the target's AC, never below 0. A hit that AC fully absorbs still counts as a hit, it just does 0 damage.
 
 **Critical results.** Beat the target's DA by **10 or more** and it is a **Critical Hit**: damage after AC is doubled. Miss by 10 or more and it is a **Critical Miss**: you recover 2 less AP at the start of your next turn.
 

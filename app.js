@@ -1606,7 +1606,7 @@
         if (a.weaponUid) await fireWeapon(mc, a.weaponUid);
         const kind = BSH.COMBAT.classify(total, da);
         if (kind === 'critfail') { showRoll(out, 'CRITICAL MISS', line + 'CRITICAL MISS. You recover 2 less AP at the start of your next turn.'); const own = findChar(mc.id); if (own) { own.vitals = Object.assign({}, own.vitals, { apPenalty: 2 }); queueSave(own); } return; }
-        if (!(total > da)) { showRoll(out, 'MISS', line + 'MISS.'); return; }
+        if (!(total >= da)) { showRoll(out, 'MISS', line + 'MISS.'); return; }
         if (!pw) { showRoll(out, 'HIT', line + 'HIT, but this weapon\'s Attack Dmg ("' + (a.power || '') + '") is not a formula the app can work out. Apply the damage by hand.'); return; }
         const dmg = BSH.COMBAT.damage(pw.total, ac, kind === 'crit');
         if (dmg > 0) await backend.dealDamage(mc.id, tr.ch.id, dmg);

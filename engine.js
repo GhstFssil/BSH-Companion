@@ -229,8 +229,8 @@
   // ---- Combat: critical hits and misses, and Combo Attacks ----
   const r2 = (x) => Math.round(x * 100) / 100;
   const COMBAT = {
-    // Against the target's DA (block included): 10 or more over is a Critical Hit, over by 1+ a hit, 10 or more under a Critical Miss.
-    classify(total, da) { const d = total - da; return d >= 10 ? 'crit' : d > 0 ? 'hit' : d <= -10 ? 'critfail' : 'miss'; },
+    // Against the target's DA (block included): 10 or more over is a Critical Hit, equal or over a hit (Rules 0.3.1: total - DA of 0 or more hits), 10 or more under a Critical Miss.
+    classify(total, da) { const d = total - da; return d >= 10 ? 'crit' : d >= 0 ? 'hit' : d <= -10 ? 'critfail' : 'miss'; },
     // Damage is the attack's power minus the target's AC (never below 0); a Critical Hit doubles what is left after AC.
     damage(power, ac, crit) { const base = Math.max(0, r2(power - ac)); return crit ? r2(base * 2) : base; },
     CRIT_FAIL_AP: 2   // a Critical Miss costs the attacker 2 AP of recovery at the start of their next turn
@@ -268,14 +268,14 @@
                  diff, bonus (applied), recv ('both'|'finisher'|null), damage (one instance against AC, or 0), effects: {ap, sp}, notes: [] } */
     resolve(o) {
       const da = o.da, ac = o.ac || 0, col0 = COMBO.column(o.level), critMax = o.critMax || 3, perfectMax = o.perfectMax || 0, notes = [];
-      const lHit0 = o.L.total > da, fHit0 = o.F.total > da;
+      const lHit0 = o.L.total >= da, fHit0 = o.F.total >= da;
       const base = col0 >= 0 ? COMBO.bonus(o.skill, col0) : null;
       // Applies bonus b: the Finisher gets it if the Leader hit, and the Leader also gets it if both then hit (an SA bonus can lift either into a hit or a crit).
       const apply = (b, lHit, forceF) => {
         const F = { total: o.F.total, power: o.F.power }, L = { total: o.L.total, power: o.L.power };
         let recv = null;
         if (b && (lHit || forceF)) { F.total = r2(F.total + (b.sa || 0)); F.power = r2(F.power + (b.bp || 0)); recv = 'finisher'; }
-        if (b && recv && L.total > da && F.total > da) { L.total = r2(L.total + (b.sa || 0)); L.power = r2(L.power + (b.bp || 0)); recv = 'both'; }
+        if (b && recv && L.total >= da && F.total >= da) { L.total = r2(L.total + (b.sa || 0)); L.power = r2(L.power + (b.bp || 0)); recv = 'both'; }
         return { L, F, recv };
       };
       if (!lHit0 && !fHit0) return { kind: 'miss', retry: true, L: { total: o.L.total, power: o.L.power, hit: false, crit: false }, F: { total: o.F.total, power: o.F.power, hit: false, crit: false },
@@ -289,7 +289,7 @@
       else if (kind === 'critical') { bonus = COMBO.bonus(o.skill, col0 < 0 ? 0 : Math.min(col0 + 1, 4)); res = apply(bonus, lHit0, true); }
       // a hit or crit already earned at the first stage is kept when a Critical or Perfect bonus replaces the base one
       const L = { total: res.L.total, power: res.L.power }, F = { total: res.F.total, power: res.F.power };
-      L.hit = L.total > da || res1.L.total > da; F.hit = F.total > da || res1.F.total > da;
+      L.hit = L.total >= da || res1.L.total >= da; F.hit = F.total >= da || res1.F.total >= da;
       L.crit = COMBAT.classify(L.total, da) === 'crit' || COMBAT.classify(res1.L.total, da) === 'crit';
       F.crit = COMBAT.classify(F.total, da) === 'crit' || COMBAT.classify(res1.F.total, da) === 'crit';
       if (bonus && bonus.crit) { if (L.hit) L.crit = true; if (F.hit) F.crit = true; }

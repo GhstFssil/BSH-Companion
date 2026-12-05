@@ -2,7 +2,7 @@ const B = require('../engine.js');
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('FAIL', m); } };
 const C = B.COMBAT, K = B.COMBO;
 // classify
-ok(C.classify(11, 10) === 'hit', 'hit'); ok(C.classify(10, 10) === 'miss', 'tie is a miss'); ok(C.classify(20, 10) === 'crit', '10 over is a crit');
+ok(C.classify(11, 10) === 'hit', 'hit'); ok(C.classify(10, 10) === 'hit', 'tie (total = DA) is a hit (Rules 0.3.1)'); ok(C.classify(9, 10) === 'miss', '1 under is a miss'); ok(C.classify(20, 10) === 'crit', '10 over is a crit');
 ok(C.classify(19, 10) === 'hit', '9 over is a hit'); ok(C.classify(0, 10) === 'critfail', '10 under is a critical miss'); ok(C.classify(1, 10) === 'miss', '9 under is a miss');
 ok(C.damage(10, 3, false) === 7 && C.damage(10, 3, true) === 14 && C.damage(2, 5, true) === 0, 'damage/crit doubles after AC, never below 0');
 // level
@@ -12,6 +12,9 @@ const base = { da: 10, ac: 2, skill: 'Athletics', level: 15 };
 // both miss
 let r = K.resolve({ ...base, L: { total: 8, power: 6 }, F: { total: 9, power: 7 } });
 ok(r.kind === 'miss' && r.retry && r.damage === 0, 'both miss: retry offered');
+// a total equal to the DA hits (Rules 0.3.1)
+r = K.resolve({ ...base, L: { total: 10, power: 6 }, F: { total: 3, power: 7 } });
+ok(r.kind !== 'miss' && r.L.hit && !r.F.hit, 'combo: Leader total = DA hits');
 // leader hits only, finisher misses even with the BP bonus (BP doesn't help to hit); diff 6 -> plain combo
 r = K.resolve({ ...base, L: { total: 15, power: 6 }, F: { total: 9, power: 7 } });
 ok(r.kind === 'hit' && r.L.hit && !r.F.hit && r.recv === 'finisher' && r.F.power === 10 && r.L.power === 6, 'leader-only hit: finisher gets BP+3 but misses; ' + JSON.stringify(r));
