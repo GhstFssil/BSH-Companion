@@ -36,3 +36,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-01 21:10 | v5 | Published version 5 (APP_VERSION 5, cache bloodsoup-v61): compendium items without quantity, weapon Size/Style dropdown; no campaigns.sql re-run
 - 2026-12-04 16:50 | next | Rulebook 0.3.1 (rules.js): Ricky's batch 1 clarifications (D12 attacks, death at 0 HP, Parry/Block, Dodge, Wound Tokens, Exhaustion %, Winded, meets-beats, CL for Challenge Level, WC stat, leftovers removed); rules.js now edited by hand
 - 2026-12-04 19:56 | main (docs) | Docs consistency pass (Ricky approved): CLAUDE.md Shipping aligned across repos (release-only bumps, one docs-only list, no tags, end-of-session docs push, cloud-session branches, HISTORY format, read HANDOFF first); stale/Netlify wording fixed in README/ARCHITECTURE/HANDOFF
+- 2026-12-04 20:48 | main (docs) | CLAUDE.md (Ricky): ship checklist no longer hands over campaigns.sql (he pulls it from the repo); still says when it must be re-run
