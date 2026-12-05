@@ -53,3 +53,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-04 23:06 | main (docs) | HANDOFF.md from next (shared-branch rule)
 - 2026-12-04 23:15 | version 6 | Rulebook 0.3.1 finished (Swim, Climb, Jump, Unconscious added) and published; BACKLOG gets the app-vs-rules mismatch and the mechanics-automation ideas from the review (Ricky asked)
 - 2026-12-04 23:20 | main (docs) | HANDOFF.md updated for version 6 (missed in the publish commit)
+- 2026-12-05 12:09 | main (docs) | Added the nightly backlog sweep: SWEEPS.md (shared rules) and SWEEP-BACKLOG.md; CLAUDE.md and ARCHITECTURE.md take in Nightly-* branches and their decimal version bumps (Ricky asked, to match Poly Runner)

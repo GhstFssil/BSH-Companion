@@ -21,7 +21,9 @@
 - Campaigns poll every 5 s. Encounter state (`attack`, `lastAttack`, `combos`) lives in `campaigns.encounter` jsonb.
 
 ## Deploy
-Hosted on GitHub Pages from `main`, at the custom domain https://bsh-companion.theunassumingtavern.dev (set by `CNAME`). A push to `main` publishes the live site; that happens only when Ricky says so. `.github/workflows/release.yml` publishes a `vN` release (N = `APP_VERSION`) with the app zip and `campaigns.sql` on every non-docs push to `main`; docs, tests and tools changes make none. Branches: `next` (all agent work), `main` (published versions). Release steps are in CLAUDE.md.
+Hosted on GitHub Pages from `main`, at the custom domain https://bsh-companion.theunassumingtavern.dev (set by `CNAME`). A push to `main` publishes the live site; that happens only when Ricky says so. `.github/workflows/release.yml` publishes a `vN` release (N = `APP_VERSION`) with the app zip and `campaigns.sql` on every non-docs push to `main`; docs, tests and tools changes make none. Branches: `next` (all agent work), `main` (published versions), `Nightly-<tag>` (`Nightly-backlog`): one long-lived branch per nightly sweep, created from `main` on its first night; every night adds to it and first takes in `main` and the other `Nightly-*` branches, never `next`; interactive sessions take in all of them (CLAUDE.md, Shipping). Release steps are in CLAUDE.md.
+- Nightly merges to `main`: when Ricky merges one or more `Nightly-*` branches to `main` and the merge makes a release, add a decimal to `APP_VERSION` if it has none (6 -> 6.1), otherwise raise it (6.1 -> 6.2), and raise `CACHE` to its next whole number, once for every branch merged in that sitting. A merge of only tests, sweep reports or docs gets no bump. Merge with `git merge --no-ff` on the command line (HISTORY.md's union driver; GitHub's web merge button ignores `.gitattributes`), delete the BACKLOG.md entries the sweep parked under "Built on Nightly-backlog", then merge `main` into `next`. The sweeps never bump anything themselves.
+- Find nightly branches with `git ls-remote origin 'refs/heads/Nightly-*'`. What one holds that `next` doesn't: SWEEPS.md, Merging.
 
 ## Rules as implemented
 - Attack = d12 + SA (natural 1 gives -5, natural 12 gives +5). Hit if total > target DA. Damage = max(0, Attack Pwr - AC). No chip damage: a hit that AC absorbs is still a hit, with 0 damage.
@@ -43,6 +45,7 @@ See `tests/README.md` (setup, run commands, what each file covers). Rules for da
 - `ARCHITECTURE.md`: this file.
 - `HANDOFF.md`: current state; overwritten each time.
 - `BACKLOG.md`: open bugs and ideas.
+- `SWEEPS.md`: shared rules for the nightly sweeps; `SWEEP-<TAG>.md`: one per sweep (`SWEEP-BACKLOG.md`). Reports and state: `sweep-reports/` on each `Nightly-*` branch.
 - `HISTORY.md`: append-only record of every change since 2026-11-20; not read unless Ricky asks.
 
 ## Features as implemented

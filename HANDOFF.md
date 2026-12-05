@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-04 23:20. Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-05 12:09. Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Hosted on GitHub Pages from `main` (https://bsh-companion.theunassumingtavern.dev).
@@ -10,6 +10,7 @@ BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supaba
 - `rules.js` is the rulebook source now (no .odt): edit it by hand.
 
 ## In progress
+- Nightly backlog sweep: rules in SWEEPS.md and SWEEP-BACKLOG.md (on `main`); CLAUDE.md Shipping now merges `Nightly-*` branches too. Ricky creates the scheduled task himself (prompt: SWEEPS.md, The scheduled tasks).
 - Nothing. BACKLOG.md holds the app-vs-rules mismatch (Bugs) and the mechanics-automation ideas list from the review (Ideas).
 
 ## Decisions
@@ -19,7 +20,7 @@ BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supaba
 
 ## Next steps
 1. Ricky picks which BACKLOG items to build; the Bugs entry (app math vs 0.3.1) is the obvious first.
-2. Next publish is version 7, cache `bloodsoup-v63`.
+2. Next publish is version 7, cache `bloodsoup-v63` (or 6.1 if a `Nightly-backlog` merge goes to `main` first).
 
 ## Gotchas
 - Edit `rules.js` with a script that json-decodes the `html` string, replaces exact text (assert each match count), and re-encodes with `json.dumps(ensure_ascii=True)`. Watch for inline tags (`<em>`) inside sentences. tests/rulesui.js checks the title.
