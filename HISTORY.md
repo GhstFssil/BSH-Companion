@@ -39,3 +39,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-04 20:48 | main (docs) | CLAUDE.md (Ricky): ship checklist no longer hands over campaigns.sql (he pulls it from the repo); still says when it must be re-run
 - 2026-12-04 21:09 | main (docs) | Shared-branch rule (Ricky): every session first merges main and next (Poly: and every Nightly-*) into its working branch; sweeps take main and each other, never next; docs-only pushes start from main
 - 2026-12-04 21:25 | main (docs) | HANDOFF.md and BACKLOG.md from next: rulebook 0.3.1 in progress, app-vs-rules mismatch logged (shared-branch rule)
+- 2026-12-04 21:50 | next | Rulebook batch 2 (rules.js, still 0.3.1): Pike/Crossbow rows, Talents start at 10, AvP/ExP/Level and weapon training removed, Weapon Attack uses weapon cost, ranges in meters, bow range limits, spellbook 3 AP (Ricky clarifications)

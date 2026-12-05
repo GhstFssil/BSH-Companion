@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-04 16:50. Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-04 21:50. Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Hosted on GitHub Pages from `main` (https://bsh-companion.theunassumingtavern.dev); Netlify is no longer used.
@@ -7,10 +7,11 @@ BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supaba
 ## Done
 - Version 5 is live (published 2026-12-01, cache `bloodsoup-v61`; no database change).
 - 2026-12-04 on `next` (not published): rulebook is now 0.3.1. Ricky's first batch of clarifications from a full rulebook review: D12 attacks; death at 0 HP; Parry/Block = 2 AP + CR roll; Dodge readied-only, used as a Reaction; Injury Tokens -> Wound Tokens; WT skill penalties -3/-5/-7; Exhaustion at 75/50/25/0% EP; SP overspend check for any amount; Winded clarified; Assist needs Focus only; "meets it, beats it" everywhere; 0 to -9 damage = 1 HP; Challenge Rating -> Challenge Level (CL), DC -> CL (CR now only = Coverage Rating); Combo Leader attacks as a Reaction; leftovers from another system removed (WP sleep, SuP, HuP/ThP, Stability Score, Charisma, "Sustenance"); WC added to the stat list; Key Rune, World Rivers, Parry. Also: Advantage dice now generic ("e.g. 2D12 for an Attack roll"), since Block rolls the CR die.
+- 2026-12-04 batch 2 (items 18-29, still 0.3.1): Pike 6 / Crossbow 12; Talents start at 10, no hard limits; AvP, ExP and Level removed; talent step is 4 rounds total; rotation loops; ties broken randomly; Class is a tracker only; weapon training removed; Weapon Attack cost = the weapon's Cost; ranges in meters (0 = own square, 1 = adjacent), Unarmed range 0-1; bows/crossbow out-of-range = half the minimum to double the maximum; spellbook equip + open = 3 AP, magic fuel is metered stats, attunement time set by the item.
 - `rules.js` is now edited by hand (it is the source; no .odt in the repo). tests/rulesui.js title updated. Full suite passed 2026-12-04.
 
 ## In progress
-- Rulebook review: Ricky is sending clarifications in batches. Batch 1 (items 1-17, contradictions) done; next batch is expected to cover the vague/missing rules (items 18-51 of the review).
+- Rulebook review: Ricky is sending clarifications in batches. Batches 1-2 done (items 1-21, 23-27, 29 except Salves). Open with Ricky: 22 ("see below" starting point), 28 (armor, shields, base AC, weight units, Equip cost), Salves and Medicine training; then items 30-51.
 
 ## Decisions
 - Ricky (2026-11-29): ability automation, magic items and wound conditions are off the backlog; he'll bring them back later.
