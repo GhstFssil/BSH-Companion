@@ -37,3 +37,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-04 19:56 | main (docs) | Docs consistency pass (Ricky approved): CLAUDE.md Shipping aligned across repos (release-only bumps, one docs-only list, no tags, end-of-session docs push, cloud-session branches, HISTORY format, read HANDOFF first); stale/Netlify wording fixed in README/ARCHITECTURE/HANDOFF
 - 2026-12-04 20:48 | main (docs) | CLAUDE.md (Ricky): ship checklist no longer hands over campaigns.sql (he pulls it from the repo); still says when it must be re-run
 - 2026-12-04 21:09 | main (docs) | Shared-branch rule (Ricky): every session first merges main and next (Poly: and every Nightly-*) into its working branch; sweeps take main and each other, never next; docs-only pushes start from main
+- 2026-12-04 21:25 | main (docs) | HANDOFF.md and BACKLOG.md from next: rulebook 0.3.1 in progress, app-vs-rules mismatch logged (shared-branch rule)
