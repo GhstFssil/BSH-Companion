@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-04 22:00. Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-04 22:10. Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Hosted on GitHub Pages from `main` (https://bsh-companion.theunassumingtavern.dev); Netlify is no longer used.
@@ -9,10 +9,11 @@ BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supaba
 - 2026-12-04 on `next` (not published): rulebook is now 0.3.1. Ricky's first batch of clarifications from a full rulebook review: D12 attacks; death at 0 HP; Parry/Block = 2 AP + CR roll; Dodge readied-only, used as a Reaction; Injury Tokens -> Wound Tokens; WT skill penalties -3/-5/-7; Exhaustion at 75/50/25/0% EP; SP overspend check for any amount; Winded clarified; Assist needs Focus only; "meets it, beats it" everywhere; 0 to -9 damage = 1 HP; Challenge Rating -> Challenge Level (CL), DC -> CL (CR now only = Coverage Rating); Combo Leader attacks as a Reaction; leftovers from another system removed (WP sleep, SuP, HuP/ThP, Stability Score, Charisma, "Sustenance"); WC added to the stat list; Key Rune, World Rivers, Parry. Also: Advantage dice now generic ("e.g. 2D12 for an Attack roll"), since Block rolls the CR die.
 - 2026-12-04 batch 2 (items 18-29, still 0.3.1): Pike 6 / Crossbow 12; Talents start at 10, no hard limits; AvP, ExP and Level removed; talent step is 4 rounds total; rotation loops; ties broken randomly; Class is a tracker only; weapon training removed; Weapon Attack cost = the weapon's Cost; ranges in meters (0 = own square, 1 = adjacent), Unarmed range 0-1; bows/crossbow out-of-range = half the minimum to double the maximum; spellbook equip + open = 3 AP, magic fuel is metered stats, attunement time set by the item.
 - Batch 3 (still 0.3.1): Commoner = Talents total 90 or lower; "see below" dropped; base stat = aggregate from Talents, Skills and Totem before bonuses, a bonus adds to it; weights in lbs; armor = worn item giving an AC bonus; shields have a CR, worn or held; drawing/swapping a weapon is 2 AP; Salves are healing items (none written yet; many will mitigate Bleeding); Respite no longer needs training.
+- Batch 4 (still 0.3.1): critical hit threshold defined (DA+10; Keen makes it +7); Lazy doubles standard rest benefits (rolled values: double constants and dice); Always So Defensive = effects controlled by another character or mob; Indecisive/Highly Capable reroll themselves; tokens spent by Meat Matron / Forgotten But Not Gone give no bonus; Totem Bonus includes inherited Totem Bonuses; Rolling in Their Graves uses come from dead players.
 - `rules.js` is now edited by hand (it is the source; no .odt in the repo). tests/rulesui.js title updated. Full suite passed 2026-12-04.
 
 ## In progress
-- Rulebook review: Ricky is sending clarifications in batches. Batches 1-3 done (items 1-29). Next: items 30-51 of the review (abilities, fighting styles, dice edge cases, encounters, conditions, rests).
+- Rulebook review: Ricky is sending clarifications in batches. Batches 1-4 done (items 1-38 except 31 Defender D10 and 32 No Sell/Bat Out of Hell/Survivor, awaiting Ricky). Next: items 39-51 of the review (abilities, fighting styles, dice edge cases, encounters, conditions, rests).
 
 ## Decisions
 - Ricky (2026-11-29): ability automation, magic items and wound conditions are off the backlog; he'll bring them back later.
