@@ -52,3 +52,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-04 23:05 | next | Rulebook (rules.js, still 0.3.1): Ambusher reworked, "for the duration" rule for saves, damage types listed with Psychic added (Ricky clarifications)
 - 2026-12-04 23:06 | main (docs) | HANDOFF.md from next (shared-branch rule)
 - 2026-12-04 23:15 | version 6 | Rulebook 0.3.1 finished (Swim, Climb, Jump, Unconscious added) and published; BACKLOG gets the app-vs-rules mismatch and the mechanics-automation ideas from the review (Ricky asked)
+- 2026-12-04 23:20 | main (docs) | HANDOFF.md updated for version 6 (missed in the publish commit)
