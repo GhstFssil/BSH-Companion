@@ -44,6 +44,8 @@ See `tests/README.md` (setup, run commands, what each file covers). Rules for da
 - `HANDOFF.md`: current state; overwritten each time.
 - `BACKLOG.md`: open bugs and ideas.
 - `HISTORY.md`: append-only record of every change since 2026-11-20; not read unless Ricky asks.
+
+## Features as implemented
 - Custom actions: `customActions: [{name, cost, desc}]` on a character; cost `N AP` / `N SP` makes a spend button.
 - Attacks: `ch.attacks` and weapon `item.attacks` = `[{name, cost, dmg, range, damage, effect, needsLoad?}]` (`cleanAttack`). `attackActions(c)` in app.js builds the menu rows: own attacks always, weapon attacks only for `heldWeapons(c)` (eqL/eqR; `item.twoHanded` needs both). `fixWeapon` (run by `normalizeChar`, import, gifts, Spawn) converts old weapons' `weaponProps.cost/dmg/range/damage` into one attack and gives each weapon a `uid` and `loaded`.
 - Loading: `weaponProps.loadCost` / `weaponProps.ammo`; `load_weapon(p_character, p_item uid, p_ap)` spends AP, uses 1 ammo (item name, any case) and sets `loaded` in one step; `set_loaded(p_character, p_item, p_loaded)` empties it on firing. Owner or QM.

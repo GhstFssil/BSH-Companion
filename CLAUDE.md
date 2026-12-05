@@ -15,25 +15,25 @@ Companion PWA for Ricky's homemade tabletop RPG, BLOODSOUP HELL. Don't edit this
 - Read HANDOFF.md first for the current state. Stable facts (files, backend, rules as implemented) live in ARCHITECTURE.md, not in conversation; read only the section you need.
 - HANDOFF.md (repo root; overwrite each time; Goal, Done, In progress, Decisions, Next steps, Gotchas; under 40 lines): update after each completed step or major decision. If the session gets long, off-topic or cluttered, say so in one line, update HANDOFF.md first, then recommend a fresh session.
 - BACKLOG.md: either of us logs bugs and ideas as `- [ ] (who, YYYY-MM-DD) text`. Don't act on entries unasked. Delete an entry when it's done.
-- HISTORY.md: append-only record of every change since 2026-11-20. In the same commit as each change, add one line: `echo '- YYYY-MM-DD HH:MM | branch or version | what changed' >> HISTORY.md` (America/Chicago time). Never edit or delete earlier lines (correct with a new line). It is long, so don't read it unless Ricky asks.
+- HISTORY.md: append-only record of every change since 2026-11-20. In the same commit as each change, add one line: `echo '- YYYY-MM-DD HH:MM | branch or version | what changed (and why, briefly)' >> HISTORY.md` (America/Chicago time). Never edit or delete earlier lines (correct with a new line). It is long, so don't read it unless Ricky asks.
 
 ## Testing
-- Tests live in `tests/` (see `tests/README.md`). Setup: `cd tests && npm install`. Run all: `node run-all.js`. Before shipping, run the suite and click through the changed flows.
-- A database change means updating three things together: `supabase/campaigns.sql`, the Supabase branch of `backend.js` (and its local-backend twin), and `tests/mock.js`. Add a case to `tests/sql.mjs`.
+- Tests live in `tests/` (see `tests/README.md`). Setup: `cd tests && npm install`. Run all: `node run-all.js`. After a change, run the test files for the area touched; before shipping, the whole suite, and click through the changed flows.
+- A database change means updating three things together: `supabase/campaigns.sql` (or `schema.sql` / `username-login.sql` if those change), the Supabase branch of `backend.js` (and its local-backend twin), and `tests/mock.js`. Add a case to `tests/sql.mjs`.
 
 ## Project
-- Plain-JS PWA, hash-routed, no build step. Hosted on GitHub Pages from `main` at the custom domain https://bsh-companion.theunassumingtavern.dev (`CNAME`). Pushing to `main` publishes the live site, so only push there when Ricky says so.
+- Plain-JS PWA, hash-routed, no build step. Hosted on GitHub Pages from `main` at the custom domain https://bsh-companion.theunassumingtavern.dev (`CNAME`). Pushing to `main` publishes the live site, so only docs-only pushes go there without Ricky saying so.
 - `backend.js` has two implementations, Supabase and a localStorage "local" backend. Keep both in step.
 - `supabase/campaigns.sql` is idempotent. Ricky re-runs it in the Supabase SQL editor after any database change. Always tell him whether it must be re-run.
 - Only the publishable Supabase key may go in `config.js`. Never the secret/service_role key. Don't belabor confirmations about the publishable key.
 - `tools/build_artifact.py [out.html]` builds the single-file demo page Ricky previews as a Claude artifact (https://claude.ai/artifact/2qcasGSVxcbuwHbWt1gqGA). Only when Ricky asks.
 
 ## Shipping
-- Interactive work goes on `next`; agents never work on `main`. Publish only when Ricky says so: merge `main` into `next`, bump the version (unless docs-only), then push `next` to `main`.
-- Never give Ricky zips or artifacts unless he asks. The release workflow (`.github/workflows/release.yml`) turns each non-docs push into a GitHub release with the zip, for a manual deploy elsewhere if ever needed.
-- By default, every push to `main` that isn't docs-only bumps `APP_VERSION` (app.js) to the next whole number and `CACHE` (sw.js) with it (`bloodsoup-v56` -> `bloodsoup-v57`), in that same push, unless Ricky says otherwise. The next such push makes the version 1 (0.6 -> 1), then 2, 3 and so on.
-- Docs-only pushes (only `.md` files) never change the version unless Ricky explicitly says so. They go straight to `main` by default, then merge `main` into `next`.
-- Ship checklist: bump cache; update README; give Ricky `supabase/campaigns.sql` if the database changed; state clearly whether it must be re-run.
+- Work on `next` (in a cloud session, the assigned branch, merged into `next`). Only docs-only pushes and publishing reach `main`. Publish only when Ricky says so: merge `main` into `next`, bump the version if the push makes a release, then push `next` to `main`. `.github/workflows/release.yml` makes the `vN` release (tag, zip, `campaigns.sql`) from that push, for a manual deploy elsewhere if ever needed; never push tags yourself. Never give Ricky zips or artifacts unless he asks.
+- Docs-only pushes (only `.md` files, `.gitignore`, `.gitattributes`) go straight to `main`, then merge `main` into `next`; they never change the version unless Ricky explicitly says so.
+- A push that makes a release (anything outside docs, `tests/` and `tools/`) bumps `APP_VERSION` (app.js) and `CACHE` (sw.js) with it (`bloodsoup-vN` -> `bloodsoup-vN+1`) to the next whole number in that same push, unless Ricky says otherwise. A push of only `tests/` or `tools/` (plus docs) goes through `next` and bumps nothing.
+- When a session ends with unpublished work on `next`, also push its HANDOFF.md and BACKLOG.md changes to `main` (docs-only).
+- Ship checklist: update README; give Ricky `supabase/campaigns.sql` if the database changed; state clearly whether it must be re-run.
 
 ## Rules maintenance
 - After each release (or on request), suggest changes in one short list: rules to add (friction seen), trim (redundant/outdated/something you'd do anyway), and wording to tighten.
