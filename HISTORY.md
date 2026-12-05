@@ -34,3 +34,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-11-29 08:16 | next | release.yml: release notes and comment no longer mention Netlify
 - 2026-12-01 21:00 | main (docs) | Docs cleanup: BACKLOG drops compendium-qty and Size/Style items (done on next), empty Release plan and Watch sections, tags the dev requests idea; HANDOFF brought up to date
 - 2026-12-01 21:10 | v5 | Published version 5 (APP_VERSION 5, cache bloodsoup-v61): compendium items without quantity, weapon Size/Style dropdown; no campaigns.sql re-run
+- 2026-12-04 19:56 | main (docs) | Docs consistency pass (Ricky approved): CLAUDE.md Shipping aligned across repos (release-only bumps, one docs-only list, no tags, end-of-session docs push, cloud-session branches, HISTORY format, read HANDOFF first); stale/Netlify wording fixed in README/ARCHITECTURE/HANDOFF
