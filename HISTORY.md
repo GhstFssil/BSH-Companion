@@ -47,3 +47,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-04 22:11 | main (docs) | HANDOFF.md from next after rulebook batch 4 (shared-branch rule)
 - 2026-12-04 22:20 | next | Rulebook (rules.js, still 0.3.1): Defender D10 keeps the +5/-5 rule; No Sell, Bat Out of Hell and Survivor costs and timing (Ricky clarifications)
 - 2026-12-04 22:21 | main (docs) | HANDOFF.md from next (shared-branch rule)
+- 2026-12-04 22:55 | next | Rulebook batch 5 (rules.js, still 0.3.1): rounding and % stacking, Contested Checks, abbreviations, ET splitting, RD for move, Focus break, combo CL and bonuses, crits double before AC, camp setup removed, SP refills after encounters (Ricky clarifications)
