@@ -231,8 +231,9 @@
   const COMBAT = {
     // Against the target's DA (block included): 10 or more over is a Critical Hit, equal or over a hit (Rules 0.3.1: total - DA of 0 or more hits), 10 or more under a Critical Miss.
     classify(total, da) { const d = total - da; return d >= 10 ? 'crit' : d >= 0 ? 'hit' : d <= -10 ? 'critfail' : 'miss'; },
-    // Damage is the attack's power minus the target's AC (never below 0); a Critical Hit doubles what is left after AC.
-    damage(power, ac, crit) { const base = Math.max(0, r2(power - ac)); return crit ? r2(base * 2) : base; },
+    // Damage is the attack's power minus the target's AC; a Critical Hit doubles what is left after AC.
+    // A result below 1 but above -10 still costs 1 HP; -10 or less costs none (Rules 0.3.1, Combat).
+    damage(power, ac, crit) { let d = r2(power - ac); if (crit && d > 0) d = r2(d * 2); return d >= 1 ? d : d > -10 ? 1 : 0; },
     CRIT_FAIL_AP: 2   // a Critical Miss costs the attacker 2 AP of recovery at the start of their next turn
   };
 

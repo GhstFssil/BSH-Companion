@@ -4,7 +4,9 @@ const C = B.COMBAT, K = B.COMBO;
 // classify
 ok(C.classify(11, 10) === 'hit', 'hit'); ok(C.classify(10, 10) === 'hit', 'tie (total = DA) is a hit (Rules 0.3.1)'); ok(C.classify(9, 10) === 'miss', '1 under is a miss'); ok(C.classify(20, 10) === 'crit', '10 over is a crit');
 ok(C.classify(19, 10) === 'hit', '9 over is a hit'); ok(C.classify(0, 10) === 'critfail', '10 under is a critical miss'); ok(C.classify(1, 10) === 'miss', '9 under is a miss');
-ok(C.damage(10, 3, false) === 7 && C.damage(10, 3, true) === 14 && C.damage(2, 5, true) === 0, 'damage/crit doubles after AC, never below 0');
+ok(C.damage(10, 3, false) === 7 && C.damage(10, 3, true) === 14, 'damage/crit doubles after AC');
+ok(C.damage(5, 5, false) === 1 && C.damage(2, 5, true) === 1 && C.damage(3, 12, false) === 1 && C.damage(3.5, 3, false) === 1, 'below 1 but above -10 still costs 1 HP (Rules 0.3.1)');
+ok(C.damage(2, 12, false) === 0 && C.damage(0, 25, true) === 0, '-10 or less costs no HP');
 // level
 ok(K.level(9) === 0 && K.level(10) === 10 && K.level(14) === 10 && K.level(15) === 15 && K.level(25) === 25 && K.level(40) === 25, 'levels');
 ok(K.skills().length === 8 && Object.values(K.TABLE).every((r) => r.length === 5), 'table is 8 rows x 5 columns');

@@ -26,7 +26,7 @@ Hosted on GitHub Pages from `main`, at the custom domain https://bsh-companion.t
 - Find nightly branches with `git ls-remote origin 'refs/heads/Nightly-*'`. What one holds that `next` doesn't: SWEEPS.md, Merging.
 
 ## Rules as implemented
-- Attack = d12 + SA (natural 1 gives -5, natural 12 gives +5). Hit if total >= target DA (Rules 0.3.1). Damage = max(0, Attack Pwr - AC). No chip damage: a hit that AC absorbs is still a hit, with 0 damage.
+- Attack = d12 + SA (natural 1 gives -5, natural 12 gives +5). Hit if total >= target DA (Rules 0.3.1). Damage = Attack Pwr - AC (`COMBAT.damage`, also the QM damage roller and combos); a result below 1 but above -10 still costs 1 HP, -10 or less costs none and is still a hit (Rules 0.3.1). `dmgCalc` in app.js writes the sum.
 - Critical Hit: total - DA >= 10, damage after AC doubled. Critical Miss: total - DA <= -10, attacker recovers 2 less AP at next turn start (`vitals.apPenalty`).
 - Next Hit Critical: a Tracking Perfect Combo (or Critical Combo at CL 25) sets `vitals.nextCrit` on both attackers. Their next hit is critical (plain or combo) and spends the flag; a miss keeps it; `end_encounter` clears it. Applied by the target's device in `resolveAttackNow`, stored via `resolve_attack`'s `p_used_crit` / `p_next_crit`.
 - Advantage/Disadvantage (`BSH.ADV` in engine.js, `advStepper()` in app.js): net advantage 1 rolls 2 dice and keeps the best (worst for disadvantage), net 2 rolls 3, beyond that the roll counts as the die's max (or 1). Dice are the roll's own size (d12 attacks, the CR's die for blocks, d20 else). It only drives the app's ROLL buttons; typed rolls are taken as entered. Rulebook text in `rules.js` matches.

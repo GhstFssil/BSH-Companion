@@ -180,6 +180,13 @@ async function scenario(label, makeAs) {
   ok(/CRITICAL HIT/.test(lastP.text) && /Next Hit Critical spent/.test(lastP.text), P('the held flag turns an ordinary hit into a critical: ' + lastP.text));
   ok(Math.abs((await dmg(brute.id)) - b0 - BSH.COMBAT.damage(6, 4, true)) < 0.001, P('doubled damage after AC'));
   ok(!((await stored(ava.id)).vitals || {}).nextCrit && ((await stored(sam.id)).vitals || {}).nextCrit === true, P('only the attacker who hit spends the flag'));
+  // a hit whose power minus AC is 0 to -9 still costs 1 HP (Rules 0.3.1)
+  const b1 = await dmg(brute.id);
+  await bV.startAttack(ava.id, brute.id, 14, 1, 'Weak attack');   // power 1 minus the Brute's AC (about 4) is below 0
+  await kickAll(); await until(() => !R.$('defendModal').hidden);
+  R.click([...R.$('defendBody').querySelectorAll('button')].find((b) => /TAKE IT/.test(b.textContent))); await wait(700);
+  const lastW = (await bR.listCampaigns()).find((x) => x.id === G).encounter.lastAttack;
+  ok(/= -[\d.]+, below 1 but above -10: 1 damage/.test(lastW.text) && Math.abs((await dmg(brute.id)) - b1 - 1) < 0.001, P('power below AC still costs 1 HP: ' + lastW.text));
 
   // ---------- rules around the combo ----------
   let e;

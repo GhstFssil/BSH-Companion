@@ -59,3 +59,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-05 12:46 | Nightly-backlog | backlog: built hit when total >= DA and Block/Parry 2 AP + roll the CR; report sweep-reports/2026-12-05-backlog.md
 - 2026-12-05 12:46 | main | backlog sweep 2026-12-05: BACKLOG.md notes (2 items built on Nightly-backlog, 1 bug logged)
 - 2026-12-06 02:41 | Nightly-backlog | backlog: a block that turns a hit into a miss still counts as a hit for its effects (Bleed Token, combo bonuses), with no damage (Rules 0.3.1); tests/wa.js
+- 2026-12-06 02:52 | Nightly-backlog | backlog: a hit whose power minus AC is 0 to -9 now costs 1 HP, -10 or less none (Rules 0.3.1); tests/combo.js, tests/combat2.js
