@@ -60,3 +60,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-05 12:46 | main | backlog sweep 2026-12-05: BACKLOG.md notes (2 items built on Nightly-backlog, 1 bug logged)
 - 2026-12-06 02:41 | Nightly-backlog | backlog: a block that turns a hit into a miss still counts as a hit for its effects (Bleed Token, combo bonuses), with no damage (Rules 0.3.1); tests/wa.js
 - 2026-12-06 02:52 | Nightly-backlog | backlog: a hit whose power minus AC is 0 to -9 now costs 1 HP, -10 or less none (Rules 0.3.1); tests/combo.js, tests/combat2.js
+- 2026-12-06 02:52 | Nightly-backlog | backlog: built blocked-hit-still-counts and 0 to -9 damage costs 1 HP; report sweep-reports/2026-12-06-backlog.md
