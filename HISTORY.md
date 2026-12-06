@@ -55,3 +55,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-04 23:20 | main (docs) | HANDOFF.md updated for version 6 (missed in the publish commit)
 - 2026-12-05 12:09 | main (docs) | Added the nightly backlog sweep: SWEEPS.md (shared rules) and SWEEP-BACKLOG.md; CLAUDE.md and ARCHITECTURE.md take in Nightly-* branches and their decimal version bumps (Ricky asked, to match Poly Runner)
 - 2026-12-05 12:46 | main | backlog sweep 2026-12-05: BACKLOG.md notes (2 items built on Nightly-backlog, 1 bug logged)
+- 2026-12-06 02:52 | main | backlog: notes for Ricky (2 items built on Nightly-backlog, BACKLOG.md updated); report sweep-reports/2026-12-06-backlog.md
