@@ -58,3 +58,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-05 12:34 | Nightly-backlog | backlog: Block/Parry costs 2 AP and adds a roll of the best equipped CR (dice such as 1+1D4; a flat CR is just added) instead of 1 AP and d12 + CR, per Rules 0.3.1; docs, guide.js, tests/wa.js, et2.js, roster.js updated
 - 2026-12-05 12:46 | Nightly-backlog | backlog: built hit when total >= DA and Block/Parry 2 AP + roll the CR; report sweep-reports/2026-12-05-backlog.md
 - 2026-12-05 12:46 | main | backlog sweep 2026-12-05: BACKLOG.md notes (2 items built on Nightly-backlog, 1 bug logged)
+- 2026-12-06 02:41 | Nightly-backlog | backlog: a block that turns a hit into a miss still counts as a hit for its effects (Bleed Token, combo bonuses), with no damage (Rules 0.3.1); tests/wa.js

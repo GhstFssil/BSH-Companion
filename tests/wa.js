@@ -84,6 +84,7 @@ async function scenario(label, makeAs) {
     [...S.$('actionsList').querySelectorAll('.arow')].find((e) => e.textContent.includes('Attack: Axe')).querySelector('button.acost').click(); await wait(80);
     S.$('atkDie').value = String(die); S.click(gB(S, /MY ROLL/)); await wait(500);
   };
+  const dBlk = (await stored(bV, ava.id)).vitals?.damage || 0;
   await startAtk(12);
   ok(/Waiting for Avalon/.test(S.$('atkOut').textContent), P('attacker waits: ' + S.$('atkOut').textContent));
   await kick(V); await until(() => !V.$('defendModal').hidden);
@@ -97,7 +98,8 @@ async function scenario(label, makeAs) {
   ok(Number(avAfter.vitals.apRemaining) === Number(avAfter.vitals.apRemaining) && Number(avAfter.vitals.apRemaining) === (avAP0 - 2), P('block spent 2 AP: ' + avAfter.vitals.apRemaining));
   await kick(S); await until(() => !/Waiting/.test(S.$('atkOut').textContent));
   const rt = S.$('atkOut').textContent;
-  ok(/block \(CR 11\+1D4: d4 4 = 15, spent 2 AP\)/.test(rt) && /MISS/.test(rt), P('attacker sees the block result: ' + rt));
+  ok(/block \(CR 11\+1D4: d4 4 = 15, spent 2 AP\)/.test(rt) && /BLOCKED/.test(rt) && /still counts as a hit/.test(rt) && !/MISS/.test(rt), P('attacker sees the block result: ' + rt));
+  ok(((await stored(bV, ava.id)).vitals.damage || 0) === dBlk, P('a block that turns a hit into a miss: no damage'));
   // take it
   const dB = (await stored(bV, ava.id)).vitals.damage || 0;
   await startAtk(12);
@@ -126,8 +128,21 @@ async function scenario(label, makeAs) {
   V.click([...V.$('defendBody').querySelectorAll('button')].find((b) => /BLOCK \/ PARRY \(CR 15\)/.test(b.textContent))); await wait(500);
   await kick(S); await until(() => !/Waiting/.test(S.$('atkOut').textContent));
   ok(/block \(CR 15 = 15, spent 2 AP\)/.test(S.$('atkOut').textContent) && Number((await stored(bV, ava.id)).vitals.apRemaining) === 8, P('flat CR block: ' + S.$('atkOut').textContent));
+  // a block that turns a hit into a miss still counts as a hit: a Bleeding target gains a Bleed Token, but takes no damage (Rules 0.3.1)
+  { const c = await stored(bV, ava.id); c.items = [{ name: 'Shield', qty: 1, eqL: true, weapon: true, weaponProps: { cr: '25' } }]; await bV.saveCharacter(c); }
+  await bV.setVital(ava.id, 'bleeding', 1);
+  await bV.setVital(ava.id, 'apRemaining', 10); await bS.setVital(sam.id, 'apRemaining', 10);
+  for (const A of [R, S, V]) await kick(A);
+  const bt0 = Number((await stored(bV, ava.id)).vitals.bt || 0), dS = (await stored(bV, ava.id)).vitals.damage || 0;
+  await startAtk(12);
+  await kick(V); await until(() => !V.$('defendModal').hidden);
+  V.click([...V.$('defendBody').querySelectorAll('button')].find((b) => /BLOCK \/ PARRY \(CR 25\)/.test(b.textContent))); await wait(500);
+  await kick(S); await until(() => !/Waiting/.test(S.$('atkOut').textContent));
+  { const c = await stored(bV, ava.id), st = S.$('atkOut').textContent;
+    ok(/BLOCKED/.test(st) && /Bleed Token/.test(st) && Number(c.vitals.bt) === bt0 + 1 && (c.vitals.damage || 0) === dS, P('blocked hit on a Bleeding target: no damage, +1 Bleed Token: ' + st)); }
+  await bV.setVital(ava.id, 'bleeding', 0);
   // 1 AP (less than the block's 2): no block option
-  await bV.setVital(ava.id, 'apRemaining', 1);
+  await bV.setVital(ava.id, 'apRemaining', 1); await bS.setVital(sam.id, 'apRemaining', 10);
   for (const A of [R, S, V]) await kick(A);
   await startAtk(12);
   ok(!/Waiting/.test(S.$('atkOut').textContent) && /HIT|MISS/.test(S.$('atkOut').textContent), P('target with no AP: resolved straight away: ' + S.$('atkOut').textContent));

@@ -1445,12 +1445,20 @@
     const hpLine = (d) => ' ' + tn + ' HP ' + fmt(before) + ' to ' + fmt(before - d) + '.';
     let dmg = 0, txt = '', eff2 = {}, hitTarget = false; const critFail = [], usedCrit = [], nextCrit = [];
     const holds = (c) => !!(c && c.vitals && c.vitals.nextCrit);   // Next Hit Critical (from a Tracking Perfect Combo)
+    const lands = (k) => k === 'hit' || k === 'crit';
+    // a block that turns a hit into a miss: still treated as hit for its effects, but no damage (Rules 0.3.1, Parry/Block)
+    const SOAK = ' BLOCKED: the block turns the hit into a miss, so no damage, but it still counts as a hit for its effects.';
+    let soak = false;
     if (!at.combo) {
       const atkr = await campaignChar(g, at.attacker);
       let kind = C.classify(at.total, eff);
+      if (eff !== da && !lands(kind) && lands(C.classify(at.total, da))) { soak = true; kind = C.classify(at.total, da); }
       if (holds(atkr) && (kind === 'hit' || kind === 'crit')) { kind = 'crit'; usedCrit.push(at.attacker); }
       const plain = C.damage(at.power, ar, false);
-      if (kind === 'crit' || kind === 'hit') {
+      if (soak) {
+        hitTarget = true;
+        txt = at.text + head + (kind === 'crit' ? 'CRITICAL HIT,' : 'HIT,') + SOAK + (usedCrit.length ? ' (Next Hit Critical spent.)' : '') + (kind === 'crit' ? " It has disadvantage on Skill Checks that are part of the attack's effect." : '');
+      } else if (kind === 'crit' || kind === 'hit') {
         hitTarget = true;
         dmg = C.damage(at.power, ar, kind === 'crit');
         txt = at.text + head + (kind === 'crit' ? 'CRITICAL HIT. ' : 'HIT. ') + 'Attack Pwr ' + fmt(at.power) + ' minus AC ' + fmt(ar) + ' = ' + fmt(plain)
@@ -1461,19 +1469,23 @@
       const lead = await campaignChar(g, at.combo.leader), fin = await campaignChar(g, at.attacker);
       const L0 = { total: Number(at.combo.lTotal), power: Number(at.combo.lPower) }, F0 = { total: Number(at.total), power: Number(at.power) };
       const name = at.combo.skill + (at.combo.level ? ' CL ' + at.combo.level : ' (no level)');
-      let r = BSH.COMBO.resolve({ da: eff, ac: ar, skill: at.combo.skill, level: at.combo.level, L: L0, F: F0,
+      const comboAt = (d) => BSH.COMBO.resolve({ da: d, ac: ar, skill: at.combo.skill, level: at.combo.level, L: L0, F: F0,
         critMax: hasAb(lead, /^Critical Reave Theory$/i) ? 4 : 3, perfectMax: hasAb(lead, /^Perfectionist$/i) ? 1 : 0, forceCrit: { L: holds(lead), F: holds(fin) } });
+      let r = comboAt(eff);
+      if (r.retry && eff !== da) { const r0 = comboAt(da); if (!r0.retry) { soak = true; r = r0; } }
       let fTotal = F0.total, again = '';
       if (r.retry) {   // both missed: the Finisher rolls again and keeps the better roll; a hit that way is a normal attack
         const sa = fin ? BSH.compute(fin).stat[SA_IX()] : 0, d = rollDie(12), adj = d === 1 ? -5 : d === 12 ? 5 : 0, t2 = r2(sa + adj + d);
         again = ' Finisher rolls again: ' + d + (adj ? (adj < 0 ? ' - 5' : ' + 5') : '') + ' + SA ' + fmt(sa) + ' = ' + fmt(t2) + '.';
         if (t2 > fTotal) fTotal = t2;
         let kind = C.classify(fTotal, eff);
+        if (eff !== da && !lands(kind) && lands(C.classify(fTotal, da))) { soak = true; kind = C.classify(fTotal, da); }
         if (holds(fin) && (kind === 'hit' || kind === 'crit')) { kind = 'crit'; usedCrit.push(at.attacker); }
-        if (kind === 'crit' || kind === 'hit') { hitTarget = true; dmg = C.damage(F0.power, ar, kind === 'crit'); again += ' ' + (kind === 'crit' ? 'CRITICAL HIT' : 'HIT') + ' as a normal attack, ' + fmt(dmg) + ' damage.'; }
+        if (soak) { hitTarget = true; again += ' ' + (kind === 'crit' ? 'CRITICAL HIT' : 'HIT') + ' as a normal attack,' + SOAK; }
+        else if (kind === 'crit' || kind === 'hit') { hitTarget = true; dmg = C.damage(F0.power, ar, kind === 'crit'); again += ' ' + (kind === 'crit' ? 'CRITICAL HIT' : 'HIT') + ' as a normal attack, ' + fmt(dmg) + ' damage.'; }
         txt = 'Combo Attack (' + name + ')' + head + 'both attacks missed.' + again + (dmg > 0 ? hpLine(dmg) : '');
       } else {
-        dmg = r.damage; eff2 = r.effects; hitTarget = true;
+        dmg = soak ? 0 : r.damage; eff2 = r.effects; hitTarget = true;
         if (r.used && r.used.L) usedCrit.push(at.combo.leader);
         if (r.used && r.used.F) usedCrit.push(at.attacker);
         if (r.bonus && r.bonus.crit) nextCrit.push(at.combo.leader, at.attacker);   // Tracking Perfect Combo: both attackers' next hit is critical
@@ -1481,11 +1493,11 @@
         txt = 'Combo Attack (' + name + ')' + head + label + ' (rolls ' + fmt(L0.total) + ' and ' + fmt(F0.total) + ', ' + fmt(r.diff) + ' apart). '
           + (r.bonus ? (r.recv === 'both' ? 'Both gain: ' : 'Finisher gains: ') + r.bonus.t + ' ' : '')
           + (r.L.hit && r.F.hit ? 'Both hit' : r.L.hit ? 'Leader hit' : 'Finisher hit') + (r.L.crit || r.F.crit ? ' (a critical hit)' : '') + '. '
-          + fmt(dmg) + ' damage after AC ' + fmt(ar) + '.' + hpLine(dmg)
+          + (soak ? SOAK.slice(1) : fmt(dmg) + ' damage after AC ' + fmt(ar) + '.' + hpLine(dmg))
           + (usedCrit.length ? ' Next Hit Critical spent.' : '') + (nextCrit.length ? " Both attackers' next hit is a critical hit." : '');
       }
-      if (C.classify(L0.total, eff) === 'critfail') critFail.push(at.combo.leader);
-      if (C.classify(F0.total, eff) === 'critfail') critFail.push(at.attacker);
+      if (C.classify(L0.total, soak ? da : eff) === 'critfail') critFail.push(at.combo.leader);
+      if (C.classify(F0.total, soak ? da : eff) === 'critfail') critFail.push(at.attacker);
       if (critFail.length) txt += ' Critical Miss: ' + (critFail.length > 1 ? 'both recover' : 'one recovers') + ' 2 less AP next turn.';
     }
     // Wound Tokens (a big hit) and Bleed Tokens (a hit while Bleeding); each Bleed Token beyond 100 costs 1 HP instead
