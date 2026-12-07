@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-05 12:09. Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-06 18:55. Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Hosted on GitHub Pages from `main` (https://bsh-companion.theunassumingtavern.dev).
@@ -8,9 +8,9 @@ BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supaba
 - Version 6 published 2026-12-04 (cache `bloodsoup-v62`; no database change, `campaigns.sql` need not be re-run). Only the rulebook changed.
 - Rulebook 0.3.1: Ricky's full review is done (items 1-51 plus follow-ups). Highlights: D12 attacks; death at 0 HP; Parry/Block = 2 AP + CR roll; Wound Tokens with -3/-5/-7; Exhaustion at 75/50/25/0% EP; Winded; "meets it, beats it"; Challenge Level (CL) vs Coverage Rating (CR); base stats and bonuses; rounding (nearest, halves away from zero) and multiplying % stacks; crits double before AC; ranges in meters; Swim/Climb/Jump; Unconscious; Psychic damage type; "for the duration" save rule; leftovers from another system removed (AvP, ExP, Level, training, camp, WP, SuP, HuP/ThP, Stability, Charisma).
 - `rules.js` is the rulebook source now (no .odt): edit it by hand.
+- Nightly backlog sweep running nightly since 2026-12-05 (SWEEPS.md, SWEEP-BACKLOG.md); its work waits on `Nightly-backlog`. BACKLOG entries use the `(XYYMMDD)` code (2026-12-06, Ricky).
 
 ## In progress
-- Nightly backlog sweep: rules in SWEEPS.md and SWEEP-BACKLOG.md (on `main`); CLAUDE.md Shipping now merges `Nightly-*` branches too. Ricky creates the scheduled task himself (prompt: SWEEPS.md, The scheduled tasks).
 - Nothing. BACKLOG.md holds the app-vs-rules mismatch (Bugs) and the mechanics-automation ideas list from the review (Ideas).
 
 ## Decisions
