@@ -19,25 +19,21 @@ Companion PWA for Ricky's homemade tabletop RPG, BLOODSOUP HELL. Don't edit this
 
 ## Testing
 - Tests live in `tests/` (see `tests/README.md`). Setup: `cd tests && npm install`. Run all: `node run-all.js`. After a change, run the test files for the area touched; before shipping, the whole suite, and click through the changed flows.
-- A database change means updating three things together: `supabase/campaigns.sql` (or `schema.sql` / `username-login.sql` if those change), the Supabase branch of `backend.js` (and its local-backend twin), and `tests/mock.js`. Add a case to `tests/sql.mjs`.
+- A database change means updating three things together: `supabase/campaigns.sql` (or `schema.sql` / `username-login.sql` if those change), the Supabase branch of `backend.js` (and its local-backend twin), and `tests/mock.js`. Add a case to `tests/sql.mjs`. `supabase/campaigns.sql` is idempotent: Ricky re-runs it in the Supabase SQL editor after any database change, so always tell him whether it must be re-run.
 
 ## Project
 - Plain-JS PWA, hash-routed, no build step. Hosted on GitHub Pages from `main` at the custom domain https://bsh-companion.theunassumingtavern.dev (`CNAME`). Pushing to `main` publishes the live site, so only docs-only pushes go there without Ricky saying so.
 - `backend.js` has two implementations, Supabase and a localStorage "local" backend. Keep both in step.
-- `supabase/campaigns.sql` is idempotent. Ricky re-runs it in the Supabase SQL editor after any database change. Always tell him whether it must be re-run.
 - Only the publishable Supabase key may go in `config.js`. Never the secret/service_role key. Don't belabor confirmations about the publishable key.
-- Nightly sweeps (SWEEPS.md): at session start, `git ls-remote origin 'refs/heads/Nightly-*'` and summarize each branch's newest unmerged report in 3 lines (SWEEPS.md, Merging).
-- The nightly sweeps work only on their own `Nightly-<tag>` branches, never `main`, except their BACKLOG.md and appended `.md` notes there (SWEEPS.md), then merging `main` into `next`.
+- Nightly sweeps (SWEEPS.md): at session start, `git ls-remote origin 'refs/heads/Nightly-*'` and summarize each branch's newest unmerged report in 3 lines (SWEEPS.md, Merging). The sweeps work only on their own `Nightly-<tag>` branches, never `main` except their BACKLOG.md and appended `.md` notes there (SWEEPS.md), then merging `main` into `next`.
 - `tools/build_artifact.py [out.html]` builds the single-file demo page Ricky previews as a Claude artifact (https://claude.ai/artifact/2qcasGSVxcbuwHbWt1gqGA). Only when Ricky asks.
 
 ## Shipping
 - Before starting work, fetch and merge every shared branch into your working branch: `main` and `next`, plus every `Nightly-*` branch. Nightly sweeps take `main` and the other `Nightly-*` branches, never `next` (SWEEPS.md). A docs-only push to `main` starts from `main` alone. On a conflict, stop: interactive, tell Ricky; unattended, write it in the report and leave that merge undone.
-- Work on `next` (in a cloud session, the assigned branch, merged into `next`). Only docs-only pushes, the sweeps' notes (SWEEPS.md) and publishing reach `main`. Publish only when Ricky says so: merge `main` into `next`, bump the version if the push makes a release, then push `next` to `main`. `.github/workflows/release.yml` makes the `vN` release (tag, zip, `campaigns.sql`) from that push, for a manual deploy elsewhere if ever needed; never push tags yourself. Never give Ricky zips or artifacts unless he asks.
+- Work on `next` (in a cloud session, the assigned branch, merged into `next`). Only docs-only pushes, the sweeps' notes (SWEEPS.md) and publishing reach `main`. Publish only when Ricky says so: merge `main` into `next`, bump the version if the push makes a release, then push `next` to `main`, after updating README and saying clearly whether `supabase/campaigns.sql` (or another changed SQL file) must be re-run. `.github/workflows/release.yml` makes the `vN` release (tag, zip, `campaigns.sql`) from that push, for a manual deploy elsewhere if ever needed; never push tags yourself. Never give Ricky zips or artifacts unless he asks.
 - Docs-only pushes (only `.md` files, `.gitignore`, `.gitattributes`) go straight to `main`, then merge `main` into `next`; they never change the version unless Ricky explicitly says so.
-- A push that makes a release (anything outside docs, `tests/` and `tools/`) bumps `APP_VERSION` (app.js) and `CACHE` (sw.js) with it (`bloodsoup-vN` -> `bloodsoup-vN+1`) to the next whole number in that same push, unless Ricky says otherwise. A push of only `tests/` or `tools/` (plus docs) goes through `next` and bumps nothing.
-- Nightly sweeps: one decimal bump of `APP_VERSION` per merge of `Nightly-*` branches to `main` that makes a release (6 -> 6.1, then 6.1 -> 6.2), with `CACHE` to its next whole number; a merge of only tests, sweep reports or docs bumps nothing; branches merged in one sitting share it (details: ARCHITECTURE.md, Deploy).
+- A push that makes a release (anything outside docs, `tests/` and `tools/`) bumps `APP_VERSION` (app.js) and `CACHE` (sw.js) with it (`bloodsoup-vN` -> `bloodsoup-vN+1`) to the next whole number in that same push, unless Ricky says otherwise. A push of only `tests/` or `tools/` (plus docs) goes through `next` and bumps nothing. Nightly-* merges bump one decimal instead (ARCHITECTURE.md, Deploy).
 - When a session ends with unpublished work on `next`, also push its HANDOFF.md and BACKLOG.md changes to `main` (docs-only).
-- Ship checklist: update README; if the database changed, say clearly that `supabase/campaigns.sql` (or the other changed SQL file) must be re-run.
 
 ## Rules maintenance
 - After each release (or on request), suggest changes in one short list: rules to add (friction seen), trim (redundant/outdated/something you'd do anyway), and wording to tighten.

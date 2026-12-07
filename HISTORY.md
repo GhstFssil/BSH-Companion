@@ -58,3 +58,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-06 02:52 | main | backlog: notes for Ricky (2 items built on Nightly-backlog, BACKLOG.md updated); report sweep-reports/2026-12-06-backlog.md
 - 2026-12-06 18:47 | main (docs) | catch-up: Ricky's GitHub-web BACKLOG.md edits of 2026-12-01 20:16 had no line (docs benchmark item 9)
 - 2026-12-06 18:47 | main (docs) | Docs benchmark answers (Ricky): BACKLOG entries use the (XYYMMDD) who-and-date code, sweeps (CYYMMDD) <tag>: (CLAUDE.md, SWEEPS.md, SWEEP-BACKLOG.md, all entries converted); HANDOFF In progress fixed (backlog sweep is running)
+- 2026-12-06 18:54 | main (docs) | CLAUDE.md trimmed 29 -> 25 rules (Ricky approved, docs benchmark item 2): campaigns.sql rule into the database rule, nightly rules merged, decimal bump points to ARCHITECTURE Deploy, ship checklist into the publish rule
