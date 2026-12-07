@@ -1,5 +1,5 @@
 # BLOODSOUP HELL Companion: working rules
-Companion PWA for Ricky's homemade tabletop RPG, BLOODSOUP HELL. Don't edit this file without Ricky's approval. Keep it under ~25 lines of rules.
+Companion PWA for Ricky's homemade tabletop RPG, BLOODSOUP HELL. Don't edit this file without Ricky's approval. Keep it to 25 +/- 3 rules (22 to 28).
 
 ## Session economy
 - Search before reading. Never read a large file whole; read only the relevant range. Don't re-read unchanged files.
