@@ -61,3 +61,8 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-06 02:41 | Nightly-backlog | backlog: a block that turns a hit into a miss still counts as a hit for its effects (Bleed Token, combo bonuses), with no damage (Rules 0.3.1); tests/wa.js
 - 2026-12-06 02:52 | Nightly-backlog | backlog: a hit whose power minus AC is 0 to -9 now costs 1 HP, -10 or less none (Rules 0.3.1); tests/combo.js, tests/combat2.js
 - 2026-12-06 02:52 | Nightly-backlog | backlog: built blocked-hit-still-counts and 0 to -9 damage costs 1 HP; report sweep-reports/2026-12-06-backlog.md
+- 2026-12-06 02:52 | main | backlog: notes for Ricky (2 items built on Nightly-backlog, BACKLOG.md updated); report sweep-reports/2026-12-06-backlog.md
+- 2026-12-06 18:47 | main (docs) | catch-up: Ricky's GitHub-web BACKLOG.md edits of 2026-12-01 20:16 had no line (docs benchmark item 9)
+- 2026-12-06 18:47 | main (docs) | Docs benchmark answers (Ricky): BACKLOG entries use the (XYYMMDD) who-and-date code, sweeps (CYYMMDD) <tag>: (CLAUDE.md, SWEEPS.md, SWEEP-BACKLOG.md, all entries converted); HANDOFF In progress fixed (backlog sweep is running)
+- 2026-12-06 18:54 | main (docs) | CLAUDE.md trimmed 29 -> 25 rules (Ricky approved, docs benchmark item 2): campaigns.sql rule into the database rule, nightly rules merged, decimal bump points to ARCHITECTURE Deploy, ship checklist into the publish rule
+- 2026-12-06 20:47 | main (docs) | Added PROJECT-TASKS.md (multi-session tasks: plan in BACKLOG.md, review, chained scheduled phase sessions) and the HANDOFF task lock; CLAUDE.md points to it; sweeps stand down while a task runs
