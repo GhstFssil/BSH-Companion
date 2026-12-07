@@ -12,6 +12,7 @@ Each sweep takes a small, fixed share of the work every night, unattended, and s
 - Git identity: `git config user.email noreply@anthropic.com` and `git config user.name "BSH nightly sweep"`. Never use or write Ricky's email. Commit messages end with the attribution lines this session was given; if none were given, `Co-Authored-By: Claude <noreply@anthropic.com>`.
 - Never: edit the rulebook (`rules.js`) or CLAUDE.md; touch anything Ricky has parked (a BACKLOG entry marked "Parked by Ricky"); change looks or design beyond what an item asks; reformat or refactor beyond the item; bump `APP_VERSION` or `CACHE` (both come when Ricky merges); send a zip or publish anything; force-push, rebase or rewrite the sweep's branch (Ricky merges from it).
 - On `main` a sweep only edits BACKLOG.md as its sweep file says and appends to other `.md` docs (never sweep reports or state files), then merges `main` into `next` ("For Ricky"). Everything else goes on its own branch. The branch never edits BACKLOG.md (so it never conflicts with `main`).
+- Task lock: if HANDOFF.md on `main` shows a started task with no end (PROJECT-TASKS.md), change nothing, say so in the report, and stop. Never build from a `## Task:` section of BACKLOG.md.
 
 ## Names
 - Tonight: today's date in America/Chicago, `YYYY-MM-DD`. `<night>` is `YYYY-MM-DD-<tag>`, for example `2026-12-06-backlog`. A BACKLOG.md entry starts `(CYYMMDD) <tag>: `, tonight's date as YYMMDD, for example `(C261206) backlog: `.
