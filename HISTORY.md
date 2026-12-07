@@ -63,3 +63,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-07 02:50 | main | Nightly 2026-12-07-backlog notes: BACKLOG.md parks 2 builds (WT -3, d12 initiative) and adds the death-at-0-HP question
 - 2026-12-07 07:02 | main | Nightly 2026-12-07-backlog: recorded Ricky's answer on death at 0 HP in BACKLOG.md
 - 2026-12-07 09:13 | main (docs) | Docs benchmark answers (Ricky): HANDOFF no longer counts BACKLOG entries (CLAUDE.md rule); the two PROJECT-TASKS bullets merged into one
+- 2026-12-07 09:18 | main (docs) | CLAUDE.md HANDOFF rule: "Last updated" in Chicago date and time, docs-only sessions update it too (Ricky, docs benchmark)
