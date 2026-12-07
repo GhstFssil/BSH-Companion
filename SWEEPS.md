@@ -14,7 +14,7 @@ Each sweep takes a small, fixed share of the work every night, unattended, and s
 - On `main` a sweep only edits BACKLOG.md as its sweep file says and appends to other `.md` docs (never sweep reports or state files), then merges `main` into `next` ("For Ricky"). Everything else goes on its own branch. The branch never edits BACKLOG.md (so it never conflicts with `main`).
 
 ## Names
-- Tonight: today's date in America/Chicago, `YYYY-MM-DD`. `<night>` is `YYYY-MM-DD-<tag>`, for example `2026-12-06-backlog`.
+- Tonight: today's date in America/Chicago, `YYYY-MM-DD`. `<night>` is `YYYY-MM-DD-<tag>`, for example `2026-12-06-backlog`. A BACKLOG.md entry starts `(CYYMMDD) <tag>: `, tonight's date as YYMMDD, for example `(C261206) backlog: `.
 - State: `sweep-reports/STATE-<tag>.md`. Report: `sweep-reports/<night>.md`. Screenshots and other files: `sweep-reports/<night>/`.
 
 ## State
@@ -51,7 +51,7 @@ If the branch has none yet, start with the sweep file's starting values and an e
 Every night, one line, appended (never read, edit or delete earlier lines): `echo '- YYYY-MM-DD HH:MM | Nightly-<tag> | <tag>: what you built, or "nothing built"; report sweep-reports/<night>.md' >> HISTORY.md` (America/Chicago time). Each built item also gets its own line in its commit. Commit the night's line with the report on the branch, and add one more line in the "For Ricky" commit on `main`.
 
 ## For Ricky
-Anything that needs a decision is not changed. Write each one in the report and in BACKLOG.md on `main`, under "## Questions for Ricky" (create it just above "## Watch" if missing), as `- [ ] (<night>) the item, short; Q: the question, in plain words; where in the code`, one entry per question. Don't repeat a question that is already there. The sweep file says what else it changes in BACKLOG.md. If another doc on `main` needs a note, append it the same way, in the same commit. Then merge `main` into `next`. Do it in a separate worktree so the branch is untouched:
+Anything that needs a decision is not changed. Write each one in the report and in BACKLOG.md on `main`, under "## Questions for Ricky" (create it just above "## Watch" if missing), as `- [ ] (CYYMMDD) <tag>: the item, short; Q: the question, in plain words; where in the code`, one entry per question. Don't repeat a question that is already there. The sweep file says what else it changes in BACKLOG.md. If another doc on `main` needs a note, append it the same way, in the same commit. Then merge `main` into `next`. Do it in a separate worktree so the branch is untouched:
 ```
 git fetch --depth=200 origin main:refs/remotes/origin/main next:refs/remotes/origin/next
 git worktree add --detach /tmp/pr-main origin/main

@@ -56,3 +56,5 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-05 12:09 | main (docs) | Added the nightly backlog sweep: SWEEPS.md (shared rules) and SWEEP-BACKLOG.md; CLAUDE.md and ARCHITECTURE.md take in Nightly-* branches and their decimal version bumps (Ricky asked, to match Poly Runner)
 - 2026-12-05 12:46 | main | backlog sweep 2026-12-05: BACKLOG.md notes (2 items built on Nightly-backlog, 1 bug logged)
 - 2026-12-06 02:52 | main | backlog: notes for Ricky (2 items built on Nightly-backlog, BACKLOG.md updated); report sweep-reports/2026-12-06-backlog.md
+- 2026-12-06 18:47 | main (docs) | catch-up: Ricky's GitHub-web BACKLOG.md edits of 2026-12-01 20:16 had no line (docs benchmark item 9)
+- 2026-12-06 18:47 | main (docs) | Docs benchmark answers (Ricky): BACKLOG entries use the (XYYMMDD) who-and-date code, sweeps (CYYMMDD) <tag>: (CLAUDE.md, SWEEPS.md, SWEEP-BACKLOG.md, all entries converted); HANDOFF In progress fixed (backlog sweep is running)
