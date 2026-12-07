@@ -1120,7 +1120,7 @@
   function skillRes() { return BSH.compute(skillChar); }
   function skillSync() {
     const i = +$('skillSel').value, wt = tokenOf(skillChar, 'wt'), m = skillRes().skillMod[i] + BSH.TOKENS.skillMod(wt);
-    $('skillModText').textContent = BSH.SKILLS[i].name + ' modifier ' + signed(m) + (wt >= 2 ? ' (includes -5 from ' + wt + ' Wound Tokens)' : '') + (BSH.TOKENS.skillDisadvantage(wt) ? '. You have disadvantage on Skill Checks (' + wt + ' Wound Tokens): tap DIS before you roll.' : '');
+    $('skillModText').textContent = BSH.SKILLS[i].name + ' modifier ' + signed(m) + (wt >= 2 ? ' (includes ' + BSH.TOKENS.skillMod(wt) + ' from ' + wt + ' Wound Tokens)' : '') + (BSH.TOKENS.skillDisadvantage(wt) ? '. You have disadvantage on Skill Checks (' + wt + ' Wound Tokens): tap DIS before you roll.' : '');
     $('skillOut').textContent = ''; $('skillMsg').textContent = '';
   }
   async function skillRoll(die) {
@@ -1247,7 +1247,7 @@
     const bt = tokenOf(c, 'bt'), wt = tokenOf(c, 'wt'), f = BSH.TOKENS.flags(bt), out = [];
     if (c.vitals && c.vitals.bleeding) out.push('BLEEDING');
     if (bt) out.push('BT ' + bt + (f.incapacitated ? ' · INCAPACITATED' : f.stunned ? ' · STUNNED' : f.spDouble ? ' · SP COST x2' : ''));
-    if (wt) out.push('WT ' + wt + (wt >= 3 ? ' · SKILL DISADV.' : wt >= 2 ? ' · SKILL -5' : ''));
+    if (wt) out.push('WT ' + wt + (wt >= 3 ? ' · SKILL DISADV.' : wt >= 2 ? ' · SKILL ' + BSH.TOKENS.skillMod(wt) : ''));
     return out;
   }
   function restCard() {
@@ -4221,7 +4221,7 @@
         field('Bleed Tokens (BT)', numIn('vitals.bt', 'Bleed Tokens')),
         field('Wound Tokens (WT)', numIn('vitals.wt', 'Wound Tokens')),
         h('label', { class: 'chk' }, bind(h('input', { type: 'checkbox', 'aria-label': 'Bleeding' }), 'vitals.bleeding', 'check'), h('span', { text: 'Bleeding (a Bleed Token each turn and each hit)' }))),
-      h('p', { class: 'hint', text: 'Every 20 BT and every WT cuts all Aggregate Stats by 10%. 20+ BT doubles SP costs, 50+ stuns, 100+ incapacitates. 2+ WT is -5 on Skill Checks, 3+ WT is disadvantage on them.' }),
+      h('p', { class: 'hint', text: 'Every 20 BT and every WT cuts all Aggregate Stats by 10%. 20+ BT doubles SP costs, 50+ stuns, 100+ incapacitates. 2+ WT is -3 on Skill Checks, 3+ WT is disadvantage on them.' }),
       sec('Aggregate stats'),
       h('div', { class: 'stats2' },
         h('div', { class: 'statcol' }, statHead(), ...rows.slice(0, half)),

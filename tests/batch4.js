@@ -73,6 +73,18 @@ async function scenario(label, makeAs) {
   R.click([...rHero().querySelectorAll('button')].find((x) => /^BLEEDING$/.test(x.textContent))); await wait(300);
   ok((await row(bR, hero.id)).ch.vitals.bleeding === 1, P('a QM sets Bleeding on a player character'));
 
+  // ----- 2 Wound Tokens: -3 on Skill Checks (Rules 0.3.1) -----
+  const h2 = (await row(bS, hero.id)).ch; h2.vitals = Object.assign({}, h2.vitals, { wt: 2 }); await bS.saveCharacter(h2);
+  S.go('home'); await wait(30); S.go('campaign-' + G); await wait(300);
+  ok(/WT 2 · SKILL -3/.test(heroRow().textContent), P('2 WT tag reads SKILL -3: ' + (heroRow().textContent.match(/WT 2[^A-Z]*SKILL[^ ]* ?-?\d*/) || [''])[0]));
+  S.click([...heroRow().querySelectorAll('button')].find((x) => x.textContent === 'SKILL CHECK')); await wait(50);
+  S.setv(S.$('skillSel'), '4'); S.$('skillSel').dispatchEvent(new S.w.Event('change', { bubbles: true }));
+  const wmod = S.w.BSH.compute(h2).skillMod[4] - 3, sgn = (n) => (n > 0 ? '+' : '') + n;
+  ok(S.$('skillModText').textContent.includes('modifier ' + sgn(wmod) + ' (includes -3 from 2 Wound Tokens)'), P('skill popup applies -3: ' + S.$('skillModText').textContent));
+  S.setv(S.$('skillDie'), '12'); S.click(S.$('skillSet')); await wait(30);
+  ok(S.$('skillOut').textContent.endsWith('= ' + (12 + wmod)), P('roll total includes -3: ' + S.$('skillOut').textContent));
+  S.click(S.$('skillClose')); await wait(20);
+
   // ----- mobs and bosses (made from the compendium now; here made directly) -----
   for (const [nm, kind] of [['Orc 1', 'mob'], ['Orc 2', 'mob'], ['Orc Warlord', 'boss']]) {
     const m = mk(R, nm); m.campaignId = G; m.isNpc = true; m.npcVisible = false; m.info.kind = kind; m.info.mobBase = kind === 'boss' ? 'Orc Warlord' : 'Orc';

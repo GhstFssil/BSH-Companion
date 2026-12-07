@@ -66,3 +66,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-06 18:47 | main (docs) | Docs benchmark answers (Ricky): BACKLOG entries use the (XYYMMDD) who-and-date code, sweeps (CYYMMDD) <tag>: (CLAUDE.md, SWEEPS.md, SWEEP-BACKLOG.md, all entries converted); HANDOFF In progress fixed (backlog sweep is running)
 - 2026-12-06 18:54 | main (docs) | CLAUDE.md trimmed 29 -> 25 rules (Ricky approved, docs benchmark item 2): campaigns.sql rule into the database rule, nightly rules merged, decimal bump points to ARCHITECTURE Deploy, ship checklist into the publish rule
 - 2026-12-06 20:47 | main (docs) | Added PROJECT-TASKS.md (multi-session tasks: plan in BACKLOG.md, review, chained scheduled phase sessions) and the HANDOFF task lock; CLAUDE.md points to it; sweeps stand down while a task runs
+- 2026-12-07 02:38 | Nightly-backlog | backlog: 2 or more Wound Tokens give -3 on Skill Checks (was -5), per Rules 0.3.1

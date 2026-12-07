@@ -177,7 +177,7 @@
 
   // ---- Bleed Tokens (BT) and Wound Tokens (WT) (rulebook: Conditions) ----
   // Every 20 BT and every WT cuts each Aggregate Stat by 10%. 20+ BT doubles SP costs, 50+ stuns, 100+ incapacitates; each BT beyond 100 costs 1 HP instead.
-  // 2+ WT gives -5 to Skill Check modifiers, 3+ WT gives disadvantage on Skill Checks. A single hit of 25% / 50% / 75% of max HP gives 1 / 2 / 3 WT.
+  // 2+ WT gives -3 to Skill Check modifiers, 3+ WT gives disadvantage on Skill Checks. A single hit of 25% / 50% / 75% of max HP gives 1 / 2 / 3 WT.
   const TOKENS = {
     MAX_BT: 100,
     count(n) { n = Math.trunc(Number(n) || 0); return n > 0 ? n : 0; },
@@ -187,7 +187,7 @@
       if (dmg <= 0 || maxHp <= 0) return 0;
       const f = dmg / maxHp; return f >= 0.75 ? 3 : f >= 0.5 ? 2 : f >= 0.25 ? 1 : 0;
     },
-    skillMod(wt) { return TOKENS.count(wt) >= 2 ? -5 : 0; },
+    skillMod(wt) { return TOKENS.count(wt) >= 2 ? -3 : 0; },
     skillDisadvantage(wt) { return TOKENS.count(wt) >= 3; },
     flags(bt) { bt = TOKENS.count(bt); return { spDouble: bt >= 20, stunned: bt >= 50, incapacitated: bt >= 100 }; },
     // Gain n BT: up to 100 they are tokens; each one beyond that is 1 HP of damage instead.
