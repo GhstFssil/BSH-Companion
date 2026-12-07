@@ -6,3 +6,7 @@
 - tests/wa.js, a block that turns a hit into a miss is BLOCKED: no damage, still a hit (a Bleeding target gains a Bleed Token) (2026-12-06-backlog)
 - tests/combo.js, COMBAT.damage: below 1 but above -10 costs 1 HP, -10 or less none (2026-12-06-backlog)
 - tests/combat2.js, a hit with power below AC costs 1 HP, with the "-N, below 1 but above -10: 1 damage" text (2026-12-06-backlog)
+- tests/bleed.js, 2+ WT is -3 on Skill Checks (2026-12-07-backlog)
+- tests/batch4.js, 2 WT: roster tag "SKILL -3", the skill popup modifier and roll total include -3 (2026-12-07-backlog)
+- tests/enc.js, initiative is d12 + IB with no +/-5 on a 1 or 12; 13 refused in the prompt, the QM's box and the API (2026-12-07-backlog)
+- tests/sql.mjs, set_initiative: die 1-12, total = die + IB, no +/-5 (2026-12-07-backlog)

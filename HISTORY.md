@@ -68,3 +68,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-06 20:47 | main (docs) | Added PROJECT-TASKS.md (multi-session tasks: plan in BACKLOG.md, review, chained scheduled phase sessions) and the HANDOFF task lock; CLAUDE.md points to it; sweeps stand down while a task runs
 - 2026-12-07 02:38 | Nightly-backlog | backlog: 2 or more Wound Tokens give -3 on Skill Checks (was -5), per Rules 0.3.1
 - 2026-12-07 02:44 | Nightly-backlog | backlog: initiative is d12 + IB with no +/-5 on a 1 or 12 (Rules 0.3.1); set_initiative in campaigns.sql, both backends and the mock take a 1-12 die (campaigns.sql must be re-run)
+- 2026-12-07 02:50 | Nightly-backlog | backlog: built 2+ WT = -3 on Skill Checks and d12 initiative with no +/-5 (campaigns.sql must be re-run); death at 0 HP moved to Questions; report sweep-reports/2026-12-07-backlog.md
