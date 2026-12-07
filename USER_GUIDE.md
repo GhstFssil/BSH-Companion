@@ -99,7 +99,7 @@ A campaign is your group. Whoever creates it is its **QM** (the game master role
 
 ## 5. Encounters
 
-When the QM starts an encounter, a popup appears on everyone's device: **An Encounter Has Begun!** Roll initiative for each of your characters with **ROLL D20** (or type your own roll). The result adds your Initiative Bonus. A 1 takes off 5 and a 20 adds 5.
+When the QM starts an encounter, a popup appears on everyone's device: **An Encounter Has Begun!** Roll initiative for each of your characters with **ROLL D12** (or type your own d12 roll). The result adds your Initiative Bonus.
 
 **Turn order.** The roster re-sorts by initiative, highest first. A **>** arrow and highlight mark whose turn it is. The **ROUND** counter goes up each time the turn passes from the last character back to the first. When you finish, tap **END TURN**. (The QM uses **ADVANCE TURN**, which also works for NPCs, or the **END TURN** button on an NPC's roster row.)
 

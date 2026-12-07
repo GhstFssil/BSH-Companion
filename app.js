@@ -779,16 +779,16 @@
         const wait = c.isNpc ? 0 : enc.startedAt + ENC_WAIT_MS - Date.now();
         if (wait > 0) nextWait = Math.min(nextWait, wait);
         else {
-          const input = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '20', placeholder: 'd20', 'data-init': c.id, 'aria-label': 'd20 roll for ' + (c.info.name || 'this character') });
+          const input = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '12', placeholder: 'd12', 'data-init': c.id, 'aria-label': 'd12 roll for ' + (c.info.name || 'this character') });
           if (kept[c.id]) input.value = kept[c.id];
           const err = h('span', { class: 'lbl', role: 'alert' });
           const say = (m) => { err.textContent = m; };
           const adv = advStepper();
           row.append(h('div', { class: 'enc-qm' },
             h('span', { class: 'lbl', text: c.isNpc ? 'Roll for NPC' : 'No roll yet' }), etStepper(c), adv.el,
-            h('button', { class: 'btn small', type: 'button', text: 'ROLL FOR THEM', onclick: () => saveInit(g, c, adv.roll(20), say) }),
+            h('button', { class: 'btn small', type: 'button', text: 'ROLL FOR THEM', onclick: () => saveInit(g, c, adv.roll(12), say) }),
             input,
-            h('button', { class: 'btn small', type: 'button', text: 'SET ROLL', onclick: () => saveInit(g, c, dieFrom(input.value), say) }),
+            h('button', { class: 'btn small', type: 'button', text: 'SET ROLL', onclick: () => saveInit(g, c, initDieFrom(input.value), say) }),
             err));
         }
       }
@@ -1922,21 +1922,21 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('actionsModal').hidden) { if (!$('actionDetail').hidden) (actionBack || showActionList)(); else closeActions(); } });
 
   /* ================= Encounters ================= */
-  // A QM starts an encounter; every member gets a prompt to roll initiative (d20 + Initiative Bonus,
-  // -5 on a natural 1, +5 on a natural 20) for each of their characters in that campaign.
+  // A QM starts an encounter; every member gets a prompt to roll initiative (d12 + Initiative Bonus,
+  // no +/-5 on a 1 or 12: Rules 0.3.1) for each of their characters in that campaign.
   const ENC_WAIT_MS = 10000;                       // the QM can step in for a player after this long
   const ibOf = (c) => Math.round(BSH.compute(c).stat[3] * 100) / 100;
   const myPcs = (g) => state.chars.filter((c) => c.campaignId === g.id && !c.isNpc);
   function initText(i) {
-    return 'd20 ' + i.die + (i.ib < 0 ? ' - ' : ' + ') + 'IB ' + fmt(Math.abs(i.ib)) +
-      (i.die === 1 ? ' - 5' : i.die === 20 ? ' + 5' : '') + ' = ' + fmt(i.total);
+    return 'd12 ' + i.die + (i.ib < 0 ? ' - ' : ' + ') + 'IB ' + fmt(Math.abs(i.ib)) + ' = ' + fmt(i.total);
   }
+  const initDieFrom = (text) => { const t = String(text).trim(); return /^\d{1,2}$/.test(t) && +t >= 1 && +t <= 12 ? +t : null; };
   const dieFrom = (text) => { const t = String(text).trim(); return /^\d{1,2}$/.test(t) && +t >= 1 && +t <= 20 ? +t : null; };
 
   async function saveInit(g, c, die, onError) {
-    if (die == null) { onError('Enter the number on your d20 (1 to 20).'); return; }
+    if (die == null) { onError('Enter the number on your d12 (1 to 12).'); return; }
     try {
-      const r = await etRoll({ ch: c, title: 'Initiative: ' + (c.info.name || 'Unnamed character'), sides: [20], typed: [die], labels: ['d20'] });
+      const r = await etRoll({ ch: c, title: 'Initiative: ' + (c.info.name || 'Unnamed character'), sides: [12], typed: [die], labels: ['d12'] });
       if (!r) return;
       const gr = r.groups[0];   // Explode Tokens raise the total, so they are added to the Initiative Bonus that is stored
       await backend.setInitiative(g.id, c.id, gr.natural, Math.round((ibOf(c) + gr.total - gr.natural) * 100) / 100);
@@ -1965,17 +1965,17 @@
       if (done) {
         row.append(h('p', { class: 'enc-done', text: 'Initiative ' + fmt(done.total) + '  (' + initText(done) + ')' + (done.by === 'qm' ? ' - set by the QM' : '') }));
       } else {
-        const input = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '20', placeholder: 'd20', 'aria-label': 'Your d20 roll for ' + (c.info.name || 'this character') });
+        const input = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '12', placeholder: 'd12', 'aria-label': 'Your d12 roll for ' + (c.info.name || 'this character') });
         const adv = advStepper();
         row.append(etStepper(c), adv.el, h('div', { class: 'enc-ctl' },
-          h('button', { class: 'btn small', type: 'button', text: 'ROLL D20', onclick: () => saveInit(g, c, adv.roll(20), (m) => { $('encMsg').textContent = m; }) }),
+          h('button', { class: 'btn small', type: 'button', text: 'ROLL D12', onclick: () => saveInit(g, c, adv.roll(12), (m) => { $('encMsg').textContent = m; }) }),
           h('span', { class: 'lbl', text: 'or' }), input,
-          h('button', { class: 'btn small', type: 'button', text: 'SET ROLL', onclick: () => saveInit(g, c, dieFrom(input.value), (m) => { $('encMsg').textContent = m; }) })));
+          h('button', { class: 'btn small', type: 'button', text: 'SET ROLL', onclick: () => saveInit(g, c, initDieFrom(input.value), (m) => { $('encMsg').textContent = m; }) })));
       }
       return row;
     });
     if (!pcs.length) rows.push(h('p', { class: 'note', text: 'You have no characters linked to this campaign. Link one from its INFO tab to take part.' }));
-    else rows.unshift(h('p', { class: 'note', text: 'Roll initiative for each character. Tap ROLL D20, or roll your own die and enter the number. It adds the Initiative Bonus (IB); a 1 takes off 5 and a 20 adds 5.' }));
+    else rows.unshift(h('p', { class: 'note', text: 'Roll initiative for each character. Tap ROLL D12, or roll your own d12 and enter the number. It adds the Initiative Bonus (IB).' }));
     $('encRows').replaceChildren(...rows);
   }
   async function showEncModal(g) {

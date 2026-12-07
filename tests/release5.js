@@ -43,7 +43,7 @@ async function scenario(label, makeAs) {
 
   // encounter: Hero, Orc, Foe
   await bR.startEncounter(G);
-  await bS.setInitiative(G, hero.id, 20, 0); await bR.setInitiative(G, orc.id, 15, 0); await bV.setInitiative(G, foe.id, 5, 0);
+  await bS.setInitiative(G, hero.id, 12, 8); await bR.setInitiative(G, orc.id, 12, 3); await bV.setInitiative(G, foe.id, 5, 0);
   await open(S); await wait(300);
 
   // Undo a spend

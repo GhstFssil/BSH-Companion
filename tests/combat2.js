@@ -27,7 +27,7 @@ async function scenario(label, makeAs) {
   const gB = (A, re) => [...A.$('actionDesc').querySelectorAll('button')].find((b) => re.test(b.textContent));
   await until(() => row(S, 'Samwise') && row(S, 'Avalon'));
   await bR.startEncounter(G);
-  await bS.setInitiative(G, sam.id, 15, 0); await bV.setInitiative(G, ava.id, 12, 0); await bR.setInitiative(G, ogre.id, 3, 0); await bR.setInitiative(G, brute.id, 2, 0);
+  await bS.setInitiative(G, sam.id, 12, 3); await bV.setInitiative(G, ava.id, 12, 0); await bR.setInitiative(G, ogre.id, 3, 0); await bR.setInitiative(G, brute.id, 2, 0);
   await kickAll();
   await until(() => row(S, 'Samwise') && btn(row(S, 'Samwise'), 'ACTIONS'));
   const stored = async (id) => (await bR.listCampaignCharacters(G)).find((r) => r.ch.id === id).ch;

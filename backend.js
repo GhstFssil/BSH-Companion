@@ -950,7 +950,7 @@
       },
 
       async setInitiative(campaignId, characterId, die, ib) {
-        if (!Number.isInteger(die) || die < 1 || die > 20) throw fail('The d20 roll must be between 1 and 20.');
+        if (!Number.isInteger(die) || die < 1 || die > 12) throw fail('The d12 roll must be between 1 and 12.');
         if (typeof ib !== 'number' || !isFinite(ib)) throw fail('That Initiative Bonus is not valid.');
         const campaigns = rd(GR, []), g = campaigns.find((x) => x.id === campaignId);
         if (!g || !g.encounter) throw fail('There is no active encounter.');
@@ -964,7 +964,7 @@
         if (found.c.isNpc) { if (!qm) throw fail('Only a QM can roll for an NPC.'); }
         else if (found.email !== uid && !qm) throw fail('You can only roll for your own characters.');
         if (!qm && g.encounter.initiatives[characterId]) throw fail('Initiative is already set for that character.');
-        const total = die + ib + (die === 1 ? -5 : die === 20 ? 5 : 0);
+        const total = die + ib;   // Rules 0.3.1: d12 + IB, no +/-5
         g.encounter.initiatives[characterId] = { die, ib, total, tb: Math.random(), by: found.email === uid ? 'player' : 'qm' };
         if (!g.encounter.moved) g.encounter.turn = localOrder(g)[0] || null;   // until someone moves it, the turn sits on the top of the order
         wr(GR, campaigns);

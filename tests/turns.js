@@ -27,7 +27,7 @@ async function scenario(label, makeAs) {
 
   // ---- encounter with a tie ----
   await bR.startEncounter(G);
-  await bS.setInitiative(G, old.id, 10, 0); await bV.setInitiative(G, mid.id, 10, 0); await bS.setInitiative(G, neu.id, 18, 0); await bR.setInitiative(G, npc.id, 3, 0);
+  await bS.setInitiative(G, old.id, 10, 0); await bV.setInitiative(G, mid.id, 10, 0); await bS.setInitiative(G, neu.id, 12, 6); await bR.setInitiative(G, npc.id, 3, 0);
   for (const A of [R, S, V]) await kick(A);
   const enc = (await bR.listCampaigns()).find((g) => g.id === G).encounter;
   const tieOrder = [old.id, mid.id].sort((a, b) => enc.initiatives[b].tb - enc.initiatives[a].tb);

@@ -573,7 +573,7 @@ declare
   c record; qm boolean; enc jsonb; total numeric;
 begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
-  if p_die is null or p_die < 1 or p_die > 20 then raise exception 'The d20 roll must be between 1 and 20.'; end if;
+  if p_die is null or p_die < 1 or p_die > 12 then raise exception 'The d12 roll must be between 1 and 12.'; end if;
   if p_ib is null or p_ib < -1000 or p_ib > 1000 then raise exception 'That Initiative Bonus is not valid.'; end if;
   select encounter into enc from public.campaigns where id = p_campaign for update;
   if not found or enc is null then raise exception 'There is no active encounter.'; end if;
@@ -586,7 +586,7 @@ begin
     raise exception 'You can only roll for your own characters.';
   end if;
   if not qm and enc->'initiatives' ? p_character::text then raise exception 'Initiative is already set for that character.'; end if;
-  total := p_die + p_ib + case p_die when 1 then -5 when 20 then 5 else 0 end;
+  total := p_die + p_ib;   -- Rules 0.3.1: d12 + IB, no +/-5 on a 1 or 12
   enc := jsonb_set(enc, array['initiatives', p_character::text],
            jsonb_build_object('die', p_die, 'ib', p_ib, 'total', total, 'tb', random(), 'by', case when c.owner = auth.uid() then 'player' else 'qm' end));
   -- before anyone has moved the turn, it simply sits on the top of the order

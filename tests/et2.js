@@ -40,7 +40,7 @@ async function scenario(label, makeAs) {
   ok(!cb.querySelector('.acost'), P('no cost -> no cost box'));
   S.click(S.$('actionsClose'));
 
-  await bR.startEncounter(G); await bS.setInitiative(G, sam.id, 15, 0); await bV.setInitiative(G, ava.id, 5, 0);
+  await bR.startEncounter(G); await bS.setInitiative(G, sam.id, 12, 3); await bV.setInitiative(G, ava.id, 5, 0);
   for (const A of [R, S, V]) await kick(A);
   await until(() => row(S, 'Samwise') && btn(row(S, 'Samwise'), 'ACTIONS'));
   const et = async (id) => Number(((await stored(bS, id)).info || {}).explodeTokens || 0);

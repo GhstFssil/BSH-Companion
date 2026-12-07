@@ -366,13 +366,13 @@ function createMock() {
           g.encounter.turn = body.p_character; g.encounter.moved = true; g.encounter.seq = (g.encounter.seq || 0) + 1; return send(204);
         }
         if (p.endsWith('end_encounter')) { if (!qm) return P('Only a QM can end an encounter.'); g.encounter = null; dropUndo(g.id, null); db.characters.forEach((ch) => { if (ch.campaign_id === g.id && ((ch.data || {}).vitals || {}).nextCrit) { const v = Object.assign({}, ch.data.vitals); delete v.nextCrit; ch.data = Object.assign({}, ch.data, { vitals: v }); } }); db.events = db.events.filter((e) => e.campaign_id !== g.id); db.tokens = db.tokens.filter((t) => t.campaign_id !== g.id); return send(204); }
-        if (!Number.isInteger(body.p_die) || body.p_die < 1 || body.p_die > 20) return P('The d20 roll must be between 1 and 20.');
+        if (!Number.isInteger(body.p_die) || body.p_die < 1 || body.p_die > 12) return P('The d12 roll must be between 1 and 12.');
         if (!g || !g.encounter) return P('There is no active encounter.');
         const c = db.characters.find((x) => x.id === body.p_character);
         if (!c || c.campaign_id !== g.id) return P('That character is not in this campaign.');
         if (c.is_npc ? !qm : (c.owner !== me && !qm)) return P(c.is_npc ? 'Only a QM can roll for an NPC.' : 'You can only roll for your own characters.');
         if (!qm && g.encounter.initiatives[c.id]) return P('Initiative is already set for that character.');
-        const total = body.p_die + body.p_ib + (body.p_die === 1 ? -5 : body.p_die === 20 ? 5 : 0);
+        const total = body.p_die + body.p_ib;
         g.encounter.initiatives[c.id] = { die: body.p_die, ib: body.p_ib, total, tb: Math.random(), by: c.owner === me ? 'player' : 'qm' };
         if (!g.encounter.moved) g.encounter.turn = orderOf()[0] || null;
         return send(204);
