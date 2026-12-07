@@ -32,6 +32,7 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 
 ## Questions for Ricky
 - [ ] (C261207) backlog: App math vs Rules 0.3.1: death at 0 HP; Q: the app never marks death (HP can go below 0, "Alive" is a manual tickbox on INFO). When HP drops to 0 or below, should the app untick Alive by itself (Dead list once out of the encounter), only show a DEAD tag and leave the tickbox to the QM, or stay as it is? NPCs and mobs too?; app.js roster dead list (~line 717), INFO Alive tickbox (~line 4121)
+  - A (Ricky, 2026-12-07): A, but they move to the Dead list immediately, regardless of encounter status. Leave a small banner where their preview was with just their name and (Dead).
 
 ## Watch (untested)
 _none_
