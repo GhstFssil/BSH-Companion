@@ -81,3 +81,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 03:01 | Nightly-backlog | backlog: crits double the damage roll before AC (Rules 0.3.1), in COMBAT.damage, the attack and QM roller texts; tests/combo.js, tests/combat2.js
 - 2026-12-08 03:02 | Nightly-backlog | backlog: built death at 0 HP and crits doubled before AC; report sweep-reports/2026-12-08-backlog.md
 - 2026-12-08 14:24 | 6.1 | Merged Nightly-backlog (12-05 to 12-08) and published as 6.1, cache bloodsoup-v63; campaigns.sql changed (d12 initiative), must be re-run; HANDOFF task lock for Tavern-Manager's Task: Tavern server, Part A (Ricky)
+- 2026-12-08 17:47 | main (docs) | HANDOFF: Tavern server lock moved to phase A2
