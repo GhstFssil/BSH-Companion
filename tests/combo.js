@@ -4,7 +4,8 @@ const C = B.COMBAT, K = B.COMBO;
 // classify
 ok(C.classify(11, 10) === 'hit', 'hit'); ok(C.classify(10, 10) === 'hit', 'tie (total = DA) is a hit (Rules 0.3.1)'); ok(C.classify(9, 10) === 'miss', '1 under is a miss'); ok(C.classify(20, 10) === 'crit', '10 over is a crit');
 ok(C.classify(19, 10) === 'hit', '9 over is a hit'); ok(C.classify(0, 10) === 'critfail', '10 under is a critical miss'); ok(C.classify(1, 10) === 'miss', '9 under is a miss');
-ok(C.damage(10, 3, false) === 7 && C.damage(10, 3, true) === 14, 'damage/crit doubles after AC');
+ok(C.damage(10, 3, false) === 7 && C.damage(10, 3, true) === 17, 'damage/crit doubles the power before AC (Rules 0.3.1): 10x2-3 = 17');
+ok(C.damage(6, 10, true) === 2 && C.damage(6, 10, false) === 1, 'a crit can lift power below AC into real damage: 6x2-10 = 2 (no crit: -4, 1 HP)');
 ok(C.damage(5, 5, false) === 1 && C.damage(2, 5, true) === 1 && C.damage(3, 12, false) === 1 && C.damage(3.5, 3, false) === 1, 'below 1 but above -10 still costs 1 HP (Rules 0.3.1)');
 ok(C.damage(2, 12, false) === 0 && C.damage(0, 25, true) === 0, '-10 or less costs no HP');
 // level
@@ -58,7 +59,7 @@ r = K.resolve({ da: 10, ac: 0, skill: 'Athletics', level: 15, L: { total: 25, po
 ok(r.kind !== 'miss' && r.L.crit && r.F.crit && r.damage === (r.L.power + r.F.power) * (r.kind === 'perfect' ? 2 : 1) * 2, 'both crit doubles the summed instance: ' + r.damage);
 // a single hit: the miss side contributes nothing; crit doubles
 r = K.resolve({ da: 10, ac: 3, skill: 'Courage', level: 15, L: { total: 22, power: 8 }, F: { total: 4, power: 9 } });
-ok(r.L.hit && !r.F.hit && r.L.crit && r.damage === 10 && r.effects.sp === 8 && r.kind === 'hit', 'crit single hit: (8-3)*2 = 10, courage SP 8, ' + JSON.stringify(r));
+ok(r.L.hit && !r.F.hit && r.L.crit && r.damage === 13 && r.effects.sp === 8 && r.kind === 'hit', 'crit single hit: 8x2-3 = 13, courage SP 8, ' + JSON.stringify(r));
 // effects: battlewise AP
 r = K.resolve({ da: 10, ac: 0, skill: 'Battlewise', level: 25, L: { total: 12, power: 1 }, F: { total: 30, power: 1 } });
 ok(r.effects.ap === 4, 'battlewise CL25 = 4 AP');

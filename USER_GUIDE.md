@@ -118,7 +118,7 @@ When the QM starts an encounter, a popup appears on everyone's device: **An Enco
 
 Your roll is a d12 plus your SA. A natural 1 gives -5 and a natural 12 gives +5. If the total **equals or beats the target's DA**, it hits. Damage is your Attack Power minus the target's AC. If that comes to 0 down to -9, the hit still costs the target 1 HP; at -10 or less it costs nothing, but still counts as a hit.
 
-**Critical results.** Beat the target's DA by **10 or more** and it is a **Critical Hit**: damage after AC is doubled. Miss by 10 or more and it is a **Critical Miss**: you recover 2 less AP at the start of your next turn.
+**Critical results.** Beat the target's DA by **10 or more** and it is a **Critical Hit**: your damage roll is doubled before the target's AC comes off. Miss by 10 or more and it is a **Critical Miss**: you recover 2 less AP at the start of your next turn.
 
 **Being attacked.** If you have at least 2 AP and an equipped item with a CR, an "under attack" box appears on your device. **BLOCK / PARRY** spends 2 AP and adds a roll of your best equipped CR (for example 1+1D4) to your DA for that attack. A CR with no dice is simply added. If the block turns a hit into a miss, the attack is **BLOCKED**: you take no damage, but it still counts as a hit for its effects (for example a Bleed Token if you are Bleeding). **TAKE IT** leaves your DA alone. If you don't answer, the QM can finish the attack with **NO BLOCK**.
 

@@ -864,11 +864,12 @@
   // HP is stored as damage taken (the sheet shows HP remaining); AP, SP and EP are stored as "remaining"
   // (blank on the sheet = full). Typing here changes the same fields on the character's sheet.
   const r2 = (x) => Math.round(x * 100) / 100;
-  // the damage sum after "minus AC N = ": the difference, a crit's doubling, and the 1 HP floor (Rules 0.3.1: 0 to -9 costs 1 HP, -10 or less none)
-  const dmgCalc = (power, ac, crit) => {
-    const d = r2(power - ac), out = BSH.COMBAT.damage(power, ac, crit);
-    if (out === (crit && d > 0 ? r2(d * 2) : d)) return fmt(d) + (crit ? ', doubled = ' + fmt(out) : '') + ' damage.';
-    return fmt(d) + (out ? ', below 1 but above -10: 1 damage.' : ', -10 or less: no damage (it still counts as a hit).');
+  // the damage sum from the power on: a crit's doubling (before AC, Rules 0.3.1), minus AC (acText replaces ", minus AC N"),
+  // the difference and the 1 HP floor (0 to -9 costs 1 HP, -10 or less none)
+  const dmgCalc = (power, ac, crit, acText) => {
+    const p = crit ? r2(power * 2) : power, d = r2(p - ac), out = BSH.COMBAT.damage(power, ac, crit);
+    return fmt(power) + (crit ? ', doubled = ' + fmt(p) : '') + (acText == null ? ', minus AC ' + fmt(ac) : acText) + ' = ' + fmt(d)
+      + (out === d ? ' damage.' : out ? ', below 1 but above -10: 1 damage.' : ', -10 or less: no damage (it still counts as a hit).');
   };
   const setHp = (ch, v) => { ch.vitals = ch.vitals || {}; ch.vitals.damage = r2(BSH.compute(ch).stat[0] + (Number(ch.vitals.tempHp) || 0) - v); };   // HP remaining is stored as damage taken
   const changeHp = (ch, delta) => { ch.vitals = ch.vitals || {}; ch.vitals.damage = r2((Number(ch.vitals.damage) || 0) - delta); };            // + heals, - damages
@@ -1083,14 +1084,14 @@
       h('button', { class: 'btn small', type: 'button', id: 'etGiveClose', text: 'CLOSE', onclick: () => { $('etModal').hidden = true; $('etBody').replaceChildren(); } }));
     $('etModal').hidden = false; $('etTitle').focus({ preventScroll: true });
   }
-  // QM damage roller: a formula like "BP+3+1D6" or "2D8+4" is rolled, AC comes off (unless ignored), a critical doubles it, and the QM applies it to the target
+  // QM damage roller: a formula like "BP+3+1D6" or "2D8+4" is rolled, a critical doubles it, AC comes off (unless ignored), and the QM applies it to the target
   function damageCard(g) {
     const rows = state.campChars.filter((r) => !r.stub);
     const nm = (r) => (r.ch.info.name || 'Unnamed character') + (r.ch.isNpc ? ' (NPC)' : '');
     const target = h('select', { id: 'dmgTarget', 'aria-label': 'Target' }, rows.map((r) => h('option', { value: r.ch.id, text: nm(r) })));
     const bpFrom = h('select', { id: 'dmgBp', 'aria-label': 'Whose BP' }, [h('option', { value: '', text: '(no one)' })].concat(rows.map((r) => h('option', { value: r.ch.id, text: nm(r) }))));
     const formula = h('input', { id: 'dmgFormula', type: 'text', maxlength: '60', placeholder: 'BP+3+1D6', autocomplete: 'off', 'aria-label': 'Damage formula' });
-    const noAc = h('input', { type: 'checkbox', id: 'dmgIgnoreAc', 'aria-label': 'Ignore AC' }), crit = h('input', { type: 'checkbox', id: 'dmgCrit', 'aria-label': 'Critical: double the damage after AC' });
+    const noAc = h('input', { type: 'checkbox', id: 'dmgIgnoreAc', 'aria-label': 'Ignore AC' }), crit = h('input', { type: 'checkbox', id: 'dmgCrit', 'aria-label': 'Critical: double the damage before AC' });
     const out = h('p', { class: 'skill-out', id: 'dmgOut', role: 'status' });
     let pending = null;   // { id, dmg } waiting to be applied
     const apply = h('button', { class: 'btn', type: 'button', id: 'dmgApply', text: 'APPLY', disabled: true, onclick: async () => {
@@ -1120,7 +1121,7 @@
       const pw = powerFrom(pp, src ? BSH.compute(src.ch).stat : [], dice);
       const tres = BSH.compute(tr.ch), ac = noAc.checked ? 0 : tres.stat[BSH.STATS.findIndex((x) => x.key === 'AC')];
       const dmg = BSH.COMBAT.damage(pw.total, ac, crit.checked), before = tres.hpRemaining;
-      const line = (dice.length ? 'Dice ' + dice.join(', ') + '. ' : '') + 'Damage ' + pw.text + ' = ' + fmt(pw.total) + (noAc.checked ? ', AC ignored' : ', minus AC ' + fmt(ac)) + ' = ' + dmgCalc(pw.total, ac, crit.checked);
+      const line = (dice.length ? 'Dice ' + dice.join(', ') + '. ' : '') + 'Damage ' + pw.text + ' = ' + dmgCalc(pw.total, ac, crit.checked, noAc.checked ? ', AC ignored' : null);
       const hp = nm(tr) + ' HP ' + fmt(before) + ' to ' + fmt(before - dmg) + '.';
       pending = { id: tr.ch.id, dmg, line, hp };
       showRoll(out, 'DAMAGE ' + fmt(dmg), line + ' ' + hp + ' Tap APPLY to deal it.'); apply.disabled = false;
@@ -1132,7 +1133,7 @@
       h('label', { class: 'fld' }, h('span', { class: 'lbl', text: 'Formula (numbers, dice, BP)' }), formula),
       h('label', { class: 'fld' }, h('span', { class: 'lbl', text: 'BP comes from' }), bpFrom),
       h('label', { class: 'fld inline' }, noAc, h('span', { text: 'Ignore AC' })),
-      h('label', { class: 'fld inline' }, crit, h('span', { text: 'Critical (double after AC)' })),
+      h('label', { class: 'fld inline' }, crit, h('span', { text: 'Critical (double before AC)' })),
       roll, apply, out,
       h('button', { class: 'btn small', type: 'button', id: 'dmgClose', text: 'CLOSE', onclick: () => { $('etModal').hidden = true; $('etBody').replaceChildren(); } }));
     $('etModal').hidden = false; $('etTitle').focus({ preventScroll: true });
@@ -1492,7 +1493,7 @@
       } else if (kind === 'crit' || kind === 'hit') {
         hitTarget = true;
         dmg = C.damage(at.power, ar, kind === 'crit');
-        txt = at.text + head + (kind === 'crit' ? 'CRITICAL HIT. ' : 'HIT. ') + 'Attack Pwr ' + fmt(at.power) + ' minus AC ' + fmt(ar) + ' = ' + dmgCalc(at.power, ar, kind === 'crit') + (usedCrit.length ? ' (Next Hit Critical spent.)' : '') + hpLine(dmg) + (kind === 'crit' ? " It has disadvantage on Skill Checks that are part of the attack's effect." : '');
+        txt = at.text + head + (kind === 'crit' ? 'CRITICAL HIT. ' : 'HIT. ') + 'Attack Pwr ' + dmgCalc(at.power, ar, kind === 'crit') + (usedCrit.length ? ' (Next Hit Critical spent.)' : '') + hpLine(dmg) + (kind === 'crit' ? " It has disadvantage on Skill Checks that are part of the attack's effect." : '');
       } else if (kind === 'critfail') { critFail.push(at.attacker); txt = at.text + head + 'CRITICAL MISS. The attacker recovers 2 less AP at the start of their next turn.'; }
       else txt = at.text + head + 'MISS.';
     } else {
@@ -1666,7 +1667,7 @@
         if (dmg > 0) await backend.dealDamage(mc.id, tr.ch.id, dmg);
         const before = tres.hpRemaining;
         if (dmg > 0) { tr.ch.vitals = tr.ch.vitals || {}; tr.ch.vitals.damage = r2((Number(tr.ch.vitals.damage) || 0) + dmg); }
-        showRoll(out, (kind === 'crit' ? 'CRITICAL HIT · ' : 'HIT · ') + fmt(dmg) + ' DAMAGE', line + (kind === 'crit' ? 'CRITICAL HIT. ' : 'HIT. ') + 'Attack Pwr ' + pw.text + ' = ' + fmt(pw.total) + ', minus AC ' + fmt(ac) + ' = ' + dmgCalc(pw.total, ac, kind === 'crit') + ' ' + tn + ' HP ' + fmt(before) + ' to ' + fmt(BSH.compute(tr.ch).hpRemaining) + '.');
+        showRoll(out, (kind === 'crit' ? 'CRITICAL HIT · ' : 'HIT · ') + fmt(dmg) + ' DAMAGE', line + (kind === 'crit' ? 'CRITICAL HIT. ' : 'HIT. ') + 'Attack Pwr ' + pw.text + ' = ' + dmgCalc(pw.total, ac, kind === 'crit') + ' ' + tn + ' HP ' + fmt(before) + ' to ' + fmt(BSH.compute(tr.ch).hpRemaining) + '.');
         try { renderCampaignPage(); } catch (e) { /* page not open */ }
       } catch (e) { out.textContent = e.message; } finally { busy = false; }
     }

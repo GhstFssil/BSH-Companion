@@ -47,9 +47,9 @@ async function scenario(label, makeAs) {
   await setAP(bS, sam.id, 6);
   let d0 = await dmg(ogre.id);
   let t = await atk(S, 'Samwise', 'Attack: Axe', 'Ogre', 12);   // 4 + 12 + 5 = 21 vs DA 7: 14 over
-  let m = /= (-?[\d.]+), doubled = (-?[\d.]+) damage/.exec(t);
-  ok(/CRITICAL HIT/.test(t) && m && Number(m[2]) === Number(m[1]) * 2 && Number(m[2]) === 4, P('crit hit doubles the damage after AC: ' + t));
-  ok(Math.abs((await dmg(ogre.id)) - d0 - 4) < 0.001, P('stored damage is the doubled amount'));
+  let m = /= (-?[\d.]+), doubled = (-?[\d.]+), minus AC (-?[\d.]+) = (-?[\d.]+) damage/.exec(t);
+  ok(/CRITICAL HIT/.test(t) && m && Number(m[2]) === Number(m[1]) * 2 && Number(m[4]) === Number(m[2]) - Number(m[3]) && Number(m[4]) === 8, P('crit hit doubles the damage before AC (Rules 0.3.1): ' + t));
+  ok(Math.abs((await dmg(ogre.id)) - d0 - 8) < 0.001, P('stored damage is the doubled power minus AC'));
   await kickAll();
   d0 = await dmg(ogre.id); await setAP(bS, sam.id, 6);
   t = await atk(S, 'Samwise', 'Attack: Axe', 'Ogre', 4);   // 4 + 4 = 8 vs DA 7: a plain hit
@@ -81,7 +81,7 @@ async function scenario(label, makeAs) {
     V.click([...V.$('defendBody').querySelectorAll('button')].find((b) => /TAKE IT/.test(b.textContent))); await wait(500);
     await kick(S); await until(() => !/Waiting/.test(S.$('atkOut').textContent));
   }
-  ok(/CRITICAL HIT/.test(S.$('atkOut').textContent) && Math.abs((await dmg(ava.id)) - av0 - 4) < 0.001, P('crit through the target\'s prompt: ' + S.$('atkOut').textContent));
+  ok(/CRITICAL HIT/.test(S.$('atkOut').textContent) && Math.abs((await dmg(ava.id)) - av0 - 8) < 0.001, P('crit through the target\'s prompt: ' + S.$('atkOut').textContent));
   S.click(S.$('actionsClose'));
 
   // ---------- Combo Attack ----------

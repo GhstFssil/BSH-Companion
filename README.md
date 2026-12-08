@@ -112,7 +112,7 @@ Not changed: a QM who steps down still passes their NPCs in that campaign to a Q
 
 ## Critical hits, critical misses, and Combo Attacks
 - **Absorbed hits:** a hit whose Attack Pwr is at or below the target's AC is still a hit; it just deals 0 damage.
-- **Crits:** an attack that beats the target's DA by 10 or more is a **Critical Hit**: the damage after AC is doubled. An attack that misses by 10 or more is a **Critical Miss**: the attacker recovers 2 less AP when their next turn starts.
+- **Crits:** an attack that beats the target's DA by 10 or more is a **Critical Hit**: the damage roll is doubled before the target's AC is subtracted (Rules 0.3.1). An attack that misses by 10 or more is a **Critical Miss**: the attacker recovers 2 less AP when their next turn starts.
 - **Combo Attack** (Actions menu, 3 AP): the Leader picks a Finisher (another character in the encounter), picks one of the 8 combo skills and rolls a d20 (Explode Tokens allowed). The result sets the Combo Level (0/10/15/20/25) and is held until the Leader's next turn begins.
 - On their turn the Finisher ticks **Combo Attack with <Leader>** in a weapon attack card. The Leader then gets a prompt to pick an attack and roll, and the target defends against both as normal. The bonus applies to both attackers; a hit can become a crit retroactively. If both miss, the Finisher rerolls a plain d12.
 - The Finisher can decline a waiting combo (the Leader gets the 3 AP back). A combo also ends if either character leaves the encounter.
