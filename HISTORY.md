@@ -69,3 +69,8 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-07 02:38 | Nightly-backlog | backlog: 2 or more Wound Tokens give -3 on Skill Checks (was -5), per Rules 0.3.1
 - 2026-12-07 02:44 | Nightly-backlog | backlog: initiative is d12 + IB with no +/-5 on a 1 or 12 (Rules 0.3.1); set_initiative in campaigns.sql, both backends and the mock take a 1-12 die (campaigns.sql must be re-run)
 - 2026-12-07 02:50 | Nightly-backlog | backlog: built 2+ WT = -3 on Skill Checks and d12 initiative with no +/-5 (campaigns.sql must be re-run); death at 0 HP moved to Questions; report sweep-reports/2026-12-07-backlog.md
+- 2026-12-07 02:50 | main | Nightly 2026-12-07-backlog notes: BACKLOG.md parks 2 builds (WT -3, d12 initiative) and adds the death-at-0-HP question
+- 2026-12-07 07:02 | main | Nightly 2026-12-07-backlog: recorded Ricky's answer on death at 0 HP in BACKLOG.md
+- 2026-12-07 09:13 | main (docs) | Docs benchmark answers (Ricky): HANDOFF no longer counts BACKLOG entries (CLAUDE.md rule); the two PROJECT-TASKS bullets merged into one
+- 2026-12-07 09:18 | main (docs) | CLAUDE.md HANDOFF rule: "Last updated" in Chicago date and time, docs-only sessions update it too (Ricky, docs benchmark)
+- 2026-12-07 10:23 | main (docs) | CLAUDE.md rule limit: 25 +/- 3 rules (22 to 28) instead of "under ~25" (Ricky)
