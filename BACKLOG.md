@@ -34,7 +34,9 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 
 ## Questions for Ricky
 - [ ] (C261208) backlog: Death at 0 HP, the banner; Q: the "Name (Dead)" banner shows only while an encounter runs (it holds the turn-order spot); outside an encounter, or once it ends, the character is only on the Dead list. Keep it so, or keep a banner on the roster after the encounter too?; app.js fallenRow / renderCampaignChars
+  - A (Ricky, 2026-12-08): No (keep the banner only while the encounter runs).
 - [ ] (C261208) backlog: Death at 0 HP, the turn; Q: the turn still lands on a dead character's banner and the player (or the QM for an NPC) has to press END TURN. Should the app skip dead characters' turns by itself?; app.js fallenRow, backend.js advanceTurn (both), campaigns.sql
+  - A (Ricky, 2026-12-08): Yes.
 
 ## Watch (untested)
 _none_
