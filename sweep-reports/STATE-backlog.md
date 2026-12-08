@@ -10,3 +10,6 @@
 - tests/batch4.js, 2 WT: roster tag "SKILL -3", the skill popup modifier and roll total include -3 (2026-12-07-backlog)
 - tests/enc.js, initiative is d12 + IB with no +/-5 on a 1 or 12; 13 refused in the prompt, the QM's box and the API (2026-12-07-backlog)
 - tests/sql.mjs, set_initiative: die 1-12, total = die + IB, no +/-5 (2026-12-07-backlog)
+- tests/death.js, HP at 0 or below: Dead list at once mid-encounter, "Name (Dead)" banner in the turn order with END TURN on its turn, the owner's device unticks Alive (SG 3), NPCs too, no banner after the encounter (2026-12-08-backlog)
+- tests/combo.js, COMBAT.damage doubles the power before AC on a crit (10x2-3 = 17; 6x2-10 = 2) (2026-12-08-backlog)
+- tests/combat2.js, a crit's text reads "= 6, doubled = 12, minus AC 4 = 8 damage" and stores 8 (2026-12-08-backlog)
