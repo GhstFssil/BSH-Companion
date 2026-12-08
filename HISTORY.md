@@ -67,3 +67,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-07 10:23 | main (docs) | CLAUDE.md rule limit: 25 +/- 3 rules (22 to 28) instead of "under ~25" (Ricky)
 - 2026-12-08 03:02 | main | Nightly 2026-12-08-backlog: notes for Ricky (2 built items parked, answered question removed, 2 follow-up questions)
 - 2026-12-08 07:02 | main (docs) | HANDOFF.md: Last updated and the 2026-12-07 CLAUDE.md changes in Done (Ricky, docs benchmark 2026-12-08 item 1)
+- 2026-12-08 07:35 | main | Nightly 2026-12-08-backlog: Ricky's answers recorded (Dead banner only during the encounter; skip dead characters' turns)
