@@ -65,3 +65,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-07 09:13 | main (docs) | Docs benchmark answers (Ricky): HANDOFF no longer counts BACKLOG entries (CLAUDE.md rule); the two PROJECT-TASKS bullets merged into one
 - 2026-12-07 09:18 | main (docs) | CLAUDE.md HANDOFF rule: "Last updated" in Chicago date and time, docs-only sessions update it too (Ricky, docs benchmark)
 - 2026-12-07 10:23 | main (docs) | CLAUDE.md rule limit: 25 +/- 3 rules (22 to 28) instead of "under ~25" (Ricky)
+- 2026-12-08 03:02 | main | Nightly 2026-12-08-backlog: notes for Ricky (2 built items parked, answered question removed, 2 follow-up questions)
