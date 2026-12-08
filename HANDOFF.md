@@ -1,10 +1,12 @@
 # Handoff
-Last updated 2026-12-08 07:02 (docs benchmark answers). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-08 14:24 (version 6.1 published: Nightly-backlog merged; Tavern server Part A lock). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A1 of A1-A6 | plan: Tavern-Manager BACKLOG.md, Task: Tavern server
 
 ## Goal
 BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Hosted on GitHub Pages from `main` (https://bsh-companion.theunassumingtavern.dev).
 
 ## Done
+- Version 6.1 published 2026-12-08 (cache `bloodsoup-v63`): `Nightly-backlog` merged (nights 12-05 to 12-08; incl. d12 initiative per 0.3.1 in `campaigns.sql`). Ricky must re-run `campaigns.sql`.
 - Version 6 published 2026-12-04 (cache `bloodsoup-v62`; no database change, `campaigns.sql` need not be re-run). Only the rulebook changed.
 - Rulebook 0.3.1: Ricky's full review is done (items 1-51 plus follow-ups). Highlights: D12 attacks; death at 0 HP; Parry/Block = 2 AP + CR roll; Wound Tokens with -3/-5/-7; Exhaustion at 75/50/25/0% EP; Winded; "meets it, beats it"; Challenge Level (CL) vs Coverage Rating (CR); base stats and bonuses; rounding (nearest, halves away from zero) and multiplying % stacks; crits double before AC; ranges in meters; Swim/Climb/Jump; Unconscious; Psychic damage type; "for the duration" save rule; leftovers from another system removed (AvP, ExP, Level, training, camp, WP, SuP, HuP/ThP, Stability, Charisma).
 - `rules.js` is the rulebook source now (no .odt): edit it by hand.
@@ -21,7 +23,8 @@ BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supaba
 
 ## Next steps
 1. Ricky picks which BACKLOG items to build; the Bugs entry (app math vs 0.3.1) is the obvious first.
-2. Next publish is version 7, cache `bloodsoup-v63` (or 6.1 if a `Nightly-backlog` merge goes to `main` first).
+2. Next publish is version 7, cache `bloodsoup-v64` (or 6.2 if a `Nightly-backlog` merge goes to `main` first).
+3. Ricky: re-run `supabase/campaigns.sql` in the Supabase SQL editor (d12 initiative check).
 
 ## Gotchas
 - Edit `rules.js` with a script that json-decodes the `html` string, replaces exact text (assert each match count), and re-encodes with `json.dumps(ensure_ascii=True)`. Watch for inline tags (`<em>`) inside sentences. tests/rulesui.js checks the title.
