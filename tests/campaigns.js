@@ -212,6 +212,8 @@ async function scenario(label, makeAs) {
     S.click(S.$('dmgApply'));
     ok(await waitFor(async () => (Number((await hag()).vitals.damage) || 0) === d0 + 12), P('APPLY deals the damage')); 
     ok(/Applied/.test(S.$('dmgOut').textContent), P('and says so'));
+    // 12 damage takes the Old Hag below 0 HP, which now means death (Rules 0.3.1): the QM heals it so the checks below keep a live NPC
+    { const hh = await hag(); await (await rawR(S)).qmSetVitals(NC, hh.id, { damage: d0 }); }
     S.click(S.$('dmgClose')); }
   // Inactive side list: QM marks a character inactive; it leaves the roster for the INACTIVE tab; MAKE ACTIVE brings it back
   { await open(S, 'campaign-' + NC); await open(R, 'campaign-' + NC);

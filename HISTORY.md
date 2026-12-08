@@ -54,12 +54,21 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-04 23:15 | version 6 | Rulebook 0.3.1 finished (Swim, Climb, Jump, Unconscious added) and published; BACKLOG gets the app-vs-rules mismatch and the mechanics-automation ideas from the review (Ricky asked)
 - 2026-12-04 23:20 | main (docs) | HANDOFF.md updated for version 6 (missed in the publish commit)
 - 2026-12-05 12:09 | main (docs) | Added the nightly backlog sweep: SWEEPS.md (shared rules) and SWEEP-BACKLOG.md; CLAUDE.md and ARCHITECTURE.md take in Nightly-* branches and their decimal version bumps (Ricky asked, to match Poly Runner)
+- 2026-12-05 12:29 | Nightly-backlog | backlog: an attack hits when its total equals or beats the target's DA (was strictly higher), single and combo attacks, per Rules 0.3.1; docs and tests/combo.js updated
+- 2026-12-05 12:34 | Nightly-backlog | backlog: Block/Parry costs 2 AP and adds a roll of the best equipped CR (dice such as 1+1D4; a flat CR is just added) instead of 1 AP and d12 + CR, per Rules 0.3.1; docs, guide.js, tests/wa.js, et2.js, roster.js updated
+- 2026-12-05 12:46 | Nightly-backlog | backlog: built hit when total >= DA and Block/Parry 2 AP + roll the CR; report sweep-reports/2026-12-05-backlog.md
 - 2026-12-05 12:46 | main | backlog sweep 2026-12-05: BACKLOG.md notes (2 items built on Nightly-backlog, 1 bug logged)
+- 2026-12-06 02:41 | Nightly-backlog | backlog: a block that turns a hit into a miss still counts as a hit for its effects (Bleed Token, combo bonuses), with no damage (Rules 0.3.1); tests/wa.js
+- 2026-12-06 02:52 | Nightly-backlog | backlog: a hit whose power minus AC is 0 to -9 now costs 1 HP, -10 or less none (Rules 0.3.1); tests/combo.js, tests/combat2.js
+- 2026-12-06 02:52 | Nightly-backlog | backlog: built blocked-hit-still-counts and 0 to -9 damage costs 1 HP; report sweep-reports/2026-12-06-backlog.md
 - 2026-12-06 02:52 | main | backlog: notes for Ricky (2 items built on Nightly-backlog, BACKLOG.md updated); report sweep-reports/2026-12-06-backlog.md
 - 2026-12-06 18:47 | main (docs) | catch-up: Ricky's GitHub-web BACKLOG.md edits of 2026-12-01 20:16 had no line (docs benchmark item 9)
 - 2026-12-06 18:47 | main (docs) | Docs benchmark answers (Ricky): BACKLOG entries use the (XYYMMDD) who-and-date code, sweeps (CYYMMDD) <tag>: (CLAUDE.md, SWEEPS.md, SWEEP-BACKLOG.md, all entries converted); HANDOFF In progress fixed (backlog sweep is running)
 - 2026-12-06 18:54 | main (docs) | CLAUDE.md trimmed 29 -> 25 rules (Ricky approved, docs benchmark item 2): campaigns.sql rule into the database rule, nightly rules merged, decimal bump points to ARCHITECTURE Deploy, ship checklist into the publish rule
 - 2026-12-06 20:47 | main (docs) | Added PROJECT-TASKS.md (multi-session tasks: plan in BACKLOG.md, review, chained scheduled phase sessions) and the HANDOFF task lock; CLAUDE.md points to it; sweeps stand down while a task runs
+- 2026-12-07 02:38 | Nightly-backlog | backlog: 2 or more Wound Tokens give -3 on Skill Checks (was -5), per Rules 0.3.1
+- 2026-12-07 02:44 | Nightly-backlog | backlog: initiative is d12 + IB with no +/-5 on a 1 or 12 (Rules 0.3.1); set_initiative in campaigns.sql, both backends and the mock take a 1-12 die (campaigns.sql must be re-run)
+- 2026-12-07 02:50 | Nightly-backlog | backlog: built 2+ WT = -3 on Skill Checks and d12 initiative with no +/-5 (campaigns.sql must be re-run); death at 0 HP moved to Questions; report sweep-reports/2026-12-07-backlog.md
 - 2026-12-07 02:50 | main | Nightly 2026-12-07-backlog notes: BACKLOG.md parks 2 builds (WT -3, d12 initiative) and adds the death-at-0-HP question
 - 2026-12-07 07:02 | main | Nightly 2026-12-07-backlog: recorded Ricky's answer on death at 0 HP in BACKLOG.md
 - 2026-12-07 09:13 | main (docs) | Docs benchmark answers (Ricky): HANDOFF no longer counts BACKLOG entries (CLAUDE.md rule); the two PROJECT-TASKS bullets merged into one
@@ -68,3 +77,6 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 03:02 | main | Nightly 2026-12-08-backlog: notes for Ricky (2 built items parked, answered question removed, 2 follow-up questions)
 - 2026-12-08 07:02 | main (docs) | HANDOFF.md: Last updated and the 2026-12-07 CLAUDE.md changes in Done (Ricky, docs benchmark 2026-12-08 item 1)
 - 2026-12-08 07:35 | main | Nightly 2026-12-08-backlog: Ricky's answers recorded (Dead banner only during the encounter; skip dead characters' turns)
+- 2026-12-08 02:49 | Nightly-backlog | backlog: death at 0 HP (Ricky's answer 2026-12-07): HP at 0 or below moves a character (PCs, NPCs, mobs) to the Dead list at once, a "Name (Dead)" banner keeps its turn-order spot during the encounter, the owner's device unticks Alive; tests/death.js
+- 2026-12-08 03:01 | Nightly-backlog | backlog: crits double the damage roll before AC (Rules 0.3.1), in COMBAT.damage, the attack and QM roller texts; tests/combo.js, tests/combat2.js
+- 2026-12-08 03:02 | Nightly-backlog | backlog: built death at 0 HP and crits doubled before AC; report sweep-reports/2026-12-08-backlog.md

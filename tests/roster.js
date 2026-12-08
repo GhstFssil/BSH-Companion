@@ -93,7 +93,7 @@ async function scenario(label, makeAs) {
     S.click([...rowOf(S, 'Alpha').querySelectorAll('button')].find((b) => b.textContent === 'ACTIONS'));
     ok(!S.$('actionsModal').hidden && [...S.$('actionsList').querySelectorAll('button')].map((b) => b.textContent).join('|') === 'Movement|Half Movement|Shift|Unarmed Strike|Combo Attack|Block/Parry|Equip|Prepare Spellbook|Reaction|Rest', P('actions card lists the 10 actions'));
     const rd = S.w.BSH.compute((await bS.listCharacters()).find((x) => x.id === alpha.id)).stat[2];
-    ok([...S.$('actionsList').querySelectorAll('.arow')].map((r) => (r.querySelector('.acost') || {}).textContent || '-').join('|') === '3 AP|2 AP|1 AP|2 AP|3 AP|1 AP|2 AP|3 AP|-|-', P('cost boxes beside each action'));
+    { const cb = [...S.$('actionsList').querySelectorAll('.arow')].map((r) => (r.querySelector('.acost') || {}).textContent || '-').join('|'); ok(cb === '3 AP|2 AP|1 AP|2 AP|3 AP|2 AP|2 AP|3 AP|-|-', P('cost boxes beside each action: ' + cb)); }
     S.click(S.$('actionsList').querySelectorAll('button')[0]);
     ok(S.$('actionDesc').textContent.includes('Run up to your full RD.') && S.$('actionDesc').textContent.includes('Cost: 3 AP') && S.$('actionDesc').textContent.includes('RD: ' + rd), P('Movement card: ' + S.$('actionDesc').textContent));
     S.click(S.$('actionBack')); S.click(S.$('actionsList').querySelectorAll('button')[1]);
@@ -103,7 +103,7 @@ async function scenario(label, makeAs) {
     const act = (i) => { S.click(S.$('actionBack')); S.click(S.$('actionsList').querySelectorAll('button')[i]); return S.$('actionDesc').textContent; };
     let t = act(3); const bp = S.w.BSH.compute(alpha).stat[S.w.BSH.STATS.findIndex((x) => x.key === 'BP')];
     ok(t.includes('Make an Attack without a Weapon.') && t.includes('Cost: 2 AP') && t.includes('Range: 0-1') && t.includes('Attack Dmg: ' + bp), P('Unarmed Strike: ' + t));
-    t = act(4+1); ok(t.includes('Use only as a Reaction to being Attacked.') && t.includes('Cost: 1 AP') && t.includes('CR: N/A'), P('Block/Parry with nothing equipped: ' + t));
+    t = act(4+1); ok(t.includes('Use only as a Reaction to being Attacked.') && t.includes('Cost: 2 AP') && t.includes('CR: N/A'), P('Block/Parry with nothing equipped: ' + t));
     t = act(5+1); ok(t.includes('Equip an ordinary Item') && t.includes('Cost: 2 AP'), P('Equip'));
     t = act(6+1); ok(S.$('actionName').textContent === 'Prepare Spellbook' && t.includes('Keyrune') && t.includes('Cost: 3 AP'), P('Prepare Spellbook'));
     t = act(7+1); ok(t.includes('interrupt another Action') && !t.includes('Cost'), P('Reaction'));

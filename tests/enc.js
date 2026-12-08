@@ -63,29 +63,29 @@ async function scenario(label, makeAs) {
   const sr = rowsOf(S);
   ok(sr.map((r) => r.name).join() === 'Alpha,Beta', P('Sam gets one row per own character, nothing else: ' + sr.map((r) => r.name)));
   ok(sr[0].ib === -2 && sr[1].ib === 2, P('each row shows that character\'s IB (' + sr.map((r) => r.ib) + ')'));
-  ok(sr[0].btns.join() === 'DIS,ADV,ROLL D20,SET ROLL' && !!sr[0].el.querySelector('input'), P('each row has DIS/ADV, ROLL D20, a die box and SET ROLL'));
+  ok(sr[0].btns.join() === 'DIS,ADV,ROLL D12,SET ROLL' && !!sr[0].el.querySelector('input'), P('each row has DIS/ADV, ROLL D12, a die box and SET ROLL'));
   ok(rowsOf(V).map((r) => r.name).join() === 'Gamma', P('Ava only gets Gamma'));
 
   // ---- player rolls ----
   const inp = (row) => row.el.querySelector('input[data-init]') || row.el.querySelector('input');
-  S.setv(inp(sr[0]), '25'); S.click(btn(sr[0].el, 'SET ROLL')); await wait(80);
-  ok(/between 1 and 20|1 to 20/.test(S.$('encMsg').textContent) && rowsOf(S)[0].done === null, P('an out-of-range die is refused'));
+  S.setv(inp(sr[0]), '13'); S.click(btn(sr[0].el, 'SET ROLL')); await wait(80);
+  ok(/between 1 and 12|1 to 12/.test(S.$('encMsg').textContent) && rowsOf(S)[0].done === null, P('an out-of-range die is refused'));
   S.setv(inp(sr[0]), 'x'); S.click(btn(sr[0].el, 'SET ROLL')); await wait(60);
   ok(rowsOf(S)[0].done === null, P('junk is refused'));
-  S.setv(inp(rowsOf(S)[0]), '15'); S.click(btn(rowsOf(S)[0].el, 'SET ROLL'));
+  S.setv(inp(rowsOf(S)[0]), '12'); S.click(btn(rowsOf(S)[0].el, 'SET ROLL'));
   ok(await waitFor(() => rowsOf(S)[0].done), P('typing a physical roll sets it'));
-  ok(/Initiative 13 .*d20 15 - IB 2 = 13/.test(rowsOf(S)[0].done), P('15 with IB -2 = 13, breakdown shown: ' + rowsOf(S)[0].done));
-  S.click(btn(rowsOf(S)[1].el, 'ROLL D20'));
-  ok(await waitFor(() => rowsOf(S)[1].done), P('ROLL D20 rolls for Beta'));
-  const m = /Initiative (-?[\d.]+) .*d20 (\d+) \+ IB 2( [+-] 5)? = (-?[\d.]+)/.exec(rowsOf(S)[1].done);
+  ok(/Initiative 10 .*d12 12 - IB 2 = 10\)/.test(rowsOf(S)[0].done), P('12 with IB -2 = 10 (no +5 on a 12), breakdown shown: ' + rowsOf(S)[0].done));
+  S.click(btn(rowsOf(S)[1].el, 'ROLL D12'));
+  ok(await waitFor(() => rowsOf(S)[1].done), P('ROLL D12 rolls for Beta'));
+  const m = /Initiative (-?[\d.]+) .*d12 (\d+) \+ IB 2( [+-] 5)? = (-?[\d.]+)/.exec(rowsOf(S)[1].done);
   ok(!!m, P('virtual roll text: ' + rowsOf(S)[1].done));
-  const die = +m[2], exp = die + 2 + (die === 1 ? -5 : die === 20 ? 5 : 0);
-  ok(+m[1] === exp && +m[4] === exp && (die === 1 || die === 20 ? !!m[3] : !m[3]), P(`virtual d20 ${die} + 2 (+/-5 on 1/20) = ${exp}`));
+  const die = +m[2], exp = die + 2;
+  ok(die >= 1 && die <= 12 && +m[1] === exp && +m[4] === exp && !m[3], P(`virtual d12 ${die} + 2 (no +/-5) = ${exp}`));
   ok(!rowsOf(S)[0].el.querySelector('button') && !rowsOf(S)[1].el.querySelector('button'), P('rolled characters cannot be rolled again from the prompt'));
-  ok(await rejects(bS.setInitiative(G, alpha.id, 20, -2), /already set/), P('API: a player cannot re-roll'));
+  ok(await rejects(bS.setInitiative(G, alpha.id, 12, -2), /already set/), P('API: a player cannot re-roll'));
   ok(await rejects(bS.setInitiative(G, gamma.id, 10, 0), /your own/), P('API: a player cannot roll for someone else\'s character'));
   ok(await rejects(bS.setInitiative(G, npc.id, 10, 0), /Only a QM/), P('API: a player cannot roll for an NPC'));
-  ok(await rejects(bV.setInitiative(G, gamma.id, 21, 0), /between 1 and 20/) && await rejects(bV.setInitiative(G, gamma.id, 0, 0), /between 1 and 20/), P('API: die must be 1-20'));
+  ok(await rejects(bV.setInitiative(G, gamma.id, 13, 0), /between 1 and 12/) && await rejects(bV.setInitiative(G, gamma.id, 0, 0), /between 1 and 12/), P('API: die must be 1-12'));
 
   // ---- exit ----
   S.click(S.$('encExit'));
@@ -94,7 +94,7 @@ async function scenario(label, makeAs) {
   ok(!modalUp(S), P('and it does not pop up again for the same encounter'));
   await open(S, 'campaign-' + G);
   ok(/All of your characters have rolled/.test(S.$('encounterBox').textContent) && !!btn(S.$('encounterBox'), 'VIEW INITIATIVE'), P('campaign page banner: all rolled, VIEW INITIATIVE'));
-  ok(await waitFor(() => initOf(S, 'Alpha') === 13 && initOf(S, 'Beta') === exp), P('initiative shows next to each character card'));
+  ok(await waitFor(() => initOf(S, 'Alpha') === 10 && initOf(S, 'Beta') === exp), P('initiative shows next to each character card'));
   ok(crows(S).find((x) => x.name === 'Gamma').tags.includes('WAITING'), P('a character that has not rolled shows WAITING'));
   ok(crows(S).map((x) => x.name).slice(-1)[0] === 'Gamma' || crows(S).map((x) => x.name).indexOf('Gamma') >= 2, P('characters still to roll sort after those that have'));
   const order = crows(S).filter((x) => x.tags.some((t) => /^INIT/.test(t))).map((x) => +x.tags.find((t) => /^INIT/.test(t)).slice(5));
@@ -102,7 +102,7 @@ async function scenario(label, makeAs) {
 
   // ---- QM steps in after 10 seconds ----
   await open(R, 'campaign-' + G);
-  ok(await waitFor(() => initOf(R, 'Alpha') === 13), P('the QM sees the players\' initiatives too'));
+  ok(await waitFor(() => initOf(R, 'Alpha') === 10), P('the QM sees the players\' initiatives too'));
   ok(crows(R).find((x) => x.name === 'Goblin').qm, P('QM can roll for an NPC straight away'));
   const early = crows(R).find((x) => x.name === 'Gamma');
   const age = Date.now() - (await (await raw(R)).listCampaigns()).find((g) => g.id === G).encounter.startedAt;
@@ -111,18 +111,20 @@ async function scenario(label, makeAs) {
   ok(await waitFor(() => crows(R).find((x) => x.name === 'Gamma').qm, 3000), P('after 10 seconds the QM gets ROLL FOR THEM / SET ROLL for the player who has not answered'));
   ok(!crows(R).find((x) => x.name === 'Alpha').qm, P('...but not for a player who already rolled'));
   const gr = () => crows(R).find((x) => x.name === 'Gamma').el;
-  R.setv(gr().querySelector('input[data-init]'), '20'); R.click(btn(gr(), 'SET ROLL'));
-  ok(await waitFor(() => initOf(R, 'Gamma') !== null), P('QM enters 20 for Gamma'));
-  ok(initOf(R, 'Gamma') === 20 - 2 + 5, P('natural 20 adds 5: 20 - 2 + 5 = ' + initOf(R, 'Gamma')));
+  R.setv(gr().querySelector('input[data-init]'), '13'); R.click(btn(gr(), 'SET ROLL')); await wait(80);
+  ok(initOf(R, 'Gamma') === null, P('the QM cannot enter 13 on a d12'));
+  R.setv(gr().querySelector('input[data-init]'), '12'); R.click(btn(gr(), 'SET ROLL'));
+  ok(await waitFor(() => initOf(R, 'Gamma') !== null), P('QM enters 12 for Gamma'));
+  ok(initOf(R, 'Gamma') === 12 - 2, P('a 12 adds nothing extra: 12 - 2 = ' + initOf(R, 'Gamma')));
   ok(/set by the QM/.test(gr().textContent), P('marked as set by the QM'));
   await kick(V);
-  ok(await waitFor(() => /Initiative 23/.test(rowsOf(V)[0].done || ''), 3000), P('Ava\'s open prompt updates to show the QM\'s roll: ' + (rowsOf(V)[0].done || '')) );
+  ok(await waitFor(() => /Initiative 10 /.test(rowsOf(V)[0].done || ''), 3000), P('Ava\'s open prompt updates to show the QM\'s roll: ' + (rowsOf(V)[0].done || '')) );
   const gob = () => crows(R).find((x) => x.name === 'Goblin').el;
   R.click(btn(gob(), 'ROLL FOR THEM'));
   ok(await waitFor(() => initOf(R, 'Goblin') !== null), P('QM rolls for the NPC'));
   await bR.setInitiative(G, alpha.id, 1, -2); ok(true, P('API: the QM may change someone\'s initiative'));
   await kick(R);
-  ok(await waitFor(() => initOf(R, 'Alpha') === 1 - 2 - 5), P('natural 1 subtracts 5: 1 - 2 - 5 = ' + initOf(R, 'Alpha')));
+  ok(await waitFor(() => initOf(R, 'Alpha') === 1 - 2), P('a 1 takes nothing extra off: 1 - 2 = ' + initOf(R, 'Alpha')));
 
   // ---- end ----
   R.click(btnR('END ENCOUNTER')); R.click([...R.d.querySelectorAll('#encounterBox button')].find((b) => /TAP AGAIN/.test(b.textContent)));

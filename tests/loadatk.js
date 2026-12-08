@@ -33,7 +33,7 @@ async function scenario(label, makeAs) {
   const names = (A) => [...A.$('actionsList').querySelectorAll('.arow > .btn')].map((b) => b.textContent);
   const item = (c, n) => c.items.find((x) => x.name === n);
 
-  await bR.startEncounter(G); await bS.setInitiative(G, sam.id, 15, 0); await bV.setInitiative(G, ava.id, 5, 0);
+  await bR.startEncounter(G); await bS.setInitiative(G, sam.id, 12, 3); await bV.setInitiative(G, ava.id, 5, 0);
   for (const A of [R, S, V]) { A.go('campaign-' + G); }
   await until(() => row(S, 'Samwise') && btn(row(S, 'Samwise'), 'ACTIONS'));
   S.click(btn(row(S, 'Samwise'), 'ACTIONS'));

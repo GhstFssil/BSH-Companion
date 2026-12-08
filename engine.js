@@ -177,7 +177,7 @@
 
   // ---- Bleed Tokens (BT) and Wound Tokens (WT) (rulebook: Conditions) ----
   // Every 20 BT and every WT cuts each Aggregate Stat by 10%. 20+ BT doubles SP costs, 50+ stuns, 100+ incapacitates; each BT beyond 100 costs 1 HP instead.
-  // 2+ WT gives -5 to Skill Check modifiers, 3+ WT gives disadvantage on Skill Checks. A single hit of 25% / 50% / 75% of max HP gives 1 / 2 / 3 WT.
+  // 2+ WT gives -3 to Skill Check modifiers, 3+ WT gives disadvantage on Skill Checks. A single hit of 25% / 50% / 75% of max HP gives 1 / 2 / 3 WT.
   const TOKENS = {
     MAX_BT: 100,
     count(n) { n = Math.trunc(Number(n) || 0); return n > 0 ? n : 0; },
@@ -187,7 +187,7 @@
       if (dmg <= 0 || maxHp <= 0) return 0;
       const f = dmg / maxHp; return f >= 0.75 ? 3 : f >= 0.5 ? 2 : f >= 0.25 ? 1 : 0;
     },
-    skillMod(wt) { return TOKENS.count(wt) >= 2 ? -5 : 0; },
+    skillMod(wt) { return TOKENS.count(wt) >= 2 ? -3 : 0; },
     skillDisadvantage(wt) { return TOKENS.count(wt) >= 3; },
     flags(bt) { bt = TOKENS.count(bt); return { spDouble: bt >= 20, stunned: bt >= 50, incapacitated: bt >= 100 }; },
     // Gain n BT: up to 100 they are tokens; each one beyond that is 1 HP of damage instead.
@@ -229,10 +229,11 @@
   // ---- Combat: critical hits and misses, and Combo Attacks ----
   const r2 = (x) => Math.round(x * 100) / 100;
   const COMBAT = {
-    // Against the target's DA (block included): 10 or more over is a Critical Hit, over by 1+ a hit, 10 or more under a Critical Miss.
-    classify(total, da) { const d = total - da; return d >= 10 ? 'crit' : d > 0 ? 'hit' : d <= -10 ? 'critfail' : 'miss'; },
-    // Damage is the attack's power minus the target's AC (never below 0); a Critical Hit doubles what is left after AC.
-    damage(power, ac, crit) { const base = Math.max(0, r2(power - ac)); return crit ? r2(base * 2) : base; },
+    // Against the target's DA (block included): 10 or more over is a Critical Hit, equal or over a hit (Rules 0.3.1: total - DA of 0 or more hits), 10 or more under a Critical Miss.
+    classify(total, da) { const d = total - da; return d >= 10 ? 'crit' : d >= 0 ? 'hit' : d <= -10 ? 'critfail' : 'miss'; },
+    // Damage is the attack's power minus the target's AC; a Critical Hit doubles the power (the damage roll) before AC (Rules 0.3.1).
+    // A result below 1 but above -10 still costs 1 HP; -10 or less costs none (Rules 0.3.1, Combat).
+    damage(power, ac, crit) { const d = r2((crit ? r2(power * 2) : power) - ac); return d >= 1 ? d : d > -10 ? 1 : 0; },
     CRIT_FAIL_AP: 2   // a Critical Miss costs the attacker 2 AP of recovery at the start of their next turn
   };
 
@@ -268,14 +269,14 @@
                  diff, bonus (applied), recv ('both'|'finisher'|null), damage (one instance against AC, or 0), effects: {ap, sp}, notes: [] } */
     resolve(o) {
       const da = o.da, ac = o.ac || 0, col0 = COMBO.column(o.level), critMax = o.critMax || 3, perfectMax = o.perfectMax || 0, notes = [];
-      const lHit0 = o.L.total > da, fHit0 = o.F.total > da;
+      const lHit0 = o.L.total >= da, fHit0 = o.F.total >= da;
       const base = col0 >= 0 ? COMBO.bonus(o.skill, col0) : null;
       // Applies bonus b: the Finisher gets it if the Leader hit, and the Leader also gets it if both then hit (an SA bonus can lift either into a hit or a crit).
       const apply = (b, lHit, forceF) => {
         const F = { total: o.F.total, power: o.F.power }, L = { total: o.L.total, power: o.L.power };
         let recv = null;
         if (b && (lHit || forceF)) { F.total = r2(F.total + (b.sa || 0)); F.power = r2(F.power + (b.bp || 0)); recv = 'finisher'; }
-        if (b && recv && L.total > da && F.total > da) { L.total = r2(L.total + (b.sa || 0)); L.power = r2(L.power + (b.bp || 0)); recv = 'both'; }
+        if (b && recv && L.total >= da && F.total >= da) { L.total = r2(L.total + (b.sa || 0)); L.power = r2(L.power + (b.bp || 0)); recv = 'both'; }
         return { L, F, recv };
       };
       if (!lHit0 && !fHit0) return { kind: 'miss', retry: true, L: { total: o.L.total, power: o.L.power, hit: false, crit: false }, F: { total: o.F.total, power: o.F.power, hit: false, crit: false },
@@ -289,7 +290,7 @@
       else if (kind === 'critical') { bonus = COMBO.bonus(o.skill, col0 < 0 ? 0 : Math.min(col0 + 1, 4)); res = apply(bonus, lHit0, true); }
       // a hit or crit already earned at the first stage is kept when a Critical or Perfect bonus replaces the base one
       const L = { total: res.L.total, power: res.L.power }, F = { total: res.F.total, power: res.F.power };
-      L.hit = L.total > da || res1.L.total > da; F.hit = F.total > da || res1.F.total > da;
+      L.hit = L.total >= da || res1.L.total >= da; F.hit = F.total >= da || res1.F.total >= da;
       L.crit = COMBAT.classify(L.total, da) === 'crit' || COMBAT.classify(res1.L.total, da) === 'crit';
       F.crit = COMBAT.classify(F.total, da) === 'crit' || COMBAT.classify(res1.F.total, da) === 'crit';
       if (bonus && bonus.crit) { if (L.hit) L.crit = true; if (F.hit) F.crit = true; }
@@ -329,5 +330,10 @@
     }
   };
 
-  return { TALENTS, SKILLS, STATS, CLASSES, DEFAULT_TALENT, blankCharacter, compute, itemBuffs, round, ET, COMBAT, COMBO, ADV, TOKENS };
+  // Rules 0.3.1: a character whose HP is reduced to 0 or below dies. diedFromHp: still ticked Alive but damage has taken HP to 0
+  // or below (the damage > 0 check keeps a blank sheet with no HP yet alive). isDead: unticked, or died from HP.
+  const diedFromHp = (c) => !!c && !(c.info && c.info.alive === false) && num(c.vitals && c.vitals.damage) > 0 && compute(c).hpRemaining <= 0;
+  const isDead = (c) => !!c && ((c.info && c.info.alive === false) || diedFromHp(c));
+
+  return { TALENTS, SKILLS, STATS, CLASSES, DEFAULT_TALENT, blankCharacter, compute, itemBuffs, round, ET, COMBAT, COMBO, ADV, TOKENS, diedFromHp, isDead };
 });

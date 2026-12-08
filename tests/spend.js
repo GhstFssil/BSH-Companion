@@ -31,7 +31,7 @@ async function scenario(label, makeAs) {
   S.click(S.$('actionsClose'));
 
   // ---- encounter ----
-  await bR.startEncounter(G); await bS.setInitiative(G, sam.id, 15, 0); await bV.setInitiative(G, ava.id, 5, 0);
+  await bR.startEncounter(G); await bS.setInitiative(G, sam.id, 12, 3); await bV.setInitiative(G, ava.id, 5, 0);
   for (const A of [R, S, V]) await kick(A);
   const AP = total(sam)[4], SP = total(sam)[1];
   await until(() => row(S, 'Samwise') && btn(row(S, 'Samwise'), 'ACTIONS'));

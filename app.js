@@ -105,6 +105,7 @@
       if (!state.user || pending || saving || saveTimer) return;
       state.chars = list;
     } catch (e) { return; }
+    await markFallen();
     if (campaignsLoaded) syncCharLinks();
     if (!$('screen-characters').hidden) renderCharList();
   }
@@ -112,12 +113,25 @@
     try {
       state.chars = (await backend.listCharacters()).map(normalizeChar);
       $('listMsg').textContent = '';
+      await markFallen();
     } catch (e) {
       state.chars = [];
       $('listMsg').textContent = e.message;
     }
   }
   const findChar = (id) => state.chars.find((c) => c.id === id) || null;
+  // Rules 0.3.1: HP at 0 or below means death. The owner's device unticks Alive (Spiritual Guidance becomes 3, as when
+  // unticked by hand) for any of its characters, NPCs and mobs whose HP has reached 0 or below.
+  async function markFallen() {
+    for (const c of state.chars.filter((x) => BSH.diedFromHp(x))) {
+      c.info.alive = false; c.info.spiritualGuidance = 3; c.updated = Date.now();
+      if (cur && !cur.viewOnly && cur.ch.id === c.id) {   // the sheet is open here: untick it there too, so a later save keeps it
+        cur.ch.info.alive = false; cur.ch.info.spiritualGuidance = 3;
+        if (cur.panels && cur.panels.info) rebuild('info');
+      }
+      try { await backend.saveCharacter(JSON.parse(JSON.stringify(c))); } catch (e) { /* next refresh tries again */ }
+    }
+  }
 
   function uuid() {
     if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
@@ -705,6 +719,17 @@
   $('inactiveTab').addEventListener('click', () => { charSideOpen = charSideOpen === 'inactive' ? null : 'inactive'; paintCharSide(); });
   $('charSideClose').addEventListener('click', () => { charSideOpen = null; paintCharSide(); });
 
+  // A dead character's spot in the encounter's turn order: just the name and (Dead). If the turn lands on it, whoever could end
+  // that turn (the player for their character, the QM for an NPC) still gets END TURN.
+  function fallenRow(g, r, qm, turnId) {
+    const c = r.ch, myTurn = !!turnId && c.id === turnId;
+    return h('div', { class: 'member cchar fallen' + (myTurn ? ' turn' : ''), 'data-fallen': c.id },
+      myTurn ? h('span', { class: 'turnmark', role: 'img', 'aria-label': 'Current turn', text: '>' }) : null,
+      h('span', { class: 'fallen-name', text: (c.info.name || 'Unnamed character') + ' (Dead)' }),
+      myTurn && ((r.mine && !c.isNpc) || (qm && c.isNpc)) ? h('button', { class: 'btn small', type: 'button', text: 'END TURN', 'data-endturn': c.id,
+        onclick: () => campaignAction(() => backend.advanceTurn(g.id, c.id)).then(() => pollCampaigns(true)) }) : null);
+  }
+
   function renderCampaignChars(g, me, qm) {
     const box = $('campChars'), head = $('campCharsHead'), none = $('noCampChars'), npcBar = $('npcActions');
     npcBar.replaceChildren();
@@ -713,11 +738,12 @@
     head.hidden = false;
     const enc = g.encounter, inits = enc ? enc.initiatives : {};
     const allRows = state.campCharsFor === g.id ? state.campChars : [];
-    // dead and inactive characters leave the roster for the side lists (unless they are still part of the running encounter)
-    const inactiveSet = new Set(g.inactive || []), isDead = (r) => !r.stub && r.ch.info && r.ch.info.alive === false;
-    const away = (r) => (isDead(r) || inactiveSet.has(r.ch.id)) && !(enc && inits && inits[r.ch.id]);
-    const rows = allRows.filter((r) => !away(r));
-    renderCharSide(g, qm, allRows.filter((r) => away(r) && isDead(r)), allRows.filter((r) => away(r) && !isDead(r)));
+    // dead characters (unticked Alive, or HP at 0 or below) go to the Dead list at once, even mid-encounter; in a running encounter
+    // a small "(Dead)" banner keeps their turn-order spot. Inactive characters leave for their list unless still in the encounter.
+    const inactiveSet = new Set(g.inactive || []), isDead = (r) => !r.stub && BSH.isDead(r.ch);
+    const away = (r) => isDead(r) || (inactiveSet.has(r.ch.id) && !(enc && inits && inits[r.ch.id]));
+    const rows = allRows.filter((r) => !away(r)), fallen = enc && inits ? allRows.filter((r) => isDead(r) && inits[r.ch.id]) : [];
+    renderCharSide(g, qm, allRows.filter(isDead), allRows.filter((r) => away(r) && !isDead(r)));
     renderGiveBox(g, qm, allRows.slice().sort((a, b) => (a.ch.isNpc - b.ch.isNpc) || (a.ch.info.name || '').localeCompare(b.ch.info.name || '')));
     none.hidden = state.campCharsFor !== g.id || allRows.length > 0;
     const kept = {};   // what the QM has typed in an initiative box survives a refresh
@@ -730,15 +756,16 @@
     // not in an encounter: PCs first, then NPCs, newest first within each. In an encounter: turn order (highest initiative first,
     // ties settled by the random tie-break drawn when the roll was saved), then those who have not rolled in the usual order
     const base = (a, b) => (a.ch.isNpc - b.ch.isNpc) || ((b.ch.created || 0) - (a.ch.created || 0)) || nm(a).localeCompare(nm(b));
-    const byId = new Map(rows.map((r) => [r.ch.id, r]));
+    const byId = new Map(rows.concat(fallen).map((r) => [r.ch.id, r]));
     const evs = enc ? (enc.events || []) : [], evById = new Map(evs.map((ev) => [ev.id, ev]));
-    const rolled = enc ? BSHBackend.turnOrder(BSHBackend.turnSlots(enc), rows.map((r) => r.ch.id).concat(evs.map((ev) => ev.id))).map((id) => byId.get(id) || evById.get(id)) : [];
+    const rolled = enc ? BSHBackend.turnOrder(BSHBackend.turnSlots(enc), rows.concat(fallen).map((r) => r.ch.id).concat(evs.map((ev) => ev.id))).map((id) => byId.get(id) || evById.get(id)) : [];
     const later = evs.filter((ev) => !rolled.includes(ev));   // one-time events waiting for their round (the QM sees these)
     const sorted = enc ? rolled.concat(rows.filter((r) => !inits[r.ch.id]).sort(base), later) : rows.slice().sort(base);
     const turnId = enc && enc.turn || null;
     let nextWait = Infinity;
     box.replaceChildren(...sorted.map((r) => {
       if (!r.ch) return eventRow(g, r, qm, turnId, enc);
+      if (isDead(r)) return fallenRow(g, r, qm, turnId);
       const c = r.ch, res = BSH.compute(c), i = enc && inits[c.id];
       const locked = !!r.stub;   // a shown NPC whose sheet the QM keeps private
       const sub = locked ? [] : [c.info.species, c.info.sex, c.info.age].filter(Boolean);
@@ -779,16 +806,16 @@
         const wait = c.isNpc ? 0 : enc.startedAt + ENC_WAIT_MS - Date.now();
         if (wait > 0) nextWait = Math.min(nextWait, wait);
         else {
-          const input = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '20', placeholder: 'd20', 'data-init': c.id, 'aria-label': 'd20 roll for ' + (c.info.name || 'this character') });
+          const input = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '12', placeholder: 'd12', 'data-init': c.id, 'aria-label': 'd12 roll for ' + (c.info.name || 'this character') });
           if (kept[c.id]) input.value = kept[c.id];
           const err = h('span', { class: 'lbl', role: 'alert' });
           const say = (m) => { err.textContent = m; };
           const adv = advStepper();
           row.append(h('div', { class: 'enc-qm' },
             h('span', { class: 'lbl', text: c.isNpc ? 'Roll for NPC' : 'No roll yet' }), etStepper(c), adv.el,
-            h('button', { class: 'btn small', type: 'button', text: 'ROLL FOR THEM', onclick: () => saveInit(g, c, adv.roll(20), say) }),
+            h('button', { class: 'btn small', type: 'button', text: 'ROLL FOR THEM', onclick: () => saveInit(g, c, adv.roll(12), say) }),
             input,
-            h('button', { class: 'btn small', type: 'button', text: 'SET ROLL', onclick: () => saveInit(g, c, dieFrom(input.value), say) }),
+            h('button', { class: 'btn small', type: 'button', text: 'SET ROLL', onclick: () => saveInit(g, c, initDieFrom(input.value), say) }),
             err));
         }
       }
@@ -837,6 +864,13 @@
   // HP is stored as damage taken (the sheet shows HP remaining); AP, SP and EP are stored as "remaining"
   // (blank on the sheet = full). Typing here changes the same fields on the character's sheet.
   const r2 = (x) => Math.round(x * 100) / 100;
+  // the damage sum from the power on: a crit's doubling (before AC, Rules 0.3.1), minus AC (acText replaces ", minus AC N"),
+  // the difference and the 1 HP floor (0 to -9 costs 1 HP, -10 or less none)
+  const dmgCalc = (power, ac, crit, acText) => {
+    const p = crit ? r2(power * 2) : power, d = r2(p - ac), out = BSH.COMBAT.damage(power, ac, crit);
+    return fmt(power) + (crit ? ', doubled = ' + fmt(p) : '') + (acText == null ? ', minus AC ' + fmt(ac) : acText) + ' = ' + fmt(d)
+      + (out === d ? ' damage.' : out ? ', below 1 but above -10: 1 damage.' : ', -10 or less: no damage (it still counts as a hit).');
+  };
   const setHp = (ch, v) => { ch.vitals = ch.vitals || {}; ch.vitals.damage = r2(BSH.compute(ch).stat[0] + (Number(ch.vitals.tempHp) || 0) - v); };   // HP remaining is stored as damage taken
   const changeHp = (ch, delta) => { ch.vitals = ch.vitals || {}; ch.vitals.damage = r2((Number(ch.vitals.damage) || 0) - delta); };            // + heals, - damages
   const VITALS = [['HP', 0], ['AP', 4], ['SP', 1], ['EP', 5]];
@@ -1027,7 +1061,7 @@
 
   // The QM hands out Explode Tokens (1-3 is the usual reward) to some or all player characters in the campaign.
   function giveEtCard(g) {
-    const rows = state.campChars.filter((r) => !r.ch.isNpc && !r.stub && r.ch.info.alive !== false);
+    const rows = state.campChars.filter((r) => !r.ch.isNpc && !r.stub && !BSH.isDead(r.ch));
     $('etTitle').textContent = 'Give Explode Tokens';
     const checks = rows.map((r) => ({ r, cb: h('input', { type: 'checkbox', checked: true, 'aria-label': r.ch.info.name || 'Unnamed character' }) }));
     const amt = h('select', { id: 'etGiveAmt', 'aria-label': 'How many' }, [1, 2, 3].map((n) => h('option', { value: String(n), text: String(n) })));
@@ -1050,14 +1084,14 @@
       h('button', { class: 'btn small', type: 'button', id: 'etGiveClose', text: 'CLOSE', onclick: () => { $('etModal').hidden = true; $('etBody').replaceChildren(); } }));
     $('etModal').hidden = false; $('etTitle').focus({ preventScroll: true });
   }
-  // QM damage roller: a formula like "BP+3+1D6" or "2D8+4" is rolled, AC comes off (unless ignored), a critical doubles it, and the QM applies it to the target
+  // QM damage roller: a formula like "BP+3+1D6" or "2D8+4" is rolled, a critical doubles it, AC comes off (unless ignored), and the QM applies it to the target
   function damageCard(g) {
     const rows = state.campChars.filter((r) => !r.stub);
     const nm = (r) => (r.ch.info.name || 'Unnamed character') + (r.ch.isNpc ? ' (NPC)' : '');
     const target = h('select', { id: 'dmgTarget', 'aria-label': 'Target' }, rows.map((r) => h('option', { value: r.ch.id, text: nm(r) })));
     const bpFrom = h('select', { id: 'dmgBp', 'aria-label': 'Whose BP' }, [h('option', { value: '', text: '(no one)' })].concat(rows.map((r) => h('option', { value: r.ch.id, text: nm(r) }))));
     const formula = h('input', { id: 'dmgFormula', type: 'text', maxlength: '60', placeholder: 'BP+3+1D6', autocomplete: 'off', 'aria-label': 'Damage formula' });
-    const noAc = h('input', { type: 'checkbox', id: 'dmgIgnoreAc', 'aria-label': 'Ignore AC' }), crit = h('input', { type: 'checkbox', id: 'dmgCrit', 'aria-label': 'Critical: double the damage after AC' });
+    const noAc = h('input', { type: 'checkbox', id: 'dmgIgnoreAc', 'aria-label': 'Ignore AC' }), crit = h('input', { type: 'checkbox', id: 'dmgCrit', 'aria-label': 'Critical: double the damage before AC' });
     const out = h('p', { class: 'skill-out', id: 'dmgOut', role: 'status' });
     let pending = null;   // { id, dmg } waiting to be applied
     const apply = h('button', { class: 'btn', type: 'button', id: 'dmgApply', text: 'APPLY', disabled: true, onclick: async () => {
@@ -1087,8 +1121,7 @@
       const pw = powerFrom(pp, src ? BSH.compute(src.ch).stat : [], dice);
       const tres = BSH.compute(tr.ch), ac = noAc.checked ? 0 : tres.stat[BSH.STATS.findIndex((x) => x.key === 'AC')];
       const dmg = BSH.COMBAT.damage(pw.total, ac, crit.checked), before = tres.hpRemaining;
-      const line = (dice.length ? 'Dice ' + dice.join(', ') + '. ' : '') + 'Damage ' + pw.text + ' = ' + fmt(pw.total) + (noAc.checked ? ', AC ignored' : ', minus AC ' + fmt(ac)) + ' = ' + fmt(BSH.COMBAT.damage(pw.total, ac, false))
-        + (crit.checked ? ', doubled = ' + fmt(dmg) : '') + ' damage.';
+      const line = (dice.length ? 'Dice ' + dice.join(', ') + '. ' : '') + 'Damage ' + pw.text + ' = ' + dmgCalc(pw.total, ac, crit.checked, noAc.checked ? ', AC ignored' : null);
       const hp = nm(tr) + ' HP ' + fmt(before) + ' to ' + fmt(before - dmg) + '.';
       pending = { id: tr.ch.id, dmg, line, hp };
       showRoll(out, 'DAMAGE ' + fmt(dmg), line + ' ' + hp + ' Tap APPLY to deal it.'); apply.disabled = false;
@@ -1100,7 +1133,7 @@
       h('label', { class: 'fld' }, h('span', { class: 'lbl', text: 'Formula (numbers, dice, BP)' }), formula),
       h('label', { class: 'fld' }, h('span', { class: 'lbl', text: 'BP comes from' }), bpFrom),
       h('label', { class: 'fld inline' }, noAc, h('span', { text: 'Ignore AC' })),
-      h('label', { class: 'fld inline' }, crit, h('span', { text: 'Critical (double after AC)' })),
+      h('label', { class: 'fld inline' }, crit, h('span', { text: 'Critical (double before AC)' })),
       roll, apply, out,
       h('button', { class: 'btn small', type: 'button', id: 'dmgClose', text: 'CLOSE', onclick: () => { $('etModal').hidden = true; $('etBody').replaceChildren(); } }));
     $('etModal').hidden = false; $('etTitle').focus({ preventScroll: true });
@@ -1115,7 +1148,7 @@
   function skillRes() { return BSH.compute(skillChar); }
   function skillSync() {
     const i = +$('skillSel').value, wt = tokenOf(skillChar, 'wt'), m = skillRes().skillMod[i] + BSH.TOKENS.skillMod(wt);
-    $('skillModText').textContent = BSH.SKILLS[i].name + ' modifier ' + signed(m) + (wt >= 2 ? ' (includes -5 from ' + wt + ' Wound Tokens)' : '') + (BSH.TOKENS.skillDisadvantage(wt) ? '. You have disadvantage on Skill Checks (' + wt + ' Wound Tokens): tap DIS before you roll.' : '');
+    $('skillModText').textContent = BSH.SKILLS[i].name + ' modifier ' + signed(m) + (wt >= 2 ? ' (includes ' + BSH.TOKENS.skillMod(wt) + ' from ' + wt + ' Wound Tokens)' : '') + (BSH.TOKENS.skillDisadvantage(wt) ? '. You have disadvantage on Skill Checks (' + wt + ' Wound Tokens): tap DIS before you roll.' : '');
     $('skillOut').textContent = ''; $('skillMsg').textContent = '';
   }
   async function skillRoll(die) {
@@ -1154,7 +1187,7 @@
     { name: 'Half Movement', desc: 'Run up to half your RD, rounded up.', cost: '2 AP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
     { name: 'Shift', desc: 'Move 1 space, avoiding standard reaction attacks.', cost: '1 AP' },
     { name: 'Combo Attack', combo: true, desc: 'Declare a Combo Attack with another character in the encounter (the Finisher) and roll a Skill Check from the Combo Check table. It then waits for the Finisher\'s turn and ends when your next turn begins.', cost: '3 AP' },
-    { name: 'Block/Parry', desc: 'Attempt to stop an Attack with an Equipped Weapon or Shield that has a CR. Use only as a Reaction to being Attacked.', cost: '1 AP',
+    { name: 'Block/Parry', desc: 'Attempt to stop an Attack with an Equipped Weapon or Shield that has a CR. Use only as a Reaction to being Attacked.', cost: '2 AP',
       refs: (st, c) => [['CR', highestCr(c)]] },
     { name: 'Equip', desc: 'Equip an ordinary Item you have at the ready.', cost: '2 AP' },
     { name: 'Prepare Spellbook', desc: 'Equip a Spellbook and turn it to the Keyrune, enabling yourself to cast Spells from it.', cost: '3 AP' },
@@ -1163,16 +1196,21 @@
   ];
   let actionChar = null, actionMine = false;
   // Highest CR among items currently equipped (hands or body); CR is free text, so the number in it is what counts
+  // The equipped item with the best Coverage Rating: { text, pp } where pp is the CR as a dice formula (e.g. "1+1D4"), picked by its average roll.
   function bestCr(c) {
     let best = null;
     (c.items || []).forEach((it) => {
       if (!it || !(it.eqL || it.eqR || it.eqB)) return;
-      const t = it.weaponProps && it.weaponProps.cr != null ? String(it.weaponProps.cr) : '', m = t.match(/-?\d+(\.\d+)?/);
-      if (m && (best === null || Number(m[0]) > best)) best = Number(m[0]);
+      const t = it.weaponProps && it.weaponProps.cr != null ? String(it.weaponProps.cr).trim() : '';
+      let pp = t ? parsePower(t) : null;
+      if (pp && pp.terms.some((x) => x.k === 'bp')) pp = null;
+      if (!pp) { const m = t.match(/-?\d+(\.\d+)?/); if (!m) return; pp = parsePower(m[0]); }
+      const avg = pp.terms.reduce((a, x) => a + x.sign * (x.k === 'num' ? x.v : x.n * (pp.sides[x.first] + 1) / 2), 0);
+      if (best === null || avg > best.avg) best = { text: pp.sides.length ? t.replace(/\s+/g, '').toUpperCase() : fmt(powerFrom(pp, [], []).total), pp, avg };
     });
     return best;
   }
-  function highestCr(c) { const b = bestCr(c); return b === null ? 'N/A' : fmt(b); }
+  function highestCr(c) { const b = bestCr(c); return b === null ? 'N/A' : b.text; }
   // Rests from the rulebook (Travel, Rest, and Sustenance). hp/ep: dice [count, sides], flat add, pct of total HP.
   const REST_TYPES = [
     { name: 'Respite', duration: '1 hour', effect: 'You can roll a Med Check to make and apply a Salve if you are Trained in it. You recover 1D2 HP and 1D2-1 EP; this effect cannot be used again until you recover at least 2 EP.',
@@ -1237,7 +1275,7 @@
     const bt = tokenOf(c, 'bt'), wt = tokenOf(c, 'wt'), f = BSH.TOKENS.flags(bt), out = [];
     if (c.vitals && c.vitals.bleeding) out.push('BLEEDING');
     if (bt) out.push('BT ' + bt + (f.incapacitated ? ' · INCAPACITATED' : f.stunned ? ' · STUNNED' : f.spDouble ? ' · SP COST x2' : ''));
-    if (wt) out.push('WT ' + wt + (wt >= 3 ? ' · SKILL DISADV.' : wt >= 2 ? ' · SKILL -5' : ''));
+    if (wt) out.push('WT ' + wt + (wt >= 3 ? ' · SKILL DISADV.' : wt >= 2 ? ' · SKILL ' + BSH.TOKENS.skillMod(wt) : ''));
     return out;
   }
   function restCard() {
@@ -1367,7 +1405,8 @@
   }
 
   // ----- Block / Parry: the target answers an attack aimed at them -----
-  const canBlock = (c) => bestCr(c) !== null && vitalNow(c, BSH.compute(c), 'AP') >= 1;
+  const canBlock = (c) => bestCr(c) !== null && vitalNow(c, BSH.compute(c), 'AP') >= BLOCK_AP;
+  const BLOCK_AP = 2;   // Rules 0.3.1: Block/Parry costs 2 AP and adds a roll of the CR to the DA
   let atkWatch = null;
   function attackWatchTick() {
     if (!atkWatch) return;
@@ -1439,35 +1478,45 @@
     const hpLine = (d) => ' ' + tn + ' HP ' + fmt(before) + ' to ' + fmt(before - d) + '.';
     let dmg = 0, txt = '', eff2 = {}, hitTarget = false; const critFail = [], usedCrit = [], nextCrit = [];
     const holds = (c) => !!(c && c.vitals && c.vitals.nextCrit);   // Next Hit Critical (from a Tracking Perfect Combo)
+    const lands = (k) => k === 'hit' || k === 'crit';
+    // a block that turns a hit into a miss: still treated as hit for its effects, but no damage (Rules 0.3.1, Parry/Block)
+    const SOAK = ' BLOCKED: the block turns the hit into a miss, so no damage, but it still counts as a hit for its effects.';
+    let soak = false;
     if (!at.combo) {
       const atkr = await campaignChar(g, at.attacker);
       let kind = C.classify(at.total, eff);
+      if (eff !== da && !lands(kind) && lands(C.classify(at.total, da))) { soak = true; kind = C.classify(at.total, da); }
       if (holds(atkr) && (kind === 'hit' || kind === 'crit')) { kind = 'crit'; usedCrit.push(at.attacker); }
-      const plain = C.damage(at.power, ar, false);
-      if (kind === 'crit' || kind === 'hit') {
+      if (soak) {
+        hitTarget = true;
+        txt = at.text + head + (kind === 'crit' ? 'CRITICAL HIT,' : 'HIT,') + SOAK + (usedCrit.length ? ' (Next Hit Critical spent.)' : '') + (kind === 'crit' ? " It has disadvantage on Skill Checks that are part of the attack's effect." : '');
+      } else if (kind === 'crit' || kind === 'hit') {
         hitTarget = true;
         dmg = C.damage(at.power, ar, kind === 'crit');
-        txt = at.text + head + (kind === 'crit' ? 'CRITICAL HIT. ' : 'HIT. ') + 'Attack Pwr ' + fmt(at.power) + ' minus AC ' + fmt(ar) + ' = ' + fmt(plain)
-          + (kind === 'crit' ? ', doubled = ' + fmt(dmg) : '') + ' damage.' + (usedCrit.length ? ' (Next Hit Critical spent.)' : '') + hpLine(dmg) + (kind === 'crit' ? " It has disadvantage on Skill Checks that are part of the attack's effect." : '');
+        txt = at.text + head + (kind === 'crit' ? 'CRITICAL HIT. ' : 'HIT. ') + 'Attack Pwr ' + dmgCalc(at.power, ar, kind === 'crit') + (usedCrit.length ? ' (Next Hit Critical spent.)' : '') + hpLine(dmg) + (kind === 'crit' ? " It has disadvantage on Skill Checks that are part of the attack's effect." : '');
       } else if (kind === 'critfail') { critFail.push(at.attacker); txt = at.text + head + 'CRITICAL MISS. The attacker recovers 2 less AP at the start of their next turn.'; }
       else txt = at.text + head + 'MISS.';
     } else {
       const lead = await campaignChar(g, at.combo.leader), fin = await campaignChar(g, at.attacker);
       const L0 = { total: Number(at.combo.lTotal), power: Number(at.combo.lPower) }, F0 = { total: Number(at.total), power: Number(at.power) };
       const name = at.combo.skill + (at.combo.level ? ' CL ' + at.combo.level : ' (no level)');
-      let r = BSH.COMBO.resolve({ da: eff, ac: ar, skill: at.combo.skill, level: at.combo.level, L: L0, F: F0,
+      const comboAt = (d) => BSH.COMBO.resolve({ da: d, ac: ar, skill: at.combo.skill, level: at.combo.level, L: L0, F: F0,
         critMax: hasAb(lead, /^Critical Reave Theory$/i) ? 4 : 3, perfectMax: hasAb(lead, /^Perfectionist$/i) ? 1 : 0, forceCrit: { L: holds(lead), F: holds(fin) } });
+      let r = comboAt(eff);
+      if (r.retry && eff !== da) { const r0 = comboAt(da); if (!r0.retry) { soak = true; r = r0; } }
       let fTotal = F0.total, again = '';
       if (r.retry) {   // both missed: the Finisher rolls again and keeps the better roll; a hit that way is a normal attack
         const sa = fin ? BSH.compute(fin).stat[SA_IX()] : 0, d = rollDie(12), adj = d === 1 ? -5 : d === 12 ? 5 : 0, t2 = r2(sa + adj + d);
         again = ' Finisher rolls again: ' + d + (adj ? (adj < 0 ? ' - 5' : ' + 5') : '') + ' + SA ' + fmt(sa) + ' = ' + fmt(t2) + '.';
         if (t2 > fTotal) fTotal = t2;
         let kind = C.classify(fTotal, eff);
+        if (eff !== da && !lands(kind) && lands(C.classify(fTotal, da))) { soak = true; kind = C.classify(fTotal, da); }
         if (holds(fin) && (kind === 'hit' || kind === 'crit')) { kind = 'crit'; usedCrit.push(at.attacker); }
-        if (kind === 'crit' || kind === 'hit') { hitTarget = true; dmg = C.damage(F0.power, ar, kind === 'crit'); again += ' ' + (kind === 'crit' ? 'CRITICAL HIT' : 'HIT') + ' as a normal attack, ' + fmt(dmg) + ' damage.'; }
+        if (soak) { hitTarget = true; again += ' ' + (kind === 'crit' ? 'CRITICAL HIT' : 'HIT') + ' as a normal attack,' + SOAK; }
+        else if (kind === 'crit' || kind === 'hit') { hitTarget = true; dmg = C.damage(F0.power, ar, kind === 'crit'); again += ' ' + (kind === 'crit' ? 'CRITICAL HIT' : 'HIT') + ' as a normal attack, ' + fmt(dmg) + ' damage.'; }
         txt = 'Combo Attack (' + name + ')' + head + 'both attacks missed.' + again + (dmg > 0 ? hpLine(dmg) : '');
       } else {
-        dmg = r.damage; eff2 = r.effects; hitTarget = true;
+        dmg = soak ? 0 : r.damage; eff2 = r.effects; hitTarget = true;
         if (r.used && r.used.L) usedCrit.push(at.combo.leader);
         if (r.used && r.used.F) usedCrit.push(at.attacker);
         if (r.bonus && r.bonus.crit) nextCrit.push(at.combo.leader, at.attacker);   // Tracking Perfect Combo: both attackers' next hit is critical
@@ -1475,20 +1524,20 @@
         txt = 'Combo Attack (' + name + ')' + head + label + ' (rolls ' + fmt(L0.total) + ' and ' + fmt(F0.total) + ', ' + fmt(r.diff) + ' apart). '
           + (r.bonus ? (r.recv === 'both' ? 'Both gain: ' : 'Finisher gains: ') + r.bonus.t + ' ' : '')
           + (r.L.hit && r.F.hit ? 'Both hit' : r.L.hit ? 'Leader hit' : 'Finisher hit') + (r.L.crit || r.F.crit ? ' (a critical hit)' : '') + '. '
-          + fmt(dmg) + ' damage after AC ' + fmt(ar) + '.' + hpLine(dmg)
+          + (soak ? SOAK.slice(1) : fmt(dmg) + ' damage after AC ' + fmt(ar) + '.' + hpLine(dmg))
           + (usedCrit.length ? ' Next Hit Critical spent.' : '') + (nextCrit.length ? " Both attackers' next hit is a critical hit." : '');
       }
-      if (C.classify(L0.total, eff) === 'critfail') critFail.push(at.combo.leader);
-      if (C.classify(F0.total, eff) === 'critfail') critFail.push(at.attacker);
+      if (C.classify(L0.total, soak ? da : eff) === 'critfail') critFail.push(at.combo.leader);
+      if (C.classify(F0.total, soak ? da : eff) === 'critfail') critFail.push(at.attacker);
       if (critFail.length) txt += ' Critical Miss: ' + (critFail.length > 1 ? 'both recover' : 'one recovers') + ' 2 less AP next turn.';
     }
     // Wound Tokens (a big hit) and Bleed Tokens (a hit while Bleeding); each Bleed Token beyond 100 costs 1 HP instead
     if (hitTarget) {
       try { const extra = await applyHitTokens(tc, dmg, res.stat[0]); if (extra.text) txt += extra.text; dmg = r2(dmg + extra.hpLoss); } catch (e) { txt += ' (Could not update tokens: ' + e.message + ')'; }
     }
-    // the target's own points: a block spends 1 AP; some combo bonuses drain AP or SP
+    // the target's own points: a block spends 2 AP; some combo bonuses drain AP or SP
     let ap = vitalNow(tc, res, 'AP'), sp = vitalNow(tc, res, 'SP'), apNew = ap, spNew = sp;
-    if (blockText && /spent 1 AP/.test(blockText)) apNew = r2(apNew - 1);
+    if (blockText && /spent 2 AP/.test(blockText)) apNew = r2(apNew - BLOCK_AP);
     if (eff2.ap) apNew = Math.max(0, r2(apNew - eff2.ap));
     if (eff2.sp) spNew = Math.max(0, r2(spNew - eff2.sp));
     tc.vitals = tc.vitals || {};
@@ -1531,20 +1580,26 @@
     }
     const nodes = [
       h('p', { class: 'enc-sub', text: (at.combo ? an + ' and the Leader make a Combo Attack (' + at.combo.skill + (at.combo.level ? ' CL ' + at.combo.level : '') + '): ' + at.text + ' and ' + (at.combo.lText || '') : an + ' attacks: ' + at.text) + ' against your DA ' + fmt(da) + '.' }),
-      h('p', { class: 'note', text: 'Your AC is ' + fmt(ar) + (can ? '. You can block or parry for 1 AP using your CR ' + fmt(cr) + ': roll a d12 and your DA goes up by the roll plus the CR.' : '.') })
+      h('p', { class: 'note', text: 'Your AC is ' + fmt(ar) + (can ? '. You can block or parry for 2 AP: roll your CR ' + cr.text + ' and add it to your DA.' : '.') })
     ];
-    if (can) {
-      const die = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '12', step: '1', placeholder: 'd12', 'aria-label': 'Your d12' });
+    if (can && !cr.pp.sides.length) {
+      // a flat CR: nothing to roll
+      const inc = powerFrom(cr.pp, res.stat, []).total;
+      nodes.push(h('button', { class: 'btn small', type: 'button', text: 'BLOCK / PARRY (CR ' + cr.text + ')', onclick: () => finish(' + block (CR ' + cr.text + ' = ' + fmt(inc) + ', spent 2 AP) = DA ' + fmt(da + inc), da + inc) }));
+    } else if (can) {
+      // a CR with dice (e.g. 1+1D4): advantage and a typed number apply to its first die
+      const sd = cr.pp.sides[0];
+      const die = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: String(sd), step: '1', placeholder: 'd' + sd, 'aria-label': 'Your d' + sd });
       const advB = advStepper();
       const blk = async (n) => {
         const advNote = advB.take();
-        if (!(n >= 1 && n <= 12) || Math.floor(n) !== n) { out.textContent = 'Enter the number on your d12 (1 to 12).'; return; }
-        const rr = await etRoll({ ch: tc, title: 'Block / Parry', sides: [12], typed: [n], labels: ['Block d12'] });
+        if (!(n >= 1 && n <= sd) || Math.floor(n) !== n) { out.textContent = 'Enter the number on your d' + sd + ' (1 to ' + sd + ').'; return; }
+        const rr = await etRoll({ ch: tc, title: 'Block / Parry', sides: cr.pp.sides, typed: [n], labels: cr.pp.sides.map((x) => 'CR d' + x) });
         if (!rr) return;
-        const gb = rr.groups[0], inc = gb.total + cr;
-        finish(' + block (' + (advNote ? advNote + '; ' : '') + gb.text + ' + CR ' + fmt(cr) + ' = ' + fmt(inc) + ', spent 1 AP) = DA ' + fmt(da + inc), da + inc);
+        const inc = powerFrom(cr.pp, res.stat, rr.groups.map((x) => x.total)).total;
+        finish(' + block (' + (advNote ? advNote + '; ' : '') + 'CR ' + cr.text + ': ' + rr.groups.map((x) => x.text).join(', ') + ' = ' + fmt(inc) + ', spent 2 AP) = DA ' + fmt(da + inc), da + inc);
       };
-      nodes.push(etStepper(tc), advB.el, h('button', { class: 'btn small', type: 'button', text: 'BLOCK / PARRY (ROLL D12)', onclick: () => { const n = advB.roll(12); die.value = n; blk(n); } }), die,
+      nodes.push(etStepper(tc), advB.el, h('button', { class: 'btn small', type: 'button', text: 'BLOCK / PARRY (ROLL CR)', onclick: () => { const n = advB.roll(sd); die.value = n; blk(n); } }), die,
         h('button', { class: 'btn small', type: 'button', text: 'BLOCK WITH MY ROLL', onclick: () => blk(die.value === '' ? NaN : Number(die.value)) }));
     }
     nodes.push(h('button', { class: 'btn', type: 'button', text: 'TAKE IT', onclick: () => finish('', da) }), out);
@@ -1606,13 +1661,13 @@
         if (a.weaponUid) await fireWeapon(mc, a.weaponUid);
         const kind = BSH.COMBAT.classify(total, da);
         if (kind === 'critfail') { showRoll(out, 'CRITICAL MISS', line + 'CRITICAL MISS. You recover 2 less AP at the start of your next turn.'); const own = findChar(mc.id); if (own) { own.vitals = Object.assign({}, own.vitals, { apPenalty: 2 }); queueSave(own); } return; }
-        if (!(total > da)) { showRoll(out, 'MISS', line + 'MISS.'); return; }
+        if (!(total >= da)) { showRoll(out, 'MISS', line + 'MISS.'); return; }
         if (!pw) { showRoll(out, 'HIT', line + 'HIT, but this weapon\'s Attack Dmg ("' + (a.power || '') + '") is not a formula the app can work out. Apply the damage by hand.'); return; }
         const dmg = BSH.COMBAT.damage(pw.total, ac, kind === 'crit');
         if (dmg > 0) await backend.dealDamage(mc.id, tr.ch.id, dmg);
         const before = tres.hpRemaining;
         if (dmg > 0) { tr.ch.vitals = tr.ch.vitals || {}; tr.ch.vitals.damage = r2((Number(tr.ch.vitals.damage) || 0) + dmg); }
-        showRoll(out, (kind === 'crit' ? 'CRITICAL HIT · ' : 'HIT · ') + fmt(dmg) + ' DAMAGE', line + (kind === 'crit' ? 'CRITICAL HIT. ' : 'HIT. ') + 'Attack Pwr ' + pw.text + ' = ' + fmt(pw.total) + ', minus AC ' + fmt(ac) + ' = ' + fmt(BSH.COMBAT.damage(pw.total, ac, false)) + (kind === 'crit' ? ', doubled = ' + fmt(dmg) : '') + ' damage. ' + tn + ' HP ' + fmt(before) + ' to ' + fmt(BSH.compute(tr.ch).hpRemaining) + '.');
+        showRoll(out, (kind === 'crit' ? 'CRITICAL HIT · ' : 'HIT · ') + fmt(dmg) + ' DAMAGE', line + (kind === 'crit' ? 'CRITICAL HIT. ' : 'HIT. ') + 'Attack Pwr ' + pw.text + ' = ' + dmgCalc(pw.total, ac, kind === 'crit') + ' ' + tn + ' HP ' + fmt(before) + ' to ' + fmt(BSH.compute(tr.ch).hpRemaining) + '.');
         try { renderCampaignPage(); } catch (e) { /* page not open */ }
       } catch (e) { out.textContent = e.message; } finally { busy = false; }
     }
@@ -1895,21 +1950,21 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('actionsModal').hidden) { if (!$('actionDetail').hidden) (actionBack || showActionList)(); else closeActions(); } });
 
   /* ================= Encounters ================= */
-  // A QM starts an encounter; every member gets a prompt to roll initiative (d20 + Initiative Bonus,
-  // -5 on a natural 1, +5 on a natural 20) for each of their characters in that campaign.
+  // A QM starts an encounter; every member gets a prompt to roll initiative (d12 + Initiative Bonus,
+  // no +/-5 on a 1 or 12: Rules 0.3.1) for each of their characters in that campaign.
   const ENC_WAIT_MS = 10000;                       // the QM can step in for a player after this long
   const ibOf = (c) => Math.round(BSH.compute(c).stat[3] * 100) / 100;
   const myPcs = (g) => state.chars.filter((c) => c.campaignId === g.id && !c.isNpc);
   function initText(i) {
-    return 'd20 ' + i.die + (i.ib < 0 ? ' - ' : ' + ') + 'IB ' + fmt(Math.abs(i.ib)) +
-      (i.die === 1 ? ' - 5' : i.die === 20 ? ' + 5' : '') + ' = ' + fmt(i.total);
+    return 'd12 ' + i.die + (i.ib < 0 ? ' - ' : ' + ') + 'IB ' + fmt(Math.abs(i.ib)) + ' = ' + fmt(i.total);
   }
+  const initDieFrom = (text) => { const t = String(text).trim(); return /^\d{1,2}$/.test(t) && +t >= 1 && +t <= 12 ? +t : null; };
   const dieFrom = (text) => { const t = String(text).trim(); return /^\d{1,2}$/.test(t) && +t >= 1 && +t <= 20 ? +t : null; };
 
   async function saveInit(g, c, die, onError) {
-    if (die == null) { onError('Enter the number on your d20 (1 to 20).'); return; }
+    if (die == null) { onError('Enter the number on your d12 (1 to 12).'); return; }
     try {
-      const r = await etRoll({ ch: c, title: 'Initiative: ' + (c.info.name || 'Unnamed character'), sides: [20], typed: [die], labels: ['d20'] });
+      const r = await etRoll({ ch: c, title: 'Initiative: ' + (c.info.name || 'Unnamed character'), sides: [12], typed: [die], labels: ['d12'] });
       if (!r) return;
       const gr = r.groups[0];   // Explode Tokens raise the total, so they are added to the Initiative Bonus that is stored
       await backend.setInitiative(g.id, c.id, gr.natural, Math.round((ibOf(c) + gr.total - gr.natural) * 100) / 100);
@@ -1938,17 +1993,17 @@
       if (done) {
         row.append(h('p', { class: 'enc-done', text: 'Initiative ' + fmt(done.total) + '  (' + initText(done) + ')' + (done.by === 'qm' ? ' - set by the QM' : '') }));
       } else {
-        const input = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '20', placeholder: 'd20', 'aria-label': 'Your d20 roll for ' + (c.info.name || 'this character') });
+        const input = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '12', placeholder: 'd12', 'aria-label': 'Your d12 roll for ' + (c.info.name || 'this character') });
         const adv = advStepper();
         row.append(etStepper(c), adv.el, h('div', { class: 'enc-ctl' },
-          h('button', { class: 'btn small', type: 'button', text: 'ROLL D20', onclick: () => saveInit(g, c, adv.roll(20), (m) => { $('encMsg').textContent = m; }) }),
+          h('button', { class: 'btn small', type: 'button', text: 'ROLL D12', onclick: () => saveInit(g, c, adv.roll(12), (m) => { $('encMsg').textContent = m; }) }),
           h('span', { class: 'lbl', text: 'or' }), input,
-          h('button', { class: 'btn small', type: 'button', text: 'SET ROLL', onclick: () => saveInit(g, c, dieFrom(input.value), (m) => { $('encMsg').textContent = m; }) })));
+          h('button', { class: 'btn small', type: 'button', text: 'SET ROLL', onclick: () => saveInit(g, c, initDieFrom(input.value), (m) => { $('encMsg').textContent = m; }) })));
       }
       return row;
     });
     if (!pcs.length) rows.push(h('p', { class: 'note', text: 'You have no characters linked to this campaign. Link one from its INFO tab to take part.' }));
-    else rows.unshift(h('p', { class: 'note', text: 'Roll initiative for each character. Tap ROLL D20, or roll your own die and enter the number. It adds the Initiative Bonus (IB); a 1 takes off 5 and a 20 adds 5.' }));
+    else rows.unshift(h('p', { class: 'note', text: 'Roll initiative for each character. Tap ROLL D12, or roll your own d12 and enter the number. It adds the Initiative Bonus (IB).' }));
     $('encRows').replaceChildren(...rows);
   }
   async function showEncModal(g) {
@@ -4194,7 +4249,7 @@
         field('Bleed Tokens (BT)', numIn('vitals.bt', 'Bleed Tokens')),
         field('Wound Tokens (WT)', numIn('vitals.wt', 'Wound Tokens')),
         h('label', { class: 'chk' }, bind(h('input', { type: 'checkbox', 'aria-label': 'Bleeding' }), 'vitals.bleeding', 'check'), h('span', { text: 'Bleeding (a Bleed Token each turn and each hit)' }))),
-      h('p', { class: 'hint', text: 'Every 20 BT and every WT cuts all Aggregate Stats by 10%. 20+ BT doubles SP costs, 50+ stuns, 100+ incapacitates. 2+ WT is -5 on Skill Checks, 3+ WT is disadvantage on them.' }),
+      h('p', { class: 'hint', text: 'Every 20 BT and every WT cuts all Aggregate Stats by 10%. 20+ BT doubles SP costs, 50+ stuns, 100+ incapacitates. 2+ WT is -3 on Skill Checks, 3+ WT is disadvantage on them.' }),
       sec('Aggregate stats'),
       h('div', { class: 'stats2' },
         h('div', { class: 'statcol' }, statHead(), ...rows.slice(0, half)),
