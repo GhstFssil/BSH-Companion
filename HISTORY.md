@@ -74,3 +74,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-07 09:13 | main (docs) | Docs benchmark answers (Ricky): HANDOFF no longer counts BACKLOG entries (CLAUDE.md rule); the two PROJECT-TASKS bullets merged into one
 - 2026-12-07 09:18 | main (docs) | CLAUDE.md HANDOFF rule: "Last updated" in Chicago date and time, docs-only sessions update it too (Ricky, docs benchmark)
 - 2026-12-07 10:23 | main (docs) | CLAUDE.md rule limit: 25 +/- 3 rules (22 to 28) instead of "under ~25" (Ricky)
+- 2026-12-08 02:49 | Nightly-backlog | backlog: death at 0 HP (Ricky's answer 2026-12-07): HP at 0 or below moves a character (PCs, NPCs, mobs) to the Dead list at once, a "Name (Dead)" banner keeps its turn-order spot during the encounter, the owner's device unticks Alive; tests/death.js

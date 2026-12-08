@@ -330,5 +330,10 @@
     }
   };
 
-  return { TALENTS, SKILLS, STATS, CLASSES, DEFAULT_TALENT, blankCharacter, compute, itemBuffs, round, ET, COMBAT, COMBO, ADV, TOKENS };
+  // Rules 0.3.1: a character whose HP is reduced to 0 or below dies. diedFromHp: still ticked Alive but damage has taken HP to 0
+  // or below (the damage > 0 check keeps a blank sheet with no HP yet alive). isDead: unticked, or died from HP.
+  const diedFromHp = (c) => !!c && !(c.info && c.info.alive === false) && num(c.vitals && c.vitals.damage) > 0 && compute(c).hpRemaining <= 0;
+  const isDead = (c) => !!c && ((c.info && c.info.alive === false) || diedFromHp(c));
+
+  return { TALENTS, SKILLS, STATS, CLASSES, DEFAULT_TALENT, blankCharacter, compute, itemBuffs, round, ET, COMBAT, COMBO, ADV, TOKENS, diedFromHp, isDead };
 });

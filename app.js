@@ -105,6 +105,7 @@
       if (!state.user || pending || saving || saveTimer) return;
       state.chars = list;
     } catch (e) { return; }
+    await markFallen();
     if (campaignsLoaded) syncCharLinks();
     if (!$('screen-characters').hidden) renderCharList();
   }
@@ -112,12 +113,25 @@
     try {
       state.chars = (await backend.listCharacters()).map(normalizeChar);
       $('listMsg').textContent = '';
+      await markFallen();
     } catch (e) {
       state.chars = [];
       $('listMsg').textContent = e.message;
     }
   }
   const findChar = (id) => state.chars.find((c) => c.id === id) || null;
+  // Rules 0.3.1: HP at 0 or below means death. The owner's device unticks Alive (Spiritual Guidance becomes 3, as when
+  // unticked by hand) for any of its characters, NPCs and mobs whose HP has reached 0 or below.
+  async function markFallen() {
+    for (const c of state.chars.filter((x) => BSH.diedFromHp(x))) {
+      c.info.alive = false; c.info.spiritualGuidance = 3; c.updated = Date.now();
+      if (cur && !cur.viewOnly && cur.ch.id === c.id) {   // the sheet is open here: untick it there too, so a later save keeps it
+        cur.ch.info.alive = false; cur.ch.info.spiritualGuidance = 3;
+        if (cur.panels && cur.panels.info) rebuild('info');
+      }
+      try { await backend.saveCharacter(JSON.parse(JSON.stringify(c))); } catch (e) { /* next refresh tries again */ }
+    }
+  }
 
   function uuid() {
     if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
@@ -705,6 +719,17 @@
   $('inactiveTab').addEventListener('click', () => { charSideOpen = charSideOpen === 'inactive' ? null : 'inactive'; paintCharSide(); });
   $('charSideClose').addEventListener('click', () => { charSideOpen = null; paintCharSide(); });
 
+  // A dead character's spot in the encounter's turn order: just the name and (Dead). If the turn lands on it, whoever could end
+  // that turn (the player for their character, the QM for an NPC) still gets END TURN.
+  function fallenRow(g, r, qm, turnId) {
+    const c = r.ch, myTurn = !!turnId && c.id === turnId;
+    return h('div', { class: 'member cchar fallen' + (myTurn ? ' turn' : ''), 'data-fallen': c.id },
+      myTurn ? h('span', { class: 'turnmark', role: 'img', 'aria-label': 'Current turn', text: '>' }) : null,
+      h('span', { class: 'fallen-name', text: (c.info.name || 'Unnamed character') + ' (Dead)' }),
+      myTurn && ((r.mine && !c.isNpc) || (qm && c.isNpc)) ? h('button', { class: 'btn small', type: 'button', text: 'END TURN', 'data-endturn': c.id,
+        onclick: () => campaignAction(() => backend.advanceTurn(g.id, c.id)).then(() => pollCampaigns(true)) }) : null);
+  }
+
   function renderCampaignChars(g, me, qm) {
     const box = $('campChars'), head = $('campCharsHead'), none = $('noCampChars'), npcBar = $('npcActions');
     npcBar.replaceChildren();
@@ -713,11 +738,12 @@
     head.hidden = false;
     const enc = g.encounter, inits = enc ? enc.initiatives : {};
     const allRows = state.campCharsFor === g.id ? state.campChars : [];
-    // dead and inactive characters leave the roster for the side lists (unless they are still part of the running encounter)
-    const inactiveSet = new Set(g.inactive || []), isDead = (r) => !r.stub && r.ch.info && r.ch.info.alive === false;
-    const away = (r) => (isDead(r) || inactiveSet.has(r.ch.id)) && !(enc && inits && inits[r.ch.id]);
-    const rows = allRows.filter((r) => !away(r));
-    renderCharSide(g, qm, allRows.filter((r) => away(r) && isDead(r)), allRows.filter((r) => away(r) && !isDead(r)));
+    // dead characters (unticked Alive, or HP at 0 or below) go to the Dead list at once, even mid-encounter; in a running encounter
+    // a small "(Dead)" banner keeps their turn-order spot. Inactive characters leave for their list unless still in the encounter.
+    const inactiveSet = new Set(g.inactive || []), isDead = (r) => !r.stub && BSH.isDead(r.ch);
+    const away = (r) => isDead(r) || (inactiveSet.has(r.ch.id) && !(enc && inits && inits[r.ch.id]));
+    const rows = allRows.filter((r) => !away(r)), fallen = enc && inits ? allRows.filter((r) => isDead(r) && inits[r.ch.id]) : [];
+    renderCharSide(g, qm, allRows.filter(isDead), allRows.filter((r) => away(r) && !isDead(r)));
     renderGiveBox(g, qm, allRows.slice().sort((a, b) => (a.ch.isNpc - b.ch.isNpc) || (a.ch.info.name || '').localeCompare(b.ch.info.name || '')));
     none.hidden = state.campCharsFor !== g.id || allRows.length > 0;
     const kept = {};   // what the QM has typed in an initiative box survives a refresh
@@ -730,15 +756,16 @@
     // not in an encounter: PCs first, then NPCs, newest first within each. In an encounter: turn order (highest initiative first,
     // ties settled by the random tie-break drawn when the roll was saved), then those who have not rolled in the usual order
     const base = (a, b) => (a.ch.isNpc - b.ch.isNpc) || ((b.ch.created || 0) - (a.ch.created || 0)) || nm(a).localeCompare(nm(b));
-    const byId = new Map(rows.map((r) => [r.ch.id, r]));
+    const byId = new Map(rows.concat(fallen).map((r) => [r.ch.id, r]));
     const evs = enc ? (enc.events || []) : [], evById = new Map(evs.map((ev) => [ev.id, ev]));
-    const rolled = enc ? BSHBackend.turnOrder(BSHBackend.turnSlots(enc), rows.map((r) => r.ch.id).concat(evs.map((ev) => ev.id))).map((id) => byId.get(id) || evById.get(id)) : [];
+    const rolled = enc ? BSHBackend.turnOrder(BSHBackend.turnSlots(enc), rows.concat(fallen).map((r) => r.ch.id).concat(evs.map((ev) => ev.id))).map((id) => byId.get(id) || evById.get(id)) : [];
     const later = evs.filter((ev) => !rolled.includes(ev));   // one-time events waiting for their round (the QM sees these)
     const sorted = enc ? rolled.concat(rows.filter((r) => !inits[r.ch.id]).sort(base), later) : rows.slice().sort(base);
     const turnId = enc && enc.turn || null;
     let nextWait = Infinity;
     box.replaceChildren(...sorted.map((r) => {
       if (!r.ch) return eventRow(g, r, qm, turnId, enc);
+      if (isDead(r)) return fallenRow(g, r, qm, turnId);
       const c = r.ch, res = BSH.compute(c), i = enc && inits[c.id];
       const locked = !!r.stub;   // a shown NPC whose sheet the QM keeps private
       const sub = locked ? [] : [c.info.species, c.info.sex, c.info.age].filter(Boolean);
@@ -1033,7 +1060,7 @@
 
   // The QM hands out Explode Tokens (1-3 is the usual reward) to some or all player characters in the campaign.
   function giveEtCard(g) {
-    const rows = state.campChars.filter((r) => !r.ch.isNpc && !r.stub && r.ch.info.alive !== false);
+    const rows = state.campChars.filter((r) => !r.ch.isNpc && !r.stub && !BSH.isDead(r.ch));
     $('etTitle').textContent = 'Give Explode Tokens';
     const checks = rows.map((r) => ({ r, cb: h('input', { type: 'checkbox', checked: true, 'aria-label': r.ch.info.name || 'Unnamed character' }) }));
     const amt = h('select', { id: 'etGiveAmt', 'aria-label': 'How many' }, [1, 2, 3].map((n) => h('option', { value: String(n), text: String(n) })));
