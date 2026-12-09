@@ -1,6 +1,6 @@
 # Handoff
-Last updated 2026-12-08 18:04 (Tavern server A2 done, lock now A3; version 6.1 published: Nightly-backlog merged; Tavern server Part A lock). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
-Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A3 of A1-A6 | plan: Tavern-Manager BACKLOG.md, Task: Tavern server
+Last updated 2026-12-08 18:09 (Tavern server lock: phase A4 of Part A). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A4 of A1-A6 | plan: Tavern-Manager BACKLOG.md, Task: Tavern server
 
 ## Goal
 BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Hosted on GitHub Pages from `main` (https://bsh-companion.theunassumingtavern.dev).

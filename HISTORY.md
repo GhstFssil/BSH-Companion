@@ -83,3 +83,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 14:24 | 6.1 | Merged Nightly-backlog (12-05 to 12-08) and published as 6.1, cache bloodsoup-v63; campaigns.sql changed (d12 initiative), must be re-run; HANDOFF task lock for Tavern-Manager's Task: Tavern server, Part A (Ricky)
 - 2026-12-08 17:47 | main (docs) | HANDOFF: Tavern server lock moved to phase A2
 - 2026-12-08 18:04 | main (docs) | Tavern server lock line: phase A3 of A1-A6 (A2 done in Tavern-Manager; nothing changed here)
+- 2026-12-08 18:09 | main (docs) | Tavern server lock line to A4 (A3 done in Tavern-Manager: Lifebrained export/check SQL)
