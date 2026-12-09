@@ -74,6 +74,21 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-07 09:13 | main (docs) | Docs benchmark answers (Ricky): HANDOFF no longer counts BACKLOG entries (CLAUDE.md rule); the two PROJECT-TASKS bullets merged into one
 - 2026-12-07 09:18 | main (docs) | CLAUDE.md HANDOFF rule: "Last updated" in Chicago date and time, docs-only sessions update it too (Ricky, docs benchmark)
 - 2026-12-07 10:23 | main (docs) | CLAUDE.md rule limit: 25 +/- 3 rules (22 to 28) instead of "under ~25" (Ricky)
+- 2026-12-08 03:02 | main | Nightly 2026-12-08-backlog: notes for Ricky (2 built items parked, answered question removed, 2 follow-up questions)
+- 2026-12-08 07:02 | main (docs) | HANDOFF.md: Last updated and the 2026-12-07 CLAUDE.md changes in Done (Ricky, docs benchmark 2026-12-08 item 1)
+- 2026-12-08 07:35 | main | Nightly 2026-12-08-backlog: Ricky's answers recorded (Dead banner only during the encounter; skip dead characters' turns)
 - 2026-12-08 02:49 | Nightly-backlog | backlog: death at 0 HP (Ricky's answer 2026-12-07): HP at 0 or below moves a character (PCs, NPCs, mobs) to the Dead list at once, a "Name (Dead)" banner keeps its turn-order spot during the encounter, the owner's device unticks Alive; tests/death.js
 - 2026-12-08 03:01 | Nightly-backlog | backlog: crits double the damage roll before AC (Rules 0.3.1), in COMBAT.damage, the attack and QM roller texts; tests/combo.js, tests/combat2.js
 - 2026-12-08 03:02 | Nightly-backlog | backlog: built death at 0 HP and crits doubled before AC; report sweep-reports/2026-12-08-backlog.md
+- 2026-12-08 14:24 | 6.1 | Merged Nightly-backlog (12-05 to 12-08) and published as 6.1, cache bloodsoup-v63; campaigns.sql changed (d12 initiative), must be re-run; HANDOFF task lock for Tavern-Manager's Task: Tavern server, Part A (Ricky)
+- 2026-12-08 17:47 | main (docs) | HANDOFF: Tavern server lock moved to phase A2
+- 2026-12-08 18:04 | main (docs) | Tavern server lock line: phase A3 of A1-A6 (A2 done in Tavern-Manager; nothing changed here)
+- 2026-12-08 18:09 | main (docs) | Tavern server lock line to A4 (A3 done in Tavern-Manager: Lifebrained export/check SQL)
+- 2026-12-08 18:13 | claude/server-project-phase-a2-hph7wo (next) | Tavern server A4: "Tavern account" wording on the log-in, create-account and forgot-password screens and in the user guide (guide.js rebuilt)
+- 2026-12-08 18:26 | main (docs) | Tavern server: lock line to A5 ; HANDOFF notes the unpublished A4 work on next
+- 2026-12-08 18:35 | next | Tavern server: lock line to A6 (chain stopped, waiting on Ricky)
+- 2026-12-08 18:35 | main (docs) | Tavern server: lock line to A6 (chain stopped, waiting on Ricky)
+- 2026-12-08 19:11 | v7 | Published version 7 (cache bloodsoup-v64): Tavern account wording (Tavern server A4/A6); README Tavern account note; no database change, campaigns.sql need not be re-run
+- 2026-12-08 19:29 | main (docs) | Removed PROJECT-TASKS.md and every reference (CLAUDE.md task rule, SWEEPS.md task lock, HANDOFF lock line): scheduled sessions cannot get the repos attached, so chained phase sessions do not work (Ricky).
+- 2026-12-08 19:37 | main (docs) | CLAUDE.md: new rule, check that a tool, schedule or environment feature works before saying it can be done (Ricky approved, after the chained phase sessions failed).
+- 2026-12-08 20:38 | main (docs) | HANDOFF: Tavern server Part A done (Ricky: data check good); Part B tracked in Tavern-Manager.

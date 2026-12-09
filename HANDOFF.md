@@ -1,26 +1,32 @@
 # Handoff
-Last updated 2026-12-06 18:55. Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-08 20:38 (Tavern server Part A done). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Hosted on GitHub Pages from `main` (https://bsh-companion.theunassumingtavern.dev).
 
 ## Done
+- Version 7 published 2026-12-08 (cache `bloodsoup-v64`): Tavern server A4, "Tavern account" wording on log-in, create-account and forgot-password screens and in the guide; README note. BSH's project is now the Tavern project (Ricky ran `tavern-account.sql` and Lifebrained's tables there). No BSH database change: `campaigns.sql` need not be re-run for this.
+- Version 6.1 published 2026-12-08 (cache `bloodsoup-v63`): `Nightly-backlog` merged (nights 12-05 to 12-08; incl. d12 initiative per 0.3.1 in `campaigns.sql`). Ricky must re-run `campaigns.sql`.
 - Version 6 published 2026-12-04 (cache `bloodsoup-v62`; no database change, `campaigns.sql` need not be re-run). Only the rulebook changed.
 - Rulebook 0.3.1: Ricky's full review is done (items 1-51 plus follow-ups). Highlights: D12 attacks; death at 0 HP; Parry/Block = 2 AP + CR roll; Wound Tokens with -3/-5/-7; Exhaustion at 75/50/25/0% EP; Winded; "meets it, beats it"; Challenge Level (CL) vs Coverage Rating (CR); base stats and bonuses; rounding (nearest, halves away from zero) and multiplying % stacks; crits double before AC; ranges in meters; Swim/Climb/Jump; Unconscious; Psychic damage type; "for the duration" save rule; leftovers from another system removed (AvP, ExP, Level, training, camp, WP, SuP, HuP/ThP, Stability, Charisma).
 - `rules.js` is the rulebook source now (no .odt): edit it by hand.
 - Nightly backlog sweep running nightly since 2026-12-05 (SWEEPS.md, SWEEP-BACKLOG.md); its work waits on `Nightly-backlog`. BACKLOG entries use the `(XYYMMDD)` code (2026-12-06, Ricky).
+- 2026-12-07: CLAUDE.md docs rules (Ricky, docs benchmark): the two task bullets merged into one; HANDOFF no longer counts BACKLOG entries; "Last updated" gives the Chicago date and time; rule limit 25 +/- 3 (22 to 28).
 
 ## In progress
-- Nothing. BACKLOG.md holds the app-vs-rules mismatch (Bugs) and the mechanics-automation ideas list from the review (Ideas).
+- Tavern server: Part A done 2026-12-08 (Ricky: data check good); Part B (home server) is tracked in Tavern-Manager.
+- BACKLOG.md holds the app-vs-rules mismatch (Bugs) and the mechanics-automation ideas list from the review (Ideas).
 
 ## Decisions
 - Ricky (2026-12-04): Jump/Swim/Climb/Unconscious wording is Claude's draft, accepted "as a starting place".
 - Ricky (2026-11-29): ability automation, magic items and wound conditions are parked (the last Claude Ideas entry lists them).
 - Kidney Damage is "No effect." and Lingering Sickness is vomiting only, after their leftover stats were removed.
+- Ricky (2026-12-08): PROJECT-TASKS.md and the task lock removed in all four repos: scheduled sessions can't get the repos attached, so chained phase sessions don't work.
 
 ## Next steps
 1. Ricky picks which BACKLOG items to build; the Bugs entry (app math vs 0.3.1) is the obvious first.
-2. Next publish is version 7, cache `bloodsoup-v63` (or 6.1 if a `Nightly-backlog` merge goes to `main` first).
+2. Next publish is version 8, cache `bloodsoup-v65` (or 7.1 if a `Nightly-backlog` merge goes to `main` first).
+3. Ricky: re-run `supabase/campaigns.sql` in the Supabase SQL editor if not yet done since version 6.1 (d12 initiative check).
 
 ## Gotchas
 - Edit `rules.js` with a script that json-decodes the `html` string, replaces exact text (assert each match count), and re-encodes with `json.dumps(ensure_ascii=True)`. Watch for inline tags (`<em>`) inside sentences. tests/rulesui.js checks the title.

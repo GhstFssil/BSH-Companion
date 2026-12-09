@@ -155,3 +155,6 @@ Not changed: a QM who steps down still passes their NPCs in that campaign to a Q
 
 ## Rulebook 0.3.1 (version 6)
 - **RULES** now shows rulebook 0.3.1: a full review settled contradictions and gaps (D12 attacks, death at 0 HP, Parry/Block, Wound Tokens, Exhaustion by % of EP, Winded, Challenge Level (CL), rounding, ranges in meters, Swim/Climb/Jump, Unconscious and more). Only the rulebook text changed; the app's own math does not match every new rule yet (see BACKLOG.md). No database change: `campaigns.sql` does not need re-running.
+
+## Tavern account (version 7)
+- BSH's Supabase project is now the **Tavern project**: one Tavern account (email or username + password) works in BSH, Lifebrained, Poly Runner and the Tavern landing page, signed in separately in each. The log-in, create-account and forgot-password screens and the guide say "Tavern account". Roles live in `tavern_roles` (set up by the Tavern-Manager repo's `supabase/tavern-account.sql`). No BSH database change: `campaigns.sql` does not need re-running.

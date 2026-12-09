@@ -6,7 +6,7 @@ This guide explains how to use the Companion app. For how the game itself works,
 
 **Install it.** The app runs in any browser, and you can install it like an app. On iPhone, open it in Safari, tap Share, then Add to Home Screen. On Android or desktop Chrome, use the Install option in the browser menu. Once installed it opens full screen like any other app. You still need an internet connection to log in and play with your group.
 
-**Create an account.** On the title page tap **CREATE ACCOUNT** and fill in:
+**Create an account.** On the title page tap **CREATE ACCOUNT**. This makes a **Tavern account**: the same account works in every Tavern app (such as Lifebrained), each one signed in separately. Fill in:
 - **Name**: what the app calls you.
 - **Username**: 3 to 20 letters, numbers or underscores. This is how you log in and how other players see you.
 - **Email**: used to reset your password if you forget it.

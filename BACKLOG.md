@@ -3,7 +3,7 @@ Either of us adds items here (bugs, ideas, questions). Newest at the top of each
 Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C Claude, R Ricky), e.g. `(C261206)`.
 
 ## Bugs
-- [ ] (C261204) App math vs Rules 0.3.1: crits double the damage roll before AC (engine.js COMBAT.damage doubles after); % cuts stack by multiplying (engine.js adds the token cut to overallPct); Shift text "avoids reaction attacks" is not in the rules; copied rule text in app.js (Respite "Trained") and spawndata.js (bow/crossbow range) is out of date.
+- [ ] (C261204) App math vs Rules 0.3.1: % cuts stack by multiplying (engine.js adds the token cut to overallPct); Shift text "avoids reaction attacks" is not in the rules; copied rule text in app.js (Respite "Trained") and spawndata.js (bow/crossbow range) is out of date.
 
 ## Ideas
 - [ ] (C261204) Winded: auto at 0 SP; +1 AP per action, SP actions cost double AP plus an overspend check; no SP at turn start; ends after 3 turns or on SP gain.
@@ -29,10 +29,14 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [x] (C261206) backlog: App math vs Rules 0.3.1: 0 to -9 damage costs 1 HP, -10 or less none; tests/combo.js, tests/combat2.js
 - [x] (C261207) backlog: App math vs Rules 0.3.1: 2+ WT = -3 on Skill Checks; tests/bleed.js, tests/batch4.js
 - [x] (C261207) backlog: App math vs Rules 0.3.1: initiative d12 + IB, no +/-5 (campaigns.sql must be re-run); tests/enc.js, tests/sql.mjs
+- [x] (C261208) backlog: App math vs Rules 0.3.1: death at 0 HP (Dead list at once, "(Dead)" banner in the encounter, Alive unticked; PCs, NPCs, mobs); tests/death.js
+- [x] (C261208) backlog: App math vs Rules 0.3.1: crits double the damage roll before AC; tests/combo.js, tests/combat2.js
 
 ## Questions for Ricky
-- [ ] (C261207) backlog: App math vs Rules 0.3.1: death at 0 HP; Q: the app never marks death (HP can go below 0, "Alive" is a manual tickbox on INFO). When HP drops to 0 or below, should the app untick Alive by itself (Dead list once out of the encounter), only show a DEAD tag and leave the tickbox to the QM, or stay as it is? NPCs and mobs too?; app.js roster dead list (~line 717), INFO Alive tickbox (~line 4121)
-  - A (Ricky, 2026-12-07): A, but they move to the Dead list immediately, regardless of encounter status. Leave a small banner where their preview was with just their name and (Dead).
+- [ ] (C261208) backlog: Death at 0 HP, the banner; Q: the "Name (Dead)" banner shows only while an encounter runs (it holds the turn-order spot); outside an encounter, or once it ends, the character is only on the Dead list. Keep it so, or keep a banner on the roster after the encounter too?; app.js fallenRow / renderCampaignChars
+  - A (Ricky, 2026-12-08): No (keep the banner only while the encounter runs).
+- [ ] (C261208) backlog: Death at 0 HP, the turn; Q: the turn still lands on a dead character's banner and the player (or the QM for an NPC) has to press END TURN. Should the app skip dead characters' turns by itself?; app.js fallenRow, backend.js advanceTurn (both), campaigns.sql
+  - A (Ricky, 2026-12-08): Yes.
 
 ## Watch (untested)
 _none_
