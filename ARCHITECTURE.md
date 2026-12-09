@@ -7,7 +7,7 @@
 - `engine.js`: the character sheet math (a direct port of BSH_Skillsheet_3.2) and the rules and stat math (`BSH.ET`, `BSH.COMBAT`, `BSH.COMBO`).
 - `backend.js`: accounts and saving. One async API with two implementations: Supabase, and a device-only localStorage "local" backend (used when Supabase is not configured).
 - `rules.js`: the rulebook (version 0.3.1), converted from `Rulebook_0.3.odt` and now edited by hand (it is the source). `guide.js`: the in-app user guide, generated from `USER_GUIDE.md` by `tools/build_guide.py` (don't edit it by hand). `spawndata.js`: abilities, fighting styles and weapons for Spawn Character, copied from the rulebook.
-- `config.js`: Supabase URL + publishable key.
+- `config.js`: Supabase URL + publishable key of the shared Tavern project (since version 7: one Tavern account for BSH, Lifebrained, Poly Runner and the landing page).
 - `vendor/supabase.js`: the Supabase browser library (MIT, see `vendor/supabase-LICENSE.txt`).
 - `supabase/schema.sql`: accounts and character tables and security rules.
 - `supabase/username-login.sql`: lets players log in with a username instead of an email.
