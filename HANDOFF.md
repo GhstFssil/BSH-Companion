@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-09 09:43 (docs benchmark answers: README/ARCHITECTURE/BACKLOG fixes; before that, Tavern server Part A done). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-09 11:45 (docs benchmark rerun answer: Next step 1 now merges Nightly-backlog first; before that, docs benchmark fixes and Tavern server Part A done). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Hosted on GitHub Pages from `main` (https://bsh-companion.theunassumingtavern.dev).
@@ -24,7 +24,7 @@ BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supaba
 - Ricky (2026-12-08): PROJECT-TASKS.md and the task lock removed in all four repos: scheduled sessions can't get the repos attached, so chained phase sessions don't work.
 
 ## Next steps
-1. Ricky picks which BACKLOG items to build; the Bugs entry (app math vs 0.3.1) is the obvious first.
+1. Ricky: merge `Nightly-backlog` (dead characters' turns skipped; percentage changes multiply), then pick BACKLOG items; the remaining Bugs entry (rule text vs 0.3.1) is the obvious first.
 2. Next publish is version 8, cache `bloodsoup-v65` (or 7.1 if a `Nightly-backlog` merge goes to `main` first).
 3. Ricky: re-run `supabase/campaigns.sql` in the Supabase SQL editor if not yet done since version 6.1 (d12 initiative check).
 
