@@ -89,3 +89,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 18:35 | next | Tavern server: lock line to A6 (chain stopped, waiting on Ricky)
 - 2026-12-08 18:35 | main (docs) | Tavern server: lock line to A6 (chain stopped, waiting on Ricky)
 - 2026-12-08 19:11 | v7 | Published version 7 (cache bloodsoup-v64): Tavern account wording (Tavern server A4/A6); README Tavern account note; no database change, campaigns.sql need not be re-run
+- 2026-12-08 19:29 | main (docs) | Removed PROJECT-TASKS.md and every reference (CLAUDE.md task rule, SWEEPS.md task lock, HANDOFF lock line): scheduled sessions cannot get the repos attached, so chained phase sessions do not work (Ricky).
