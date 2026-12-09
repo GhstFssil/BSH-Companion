@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-08 19:29 (PROJECT-TASKS.md and the task lock removed; version 7 published, Tavern server at A6). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-08 19:37 (CLAUDE.md: check before saying a thing can be done; PROJECT-TASKS.md and the task lock removed; version 7 published, Tavern server at A6). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Hosted on GitHub Pages from `main` (https://bsh-companion.theunassumingtavern.dev).
