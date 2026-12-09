@@ -23,14 +23,6 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (R261201) Add a dev requests page to the main menu.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261205) backlog: App math vs Rules 0.3.1: an attack hits when its total equals or beats the DA; tests/combo.js
-- [x] (C261205) backlog: App math vs Rules 0.3.1: Block/Parry costs 2 AP and adds a roll of the CR; tests/wa.js
-- [x] (C261206) backlog: Block that turns a hit into a miss: still treated as hit for its effects, no damage; tests/wa.js
-- [x] (C261206) backlog: App math vs Rules 0.3.1: 0 to -9 damage costs 1 HP, -10 or less none; tests/combo.js, tests/combat2.js
-- [x] (C261207) backlog: App math vs Rules 0.3.1: 2+ WT = -3 on Skill Checks; tests/bleed.js, tests/batch4.js
-- [x] (C261207) backlog: App math vs Rules 0.3.1: initiative d12 + IB, no +/-5 (campaigns.sql must be re-run); tests/enc.js, tests/sql.mjs
-- [x] (C261208) backlog: App math vs Rules 0.3.1: death at 0 HP (Dead list at once, "(Dead)" banner in the encounter, Alive unticked; PCs, NPCs, mobs); tests/death.js
-- [x] (C261208) backlog: App math vs Rules 0.3.1: crits double the damage roll before AC; tests/combo.js, tests/combat2.js
 - [x] (C261209) backlog: Dead characters' turns are skipped by themselves (Ricky's answer), not when nobody alive is left; tests/death.js
 - [x] (C261209) backlog: App math vs Rules 0.3.1: percentage changes to a stat multiply (stat %, overall %, token cut); tests/bleed.js
 
