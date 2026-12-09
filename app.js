@@ -719,8 +719,8 @@
   $('inactiveTab').addEventListener('click', () => { charSideOpen = charSideOpen === 'inactive' ? null : 'inactive'; paintCharSide(); });
   $('charSideClose').addEventListener('click', () => { charSideOpen = null; paintCharSide(); });
 
-  // A dead character's spot in the encounter's turn order: just the name and (Dead). If the turn lands on it, whoever could end
-  // that turn (the player for their character, the QM for an NPC) still gets END TURN.
+  // A dead character's spot in the encounter's turn order: just the name and (Dead). Its turn is skipped by itself (skipDeadTurn);
+  // if the turn still sits on it (no device that may end it is open), whoever could end it (the player, the QM for an NPC) gets END TURN.
   function fallenRow(g, r, qm, turnId) {
     const c = r.ch, myTurn = !!turnId && c.id === turnId;
     return h('div', { class: 'member cchar fallen' + (myTurn ? ' turn' : ''), 'data-fallen': c.id },
@@ -2072,11 +2072,12 @@
   async function applyTurnStarts() {
     for (const g of state.campaigns) {
       const e = g.encounter;
-      if (!e || !e.turn || !(e.seq > 0) || !myMembership(g)) continue;
-      const mark = e.id + ':' + e.seq;
+      if (!e || !e.turn || !myMembership(g)) continue;
+      const mark = e.id + ':' + (e.seq || 0);
       let c = state.chars.find((x) => x.id === e.turn && x.campaignId === g.id), mine = !!c;
       if (!c && iAmQm(g) && state.campCharsFor === g.id) { const r = state.campChars.find((x) => x.ch.id === e.turn && !x.stub); c = r && r.ch; }
-      if (!c || (c.vitals && c.vitals.turnMark === mark)) continue;
+      if (c && BSH.isDead(c)) { await skipDeadTurn(g, c, mark); continue; }   // also one who dies during their own turn
+      if (!(e.seq > 0) || !c || (c.vitals && c.vitals.turnMark === mark)) continue;
       const cres = BSH.compute(c), max = cres.stat[1], gain = 1 + Math.floor(Math.max(0, max) / 10), apMax = cres.stat[VITALS.find((x) => x[0] === 'AP')[1]];
       let res; try { res = await backend.startTurn(c.id, gain, max, apMax); } catch (err) { continue; }
       c.vitals = c.vitals || {}; c.vitals.turnMark = mark;
@@ -2096,6 +2097,21 @@
         if (!$('actionsModal').hidden && !$('actionsList').hidden) renderActionList();
       }
     }
+  }
+  // A dead character's turn is skipped by itself (Ricky, 2026-12-08): the device that could press its END TURN (the owner's, or a
+  // QM's with the campaign page open) ends it, once per turn change, and gives it no turn start. Not when everyone else who
+  // rolled initiative is dead too (known from this device), so the turn never spins round by round.
+  const skipTried = new Set();
+  async function skipDeadTurn(g, c, mark) {
+    if (skipTried.has(mark)) return;
+    const others = Object.keys((g.encounter && g.encounter.initiatives) || {}).filter((id) => id !== c.id);
+    if (!others.length) return;
+    let rows; try { rows = await backend.listCampaignCharacters(g.id); } catch (err) { return; }   // fresh: the roster copy may be stale
+    const known = (id) => { const r = rows.find((x) => x.ch.id === id && !x.stub); return r ? normalizeChar(r.ch) : state.chars.find((x) => x.id === id); };
+    if (!others.some((id) => !BSH.isDead(known(id)))) return;   // a private NPC sheet (name only) counts as alive
+    skipTried.add(mark);
+    try { await backend.advanceTurn(g.id, c.id); } catch (err) { skipTried.delete(mark); return; }   // try again next tick (if another device skipped it first, the turn has moved on)
+    setTimeout(() => pollCampaigns(true), 0);
   }
   // While an encounter is running, keep my characters and the roster fresh (AP, HP and so on change as people act)
   let campSig = '';
