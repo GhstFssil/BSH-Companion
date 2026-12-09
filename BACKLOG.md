@@ -28,6 +28,7 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 
 ## Questions for Ricky
 - [ ] (C261209) backlog: Bleed/Wound Token cuts with multiplying %; Q: the app counts all of a character's tokens as one cut (20 BT + 1 WT = -20%) and multiplies that with other % changes. Should each 10% step (each WT, each 20 BT) multiply on its own instead (2 WT = 81% left, not 80%)?; engine.js TOKENS.cut / compute
+  - A (Ricky, 2026-12-09): No, steps like that should be additive, because it should be increasing a single effect percentage rather than stacking two distinct effect percentages.
 
 ## Watch (untested)
 _none_
