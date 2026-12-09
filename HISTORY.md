@@ -88,3 +88,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 18:26 | main (docs) | Tavern server: lock line to A5 ; HANDOFF notes the unpublished A4 work on next
 - 2026-12-08 18:35 | next | Tavern server: lock line to A6 (chain stopped, waiting on Ricky)
 - 2026-12-08 18:35 | main (docs) | Tavern server: lock line to A6 (chain stopped, waiting on Ricky)
+- 2026-12-08 19:11 | v7 | Published version 7 (cache bloodsoup-v64): Tavern account wording (Tavern server A4/A6); README Tavern account note; no database change, campaigns.sql need not be re-run
