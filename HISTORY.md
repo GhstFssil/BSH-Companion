@@ -85,3 +85,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 18:04 | main (docs) | Tavern server lock line: phase A3 of A1-A6 (A2 done in Tavern-Manager; nothing changed here)
 - 2026-12-08 18:09 | main (docs) | Tavern server lock line to A4 (A3 done in Tavern-Manager: Lifebrained export/check SQL)
 - 2026-12-08 18:26 | main (docs) | Tavern server: lock line to A5 ; HANDOFF notes the unpublished A4 work on next
+- 2026-12-08 18:35 | main (docs) | Tavern server: lock line to A6 (chain stopped, waiting on Ricky)
