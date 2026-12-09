@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-08 19:37 (CLAUDE.md: check before saying a thing can be done; PROJECT-TASKS.md and the task lock removed; version 7 published, Tavern server at A6). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-08 20:38 (Tavern server Part A done). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Hosted on GitHub Pages from `main` (https://bsh-companion.theunassumingtavern.dev).
@@ -14,7 +14,7 @@ BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supaba
 - 2026-12-07: CLAUDE.md docs rules (Ricky, docs benchmark): the two task bullets merged into one; HANDOFF no longer counts BACKLOG entries; "Last updated" gives the Chicago date and time; rule limit 25 +/- 3 (22 to 28).
 
 ## In progress
-- Tavern server A6 (cut-over): four apps published; Part A ends once Ricky's data is checked and the old Lifebrained project is retired (Tavern-Manager HANDOFF.md).
+- Tavern server: Part A done 2026-12-08 (Ricky: data check good); Part B (home server) is tracked in Tavern-Manager.
 - BACKLOG.md holds the app-vs-rules mismatch (Bugs) and the mechanics-automation ideas list from the review (Ideas).
 
 ## Decisions
