@@ -13,3 +13,5 @@
 - tests/death.js, HP at 0 or below: Dead list at once mid-encounter, "Name (Dead)" banner in the turn order with END TURN on its turn, the owner's device unticks Alive (SG 3), NPCs too, no banner after the encounter (2026-12-08-backlog)
 - tests/combo.js, COMBAT.damage doubles the power before AC on a crit (10x2-3 = 17; 6x2-10 = 2) (2026-12-08-backlog)
 - tests/combat2.js, a crit's text reads "= 6, doubled = 12, minus AC 4 = 8 damage" and stores 8 (2026-12-08-backlog)
+- tests/death.js, a dead character's turn is skipped by itself (two dead in a row: round 2, back to the living), no turn start for it; with nobody alive left the turn stays on the banner with END TURN and the round does not spin (2026-12-09-backlog)
+- tests/bleed.js, percentage changes to a stat multiply: stat -20% with overall -10% leaves 72%, token cut x overall %, one change alone as before, the flat adjustment in the total not cut (2026-12-09-backlog)

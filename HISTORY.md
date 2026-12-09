@@ -94,3 +94,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 20:38 | main (docs) | HANDOFF: Tavern server Part A done (Ricky: data check good); Part B tracked in Tavern-Manager.
 - 2026-12-09 02:44 | Nightly-backlog | backlog: a dead character's turn is skipped by itself (Ricky's answer 2026-12-08), unless nobody alive is left in the order; tests/death.js
 - 2026-12-09 02:52 | Nightly-backlog | backlog: percentage changes to the same stat multiply (stat %, overall %, token cut), Rules 0.3.1; tests/bleed.js
+- 2026-12-09 02:52 | Nightly-backlog | backlog: built dead-turn skipping and multiplying % changes; report sweep-reports/2026-12-09-backlog.md
