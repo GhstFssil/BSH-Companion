@@ -87,3 +87,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 18:13 | claude/server-project-phase-a2-hph7wo (next) | Tavern server A4: "Tavern account" wording on the log-in, create-account and forgot-password screens and in the user guide (guide.js rebuilt)
 - 2026-12-08 18:26 | main (docs) | Tavern server: lock line to A5 ; HANDOFF notes the unpublished A4 work on next
 - 2026-12-08 18:35 | next | Tavern server: lock line to A6 (chain stopped, waiting on Ricky)
+- 2026-12-08 18:35 | main (docs) | Tavern server: lock line to A6 (chain stopped, waiting on Ricky)
