@@ -15,3 +15,5 @@
 - tests/combat2.js, a crit's text reads "= 6, doubled = 12, minus AC 4 = 8 damage" and stores 8 (2026-12-08-backlog)
 - tests/death.js, a dead character's turn is skipped by itself (two dead in a row: round 2, back to the living), no turn start for it; with nobody alive left the turn stays on the banner with END TURN and the round does not spin (2026-12-09-backlog)
 - tests/bleed.js, percentage changes to a stat multiply: stat -20% with overall -10% leaves 72%, token cut x overall %, one change alone as before, the flat adjustment in the total not cut (2026-12-09-backlog)
+- tests/roster.js, the Shift card reads "Move 1 m in a direction of your choice." with no reaction-attack claim (2026-12-10-backlog)
+- tests/roster.js, the Respite text has no "if you are Trained" (Rules 0.3.1) (2026-12-10-backlog)

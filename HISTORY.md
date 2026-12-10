@@ -101,3 +101,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-09 11:45 | main (docs) | HANDOFF Next step 1: merge Nightly-backlog first (the app-math fix is built there); remaining Bugs entry is rule text (docs benchmark rerun 2026-12-09 item 2)
 - 2026-12-10 00:10 | Nightly-backlog | backlog: Shift action card now uses the rulebook text (move 1 m in a direction of your choice), dropping the "avoiding reaction attacks" claim that is not in Rules 0.3.1; tests/roster.js
 - 2026-12-10 00:12 | Nightly-backlog | backlog: Respite text drops "if you are Trained in it" to match Rules 0.3.1; tests/roster.js
+- 2026-12-10 00:20 | Nightly-backlog | backlog: built Shift card rule text and Respite text (Rules 0.3.1); token-cut question answered, already additive; report sweep-reports/2026-12-10-backlog.md
