@@ -99,7 +99,7 @@ async function scenario(label, makeAs) {
     S.click(S.$('actionBack')); S.click(S.$('actionsList').querySelectorAll('button')[1]);
     ok(S.$('actionDesc').textContent.includes('rounded up') && S.$('actionDesc').textContent.includes('Cost: 2 AP') && S.$('actionDesc').textContent.includes('1/2 RD: ' + Math.ceil(rd / 2)), P('Half Movement card: ' + S.$('actionDesc').textContent));
     S.click(S.$('actionBack')); S.click(S.$('actionsList').querySelectorAll('button')[2]);
-    ok(S.$('actionDesc').textContent.includes('avoiding standard reaction attacks') && S.$('actionDesc').textContent.includes('Cost: 1 AP'), P('Shift card'));
+    ok(S.$('actionDesc').textContent.includes('Move 1 m in a direction of your choice.') && !S.$('actionDesc').textContent.includes('reaction attack') && S.$('actionDesc').textContent.includes('Cost: 1 AP'), P('Shift card: rule text (1 m, any direction), no reaction-attack claim'));
     const act = (i) => { S.click(S.$('actionBack')); S.click(S.$('actionsList').querySelectorAll('button')[i]); return S.$('actionDesc').textContent; };
     let t = act(3); const bp = S.w.BSH.compute(alpha).stat[S.w.BSH.STATS.findIndex((x) => x.key === 'BP')];
     ok(t.includes('Make an Attack without a Weapon.') && t.includes('Cost: 2 AP') && t.includes('Range: 0-1') && t.includes('Attack Dmg: ' + bp), P('Unarmed Strike: ' + t));

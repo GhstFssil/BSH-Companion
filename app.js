@@ -1185,7 +1185,7 @@
   const ACTIONS = [
     { name: 'Movement', desc: 'Run up to your full RD.', cost: '3 AP', refs: (st) => [['RD', fmt(st[2])]] },
     { name: 'Half Movement', desc: 'Run up to half your RD, rounded up.', cost: '2 AP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
-    { name: 'Shift', desc: 'Move 1 space, avoiding standard reaction attacks.', cost: '1 AP' },
+    { name: 'Shift', desc: 'Move 1 m in a direction of your choice.', cost: '1 AP' },
     { name: 'Combo Attack', combo: true, desc: 'Declare a Combo Attack with another character in the encounter (the Finisher) and roll a Skill Check from the Combo Check table. It then waits for the Finisher\'s turn and ends when your next turn begins.', cost: '3 AP' },
     { name: 'Block/Parry', desc: 'Attempt to stop an Attack with an Equipped Weapon or Shield that has a CR. Use only as a Reaction to being Attacked.', cost: '2 AP',
       refs: (st, c) => [['CR', highestCr(c)]] },
