@@ -1213,7 +1213,7 @@
   function highestCr(c) { const b = bestCr(c); return b === null ? 'N/A' : b.text; }
   // Rests from the rulebook (Travel, Rest, and Sustenance). hp/ep: dice [count, sides], flat add, pct of total HP.
   const REST_TYPES = [
-    { name: 'Respite', duration: '1 hour', effect: 'You can roll a Med Check to make and apply a Salve if you are Trained in it. You recover 1D2 HP and 1D2-1 EP; this effect cannot be used again until you recover at least 2 EP.',
+    { name: 'Respite', duration: '1 hour', effect: 'You can roll a Med Check to make and apply a Salve. You recover 1D2 HP and 1D2-1 EP; this effect cannot be used again until you recover at least 2 EP.',
       bt: '1D4', btx: { dice: [1, 4] }, cd: 2, hp: { dice: [1, 2] }, ep: { dice: [1, 2], add: -1 } },
     { name: 'Short Rest', duration: '4 hours', effect: 'You can sleep for up to 3 hours and/or eat a full meal if you wish. You recover 1D4+1 HP and 1D2+1 EP; this effect cannot be used again until you recover at least 6 EP.',
       bt: '2D4', btx: { dice: [2, 4] }, cd: 6, hp: { dice: [1, 4], add: 1 }, ep: { dice: [1, 2], add: 1 } },

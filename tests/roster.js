@@ -123,6 +123,7 @@ async function scenario(label, makeAs) {
     openRest();
     let rt = S.$('actionDesc').textContent;
     ok(['Respite', 'Short Rest', 'Full Rest', 'Long Rest', 'Extended Rest'].every((n) => rt.includes(n)) && rt.includes('1D4+10% of your total HP') && rt.includes('Duration: 3 full days and 4 nights'), P('Rest card describes all five rests'));
+    ok(rt.includes('You can roll a Med Check to make and apply a Salve. You recover 1D2 HP') && !rt.includes('Trained'), P('Respite text matches Rules 0.3.1 (no "if you are Trained")'));
     const takeBtn = (n) => [...S.$('actionDesc').querySelectorAll('button')].find((b) => b.textContent === n);
     const hpv = async () => { const c = (await bS.listCharacters()).find((x) => x.id === alpha.id); const r = S.w.BSH.compute(c); return [r.hpRemaining, c.vitals.epRemaining, r.stat[0], r.stat[5]]; };
     let [hp0b, ep0b, hpT, epT] = await hpv();
