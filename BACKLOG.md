@@ -3,7 +3,7 @@ Either of us adds items here (bugs, ideas, questions). Newest at the top of each
 Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C Claude, R Ricky), e.g. `(C261206)`.
 
 ## Bugs
-- [ ] (C261204) App math vs Rules 0.3.1: % cuts stack by multiplying (engine.js adds the token cut to overallPct); Shift text "avoids reaction attacks" is not in the rules; copied rule text in app.js (Respite "Trained") and spawndata.js (bow/crossbow range) is out of date.
+- [ ] (C261204) App math vs Rules 0.3.1: Shift text "avoids reaction attacks" is not in the rules; copied rule text in app.js (Respite "Trained") and spawndata.js (bow/crossbow range) is out of date.
 
 ## Ideas
 - [ ] (C261204) Winded: auto at 0 SP; +1 AP per action, SP actions cost double AP plus an overspend check; no SP at turn start; ends after 3 turns or on SP gain.
@@ -23,20 +23,12 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (R261201) Add a dev requests page to the main menu.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261205) backlog: App math vs Rules 0.3.1: an attack hits when its total equals or beats the DA; tests/combo.js
-- [x] (C261205) backlog: App math vs Rules 0.3.1: Block/Parry costs 2 AP and adds a roll of the CR; tests/wa.js
-- [x] (C261206) backlog: Block that turns a hit into a miss: still treated as hit for its effects, no damage; tests/wa.js
-- [x] (C261206) backlog: App math vs Rules 0.3.1: 0 to -9 damage costs 1 HP, -10 or less none; tests/combo.js, tests/combat2.js
-- [x] (C261207) backlog: App math vs Rules 0.3.1: 2+ WT = -3 on Skill Checks; tests/bleed.js, tests/batch4.js
-- [x] (C261207) backlog: App math vs Rules 0.3.1: initiative d12 + IB, no +/-5 (campaigns.sql must be re-run); tests/enc.js, tests/sql.mjs
-- [x] (C261208) backlog: App math vs Rules 0.3.1: death at 0 HP (Dead list at once, "(Dead)" banner in the encounter, Alive unticked; PCs, NPCs, mobs); tests/death.js
-- [x] (C261208) backlog: App math vs Rules 0.3.1: crits double the damage roll before AC; tests/combo.js, tests/combat2.js
+- [x] (C261209) backlog: Dead characters' turns are skipped by themselves (Ricky's answer), not when nobody alive is left; tests/death.js
+- [x] (C261209) backlog: App math vs Rules 0.3.1: percentage changes to a stat multiply (stat %, overall %, token cut); tests/bleed.js
 
 ## Questions for Ricky
-- [ ] (C261208) backlog: Death at 0 HP, the banner; Q: the "Name (Dead)" banner shows only while an encounter runs (it holds the turn-order spot); outside an encounter, or once it ends, the character is only on the Dead list. Keep it so, or keep a banner on the roster after the encounter too?; app.js fallenRow / renderCampaignChars
-  - A (Ricky, 2026-12-08): No (keep the banner only while the encounter runs).
-- [ ] (C261208) backlog: Death at 0 HP, the turn; Q: the turn still lands on a dead character's banner and the player (or the QM for an NPC) has to press END TURN. Should the app skip dead characters' turns by itself?; app.js fallenRow, backend.js advanceTurn (both), campaigns.sql
-  - A (Ricky, 2026-12-08): Yes.
+- [ ] (C261209) backlog: Bleed/Wound Token cuts with multiplying %; Q: the app counts all of a character's tokens as one cut (20 BT + 1 WT = -20%) and multiplies that with other % changes. Should each 10% step (each WT, each 20 BT) multiply on its own instead (2 WT = 81% left, not 80%)?; engine.js TOKENS.cut / compute
+  - A (Ricky, 2026-12-09): No, steps like that should be additive, because it should be increasing a single effect percentage rather than stacking two distinct effect percentages.
 
 ## Watch (untested)
 _none_

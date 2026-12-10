@@ -95,3 +95,7 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-09 02:44 | Nightly-backlog | backlog: a dead character's turn is skipped by itself (Ricky's answer 2026-12-08), unless nobody alive is left in the order; tests/death.js
 - 2026-12-09 02:52 | Nightly-backlog | backlog: percentage changes to the same stat multiply (stat %, overall %, token cut), Rules 0.3.1; tests/bleed.js
 - 2026-12-09 02:52 | Nightly-backlog | backlog: built dead-turn skipping and multiplying % changes; report sweep-reports/2026-12-09-backlog.md
+- 2026-12-09 02:52 | main | backlog: nightly notes 2026-12-09-backlog (two built items parked, both answered questions removed, one new question)
+- 2026-12-09 09:43 | main (docs) | Docs benchmark 2026-12-09 answers (Ricky): BACKLOG drops 8 Built-on-Nightly-backlog entries published in 6.1; ARCHITECTURE config.js is the shared Tavern project; SWEEPS.md backlog time 0:23 -> 0:00 (its real start); CLAUDE.md Nightly merges also delete the parked BACKLOG entries
+- 2026-12-09 11:18 | main | backlog: recorded Ricky's answer on Bleed/Wound Token cut steps (additive, one effect)
+- 2026-12-09 11:45 | main (docs) | HANDOFF Next step 1: merge Nightly-backlog first (the app-math fix is built there); remaining Bugs entry is rule text (docs benchmark rerun 2026-12-09 item 2)

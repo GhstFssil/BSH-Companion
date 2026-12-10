@@ -79,7 +79,7 @@ Questions move forward only in the night's own session: after the message, Ricky
 - The version: one decimal per merge to `main` that makes a release (ARCHITECTURE.md, Deploy). When a sweep's work reaches `main`, delete the BACKLOG.md entries its sweep file parked for that moment.
 
 ## The scheduled tasks
-One Claude Code scheduled task per sweep, staggered so their pushes to `main` rarely meet (America/Chicago): backlog 0:23. Each task's prompt is the one below, with the sweep's name and file filled in:
+One Claude Code scheduled task per sweep, staggered so their pushes to `main` rarely meet (America/Chicago): backlog 0:00. Each task's prompt is the one below, with the sweep's name and file filled in:
 ```
 You are the nightly <sweep name> sweep for Ricky's BLOODSOUP HELL Companion (GitHub: GhstFssil/BSH-Companion). Nobody is watching this session: never ask questions.
 
