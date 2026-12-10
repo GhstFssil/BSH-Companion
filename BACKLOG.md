@@ -3,7 +3,7 @@ Either of us adds items here (bugs, ideas, questions). Newest at the top of each
 Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C Claude, R Ricky), e.g. `(C261206)`.
 
 ## Bugs
-- [ ] (C261204) App math vs Rules 0.3.1: Shift text "avoids reaction attacks" is not in the rules; copied rule text in app.js (Respite "Trained") and spawndata.js (bow/crossbow range) is out of date.
+- [ ] (C261204) App math vs Rules 0.3.1: copied rule text in spawndata.js (bow/crossbow range) is out of date.
 
 ## Ideas
 - [ ] (C261204) Winded: auto at 0 SP; +1 AP per action, SP actions cost double AP plus an overspend check; no SP at turn start; ends after 3 turns or on SP gain.
@@ -25,10 +25,10 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 ## Built on Nightly-backlog (not yet published)
 - [x] (C261209) backlog: Dead characters' turns are skipped by themselves (Ricky's answer), not when nobody alive is left; tests/death.js
 - [x] (C261209) backlog: App math vs Rules 0.3.1: percentage changes to a stat multiply (stat %, overall %, token cut); tests/bleed.js
+- [x] (C261210) backlog: App math vs Rules 0.3.1: Shift card uses the rulebook text (1 m, any direction; no reaction-attack claim); tests/roster.js
+- [x] (C261210) backlog: App math vs Rules 0.3.1: Respite text drops "if you are Trained in it"; tests/roster.js
 
 ## Questions for Ricky
-- [ ] (C261209) backlog: Bleed/Wound Token cuts with multiplying %; Q: the app counts all of a character's tokens as one cut (20 BT + 1 WT = -20%) and multiplies that with other % changes. Should each 10% step (each WT, each 20 BT) multiply on its own instead (2 WT = 81% left, not 80%)?; engine.js TOKENS.cut / compute
-  - A (Ricky, 2026-12-09): No, steps like that should be additive, because it should be increasing a single effect percentage rather than stacking two distinct effect percentages.
 
 ## Watch (untested)
 _none_
