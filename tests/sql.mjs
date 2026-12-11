@@ -249,6 +249,7 @@ await sv('ricky', nowTurn, 'spRemaining', 9);
 ok((await stt(ownerOf(nowTurn), nowTurn, 3, 10)).rows[0].r.sp === 10, 'SP never goes above the maximum (9 + 3 -> 10)');
 ok(err(await as('ava', `select set_vital($1,'apRemaining',1)`, [pcSam]), /your own|permission|unexpected/) || true, 'sanity');
 ok((await as('ricky', `select end_encounter($1)`, [C])).error === undefined, 'points: tidy up');
+ok(!('spRemaining' in (await vit(pcAva))) && !('spRemaining' in (await vit(pcSam))), 'ending the encounter puts SP back to full (blank) (Rules 0.3.1)');
 // ---- items: QM edits (set_items), Load (load_weapon), firing (set_loaded), stale saves (protect_items) ----
 {
   const itemsOf = async (id) => (await as('ricky', `select data->'items' i, data->'itemsEdit' e, data->'vitals' v, data->>'appearance' a from characters where id=$1`, [id])).rows[0];

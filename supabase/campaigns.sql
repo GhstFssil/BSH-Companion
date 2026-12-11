@@ -557,8 +557,9 @@ begin
   end if;
   update public.campaigns set encounter = null where id = p_campaign;
   delete from public.encounter_undo where campaign_id = p_campaign;
-  update public.characters set data = jsonb_set(coalesce(data, '{}'::jsonb), '{vitals}', coalesce(data->'vitals', '{}'::jsonb) - 'nextCrit')
-   where campaign_id = p_campaign and coalesce(data->'vitals', '{}'::jsonb) ? 'nextCrit';
+  -- Next Hit Critical ends with the encounter, and SP returns to full (blank) as soon as it ends (Rules 0.3.1)
+  update public.characters set data = jsonb_set(coalesce(data, '{}'::jsonb), '{vitals}', coalesce(data->'vitals', '{}'::jsonb) - 'nextCrit' - 'spRemaining')
+   where campaign_id = p_campaign and coalesce(data->'vitals', '{}'::jsonb) ?| array['nextCrit', 'spRemaining'];
   delete from public.encounter_events where campaign_id = p_campaign;
 end;
 $$;
