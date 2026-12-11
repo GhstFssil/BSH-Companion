@@ -17,3 +17,6 @@
 - tests/bleed.js, percentage changes to a stat multiply: stat -20% with overall -10% leaves 72%, token cut x overall %, one change alone as before, the flat adjustment in the total not cut (2026-12-09-backlog)
 - tests/roster.js, the Shift card reads "Move 1 m in a direction of your choice." with no reaction-attack claim (2026-12-10-backlog)
 - tests/roster.js, the Respite text has no "if you are Trained" (Rules 0.3.1) (2026-12-10-backlog)
+- tests/spawn.js, the Shortbow, Hunting Bow and Crossbow effects say "as little as half the minimum range or as much as double the maximum range" (2026-12-11-backlog)
+- tests/sql.mjs, end_encounter clears spRemaining (SP back to full) (2026-12-11-backlog)
+- tests/turns.js, ending the encounter puts SP back to full for players' characters and NPCs (2026-12-11-backlog)
