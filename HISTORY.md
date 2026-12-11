@@ -103,3 +103,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-10 00:12 | Nightly-backlog | backlog: Respite text drops "if you are Trained in it" to match Rules 0.3.1; tests/roster.js
 - 2026-12-10 00:20 | Nightly-backlog | backlog: built Shift card rule text and Respite text (Rules 0.3.1); token-cut question answered, already additive; report sweep-reports/2026-12-10-backlog.md
 - 2026-12-10 00:22 | main | Nightly 2026-12-10-backlog: BACKLOG notes (2 built items parked, answered token-cut question removed as already done, bug entry trimmed)
+- 2026-12-11 08:22 | Nightly-backlog | backlog: Shortbow, Hunting Bow and Crossbow effect text now reads Rules 0.3.1's 'half the minimum range to double the maximum range' (spawndata.js); check in tests/spawn.js

@@ -171,7 +171,7 @@ window.BSH_SPAWN_DATA = {
    "cost": "3 AP",
    "cr": "0",
    "dmg": "BP+1D6",
-   "effect": "Must be used with 2 hands. You can only Attack with this weapon as a Readied Action. Attacking with this weapon expends 1 arrow. You can make a Weapon Attack at half or double range with disadvantage to hit."
+   "effect": "Must be used with 2 hands. You can only Attack with this weapon as a Readied Action. Attacking with this weapon expends 1 arrow. You can make a Weapon Attack at as little as half the minimum range or as much as double the maximum range, with disadvantage to hit."
   },
   {
    "type": "Hunting Bow",
@@ -182,7 +182,7 @@ window.BSH_SPAWN_DATA = {
    "cost": "3 AP",
    "cr": "0",
    "dmg": "BP+3+1D6",
-   "effect": "Must be used with 2 hands. You can only Attack with this weapon as a Readied Action. Attacking with this weapon expends 1 arrow. You can make a Weapon Attack at half or double range with disadvantage to hit."
+   "effect": "Must be used with 2 hands. You can only Attack with this weapon as a Readied Action. Attacking with this weapon expends 1 arrow. You can make a Weapon Attack at as little as half the minimum range or as much as double the maximum range, with disadvantage to hit."
   },
   {
    "type": "Mace",
@@ -248,7 +248,7 @@ window.BSH_SPAWN_DATA = {
    "cost": "3 AP",
    "cr": "0",
    "dmg": "BP+4+1D10",
-   "effect": "You can only attack with this weapon if it’s armed; you may spend an action to arm it for 5 AP. Attacking with this weapon expends 1 crossbow bolt. You can make a Weapon Attack at half or double range with disadvantage to hit. Disadvantage to hit if used with one hand."
+   "effect": "You can only attack with this weapon if it’s armed; you may spend an action to arm it for 5 AP. Attacking with this weapon expends 1 crossbow bolt. You can make a Weapon Attack at as little as half the minimum range or as much as double the maximum range, with disadvantage to hit. Disadvantage to hit if used with one hand."
   }
  ]
 };
