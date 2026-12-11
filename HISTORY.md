@@ -98,3 +98,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-09 11:45 | main (docs) | HANDOFF Next step 1: merge Nightly-backlog first (the app-math fix is built there); remaining Bugs entry is rule text (docs benchmark rerun 2026-12-09 item 2)
 - 2026-12-10 00:22 | main | Nightly 2026-12-10-backlog: BACKLOG notes (2 built items parked, answered token-cut question removed as already done, bug entry trimmed)
 - 2026-12-11 08:31 | main | backlog: nightly 2026-12-11 notes in BACKLOG.md (bug done and parked, SP costs split and part (a) parked, Winded moved to Questions)
+- 2026-12-11 09:04 | main | backlog: recorded Ricky's answer on Winded (the turn you hit 0 SP counts as the first of three)
