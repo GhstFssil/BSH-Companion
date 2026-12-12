@@ -106,8 +106,8 @@
       state.chars = list;
     } catch (e) { return; }
     await markFallen();
-    if (campaignsLoaded) syncCharLinks();
-    if (!$('screen-characters').hidden) renderCharList();
+    if (campaignsLoaded) syncCharLinks();   // it redraws the list as well
+    else if (!$('screen-characters').hidden) renderCharList();
   }
   async function loadChars() {
     try {
@@ -180,7 +180,7 @@
   const authInputs = [loginUser, loginPass, createName, createUser, createEmail, createPass, forgotWho, resetPass, resetPass2];
 
   // The app's version. Changed only when Ricky says so (not automatically).
-  const APP_VERSION = '7.1';
+  const APP_VERSION = '8';
   $('appVersion').textContent = 'v' + APP_VERSION;
   let lastRoute = 'start', sheetBack = null;
 

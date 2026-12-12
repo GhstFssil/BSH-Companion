@@ -3,9 +3,12 @@ Either of us adds items here (bugs, ideas, questions). Newest at the top of each
 Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C Claude, R Ricky), e.g. `(C261206)`.
 
 ## Bugs
+- [ ] (C261212) backlog: tests/campaigns.js fails in its Supabase half ("Sam has no campaigns yet", then TypeError at campaigns.js:118) under Node 22, enc.js ("QM sees START ENCOUNTER", "players are prompted", "Ava only gets Gamma") and turns.js ("...and again (NPC is up)" and the round checks after it); all three fail the same on v7.1, so not new; run each alone in tests/
 
 ## Ideas
-- [ ] (C261204, split 2026-12-11-backlog) SP costs (b): overspend check prompt: an action costing more SP than is left asks for an Ath, Fit or Cou check, CL = SP cost x5; on a fail the action fails; SP goes to 0 either way.
+- [ ] (C261211, split 2026-12-12-backlog) Winded (b): while Winded every action costs +1 AP.
+- [ ] (C261211, split 2026-12-12-backlog) Winded (c): while Winded an action that normally costs SP costs no SP but double its AP +1, plus the Ath/Fit/Cou check (CL SP cost x5).
+- [ ] (C261204, split 2026-12-11-backlog, split 2026-12-12-backlog) SP costs (b2): the overspend check for attacks with an SP cost (the attack card still refuses with "Not enough SP"); same check as (b1), built on Nightly-backlog.
 - [ ] (C261204, split 2026-12-11-backlog) SP costs (c): Movement and Half Movement also cost 2 SP (with the overspend check).
 - [ ] (C261204, split 2026-12-11-backlog) SP costs (d): Jump 2 SP, Swim/Climb 4 SP, built with those actions (Missing actions item).
 - [ ] (C261204) Exhaustion from EP left (75/50/25/0% of max) applying the stat cut and skill penalty; Exhaustion 4 sets Unconscious.
@@ -25,8 +28,14 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 ## Built on Nightly-backlog (not yet published)
 
 ## Nightly Sweep Questions
-- [ ] (C261211) backlog: Winded (auto at 0 SP; +1 AP per action, SP actions double AP plus an overspend check; no SP at turn start; ends after 3 turns or on SP gain); Q: the rulebook says Winded ends at the end of your third turn in a row of being Winded. Does the turn in which you drop to 0 SP count as the first of those three, or does the count start with your next turn?; start_turn in supabase/campaigns.sql, applyTurnStarts in app.js
-  - A (Ricky, 2026-12-11): the turn in which you drop to 0 SP counts as the first of the three.
+- [ ] (C261212) backlog: Efficiency: install Node 22 on the server (the tests' jsdom/undici need it; Node 20 crashes every browser test, tonight used `npx -y node@22`), and say so in tests/README.md; Q: make it?; Rec: yes (90%); tests/README.md Setup, Tavern-Manager SERVER.md; asked 2026-12-12
+  - A (Ricky, 2026-12-12): yes
+- [ ] (C261212) backlog: Efficiency: make `run-all.js` run test files a few at a time in parallel (the whole suite takes over 10 minutes on the server); Q: make it?; Rec: yes (70%); tests/run-all.js; asked 2026-12-12
+  - A (Ricky, 2026-12-12): yes
+- [ ] (C261212) perf-etc: The campaign roster is rebuilt in full 3 times on opening a campaign and on every 15-second check even when nothing changed; Q: skip the redraw when nothing changed (saves 2 of 3 rebuilds on opening and most idle ones, tens of ms each on a phone; the 10-second initiative wait and change highlight must still redraw)?; Rec: yes, on a backlog night with a test (60%); app.js refreshCampaigns / renderCampaignChars
+  - A (Ricky, 2026-12-12): yes, on a backlog night with a test
+- [ ] (C261212) perf-etc: Efficiency: a failing test that an earlier sweep's report tonight already showed fails the same on the previous build need not be re-run there; Q: make it?; Rec: yes (65%); SWEEPS.md, Testing rules
+  - A (Ricky, 2026-12-12): yes
 
 ## Watch (untested)
 _none_
