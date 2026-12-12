@@ -46,11 +46,17 @@ If the branch has none yet, start with the sweep file's starting values and an e
 6. **If a usage limit stops you**, write the step you reached in the report, update the state file, and push whatever is safe (only commits whose tests passed).
 
 ## Testing rules
-- After every change: the test files for the area touched (`tests/README.md` maps files to areas), on both backends where the file runs both, plus every test in the state file's "Tests added by nights" for that area. Run one file at a time, e.g. `timeout 115 node roster.js | grep -E "FAIL|^ALL"`.
+- **Test budget** (Ricky, 2026-12-12). Testing is most of a night's usage, so a sweep runs only as much as proves its change. This overrides CLAUDE.md's Testing and every other rule here that asks for more. The tests sweep is exempt: its own file decides.
+  - Only the tests that cover the change: the test files (or test names) that exercise the code you changed, plus any test you wrote. No whole areas, no whole suite, no runs "to be safe". A slow test runs only when the change touches what it checks.
+  - One run per change: re-run a test only after changing the code or the test. Several fixes in one night: test them together once where you can.
+  - A failing test that doesn't cover your change: don't re-run it, don't run it on the previous build, don't debug it. Note it in the report for the tests sweep. Before checking any failure, read tonight's earlier sweep messages (`/srv/sweeps/logs/<tonight>-*.md`): a failure one of them already found on the previous build isn't checked again.
+  - A failing test that covers your change: re-run it alone once; only if it fails again, run it on the previous build (below).
+  - No long waits: every test command runs under `timeout 240`; split a longer run into pieces (a single test that can't be split gets its own command). A wait over 5 minutes drops the session's cache, and its whole context is paid for again.
+  - No code changed (only `.md` files, or nothing): no tests.
+- After every change: the test files that cover the change (`tests/README.md` maps files to areas), on both backends where the file runs both, plus any test in the state file's "Tests added by nights" that covers it. Run one file at a time, e.g. `timeout 115 node roster.js | grep -E "FAIL|^ALL"`.
 - A database change updates three things together (CLAUDE.md, Testing): the SQL file, both backends in `backend.js`, and `tests/mock.js`, with a case in `tests/sql.mjs`. The report and the message must say the SQL file has to be re-run when this is published.
 - After editing `USER_GUIDE.md`, rebuild `guide.js` (`python3 tools/build_guide.py`).
-- Before the push: the whole suite (`node run-all.js` in `tests/`).
-- A failing test: re-run it alone twice (`et2.js` is known to be flaky). Then run it on the previous build: `git fetch --depth=1 origin tag v<N>` (N = `main`'s `APP_VERSION`), `git worktree add /tmp/prev v<N>`, `cd /tmp/prev/tests && npm install && node <file>`. Fails only on the new build: a regression; fix the app, not the test. Fails on both: a stale test; if behaviour changed on purpose, update it in the same commit. Never loosen a check or change the app to make a test pass.
+- A failing test that covers the change: re-run it alone once (`et2.js` is known to be flaky). If it fails again, run it on the previous build: `git fetch --depth=1 origin tag v<N>` (N = `main`'s `APP_VERSION`), `git worktree add /tmp/prev v<N>`, `cd /tmp/prev/tests && npm install && node <file>`. Fails only on the new build: a regression; fix the app, not the test. Fails on both: a stale test; if behaviour changed on purpose, update it in the same commit. Never loosen a check or change the app to make a test pass.
 - Commit only when all of those pass. If a change makes anything worse, undo it. After two failed attempts at the same fix, undo it and write it up in the report.
 
 ## HISTORY.md
