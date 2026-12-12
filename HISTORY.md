@@ -127,3 +127,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 00:55 | Nightly-perf-etc | perf-etc: slice 1, character list no longer drawn twice in a row by refreshChars (4 draws to 3 on opening My Characters); report sweep-reports/2026-12-12-perf-etc.md; 21 min, efficiency 72
 - 2026-12-12 08:46 | v7.3 | published: merged Nightly-backlog and Nightly-perf-etc into main (two nightly merges, v7.1 to 7.3); parked Built on Nightly-backlog entries deleted
 - 2026-12-12 09:10 | main (docs) | SWEEP-TESTS: tests sweep: after a change only the changed tests re-run (no area or whole-suite re-run) (Ricky)
+- 2026-12-12 09:22 | main (docs) | SWEEPS: test budget, waits on a background test use its output file or process ID, never pgrep -f (it matched its own wait loop twice on 2026-12-12) (Ricky)
