@@ -93,6 +93,23 @@ async function scenario(label, makeAs) {
   ok(!('windedTurns' in (await stored(bS, sam.id)).vitals), P('gaining SP any other way ends Winded'));
   await bS.setVital(sam.id, 'spRemaining', 0); await cycle();
   ok(await until(async () => (await stored(bS, sam.id)).vitals.windedTurns === 1), P('dropping to 0 again starts a fresh count (1, not 2)'));
+  // Overspend: an action costing more SP than is left asks for an Athletics, Fitness or Courage check, CL = cost x5; SP goes to 0 either way
+  const sc = await stored(bS, sam.id); sc.customActions = [{ name: 'Big Swing', desc: 'A big swing.', cost: '3 SP' }]; await bS.saveCharacter(sc);
+  await bS.setVital(sam.id, 'spRemaining', 2); await kick(S);
+  const spBtn = () => costs(S).find((e) => e.textContent === '3 SP');
+  openActions(S, 'Samwise'); ok(await until(() => spBtn() && spBtn().tagName === 'BUTTON'), P('the custom 3 SP action has a cost button'));
+  S.click(spBtn());
+  ok(await until(() => !S.$('actionDetail').hidden && /CL 15 \(SP cost x5\)/.test(S.$('actionDesc').textContent) && /you have 2 left/.test(S.$('actionDesc').textContent)), P('3 SP with 2 left: the check card, CL 15'));
+  ok([...S.$('overSkill').options].map((o) => o.textContent.split(' ')[0]).join() === 'Athletics,Fitness,Courage', P('Athletics, Fitness or Courage'));
+  S.$('overDie').value = '20'; S.click(S.$('overSet'));
+  ok(await until(() => /Action Performed: Big Swing \(Athletics d20 20 .* vs CL 15, passed; SP to 0\)/.test(S.$('actionFeedback').textContent)), P('a pass: ' + S.$('actionFeedback').textContent));
+  ok(await until(async () => (await stored(bS, sam.id)).vitals.spRemaining === 0), P('SP to 0 after a pass'));
+  await bS.setVital(sam.id, 'spRemaining', 1); await kick(S);
+  S.click(spBtn()); ok(await until(() => !!S.$('overDie')), P('the card again at 1 SP'));
+  S.$('overSkill').value = S.$('overSkill').options[2].value; S.$('overDie').value = '1'; S.click(S.$('overSet'));
+  ok(await until(() => /Action failed: Big Swing \(Courage d20 1 .* vs CL 15, failed; SP to 0\)/.test(S.$('actionFeedback').textContent)), P('a fail: ' + S.$('actionFeedback').textContent));
+  ok(await until(async () => (await stored(bS, sam.id)).vitals.spRemaining === 0), P('SP to 0 after a fail too'));
+  S.click(S.$('actionsClose'));
   // end of encounter: boxes go away
   await bR.endEncounter(G); await kick(R); await kick(S);
   openActions(S, 'Samwise'); ok(!S.$('actionAp'), P('no boxes once the encounter is over'));
