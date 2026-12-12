@@ -75,9 +75,28 @@ async function scenario(label, makeAs) {
   // repeated polling does not stack
   await kick(S); await kick(S); await kick(R); await wait(200);
   ok((await stored(bS, sam.id)).vitals.spRemaining === 3, P('only once per turn change'));
+  // Winded (0 SP): no SP back at turn start until the third Winded turn has ended (the turn it dropped to 0 counts; Ricky 2026-12-11)
+  const cycle = async () => { await bS.advanceTurn(G, sam.id); await bV.advanceTurn(G, ava.id); await kick(S); await kick(R); };
+  await bS.setVital(sam.id, 'spRemaining', 0); await kick(R);   // turn 1 of 3: Sam drops to 0 SP
+  ok(await until(() => /WINDED/.test(row(R, 'Samwise').textContent)), P('the roster shows WINDED at 0 SP'));
+  await cycle();
+  ok(await until(async () => { const c = await stored(bS, sam.id); return c.vitals.windedTurns === 1 && c.vitals.spRemaining === 0; }), P('Winded, second turn: no SP back'));
+  ok(await until(() => /Winded: no SP back \(1 of 3 turns done\)/.test(S.$('toast').textContent)), P('Sam is told: ' + S.$('toast').textContent));
+  await cycle();
+  ok(await until(async () => { const c = await stored(bS, sam.id); return c.vitals.windedTurns === 2 && c.vitals.spRemaining === 0; }), P('Winded, third turn: still no SP back'));
+  await cycle();
+  ok(await until(async () => { const c = await stored(bS, sam.id); return !('windedTurns' in c.vitals) && c.vitals.spRemaining === Math.min(SPmax, gain); }), P('after three Winded turns SP comes back as normal (+' + gain + ')'));
+  ok(await until(() => !/WINDED/.test(row(R, 'Samwise').textContent)), P('the WINDED tag goes once SP is above 0'));
+  await bS.setVital(sam.id, 'spRemaining', 0); await cycle();
+  ok(await until(async () => (await stored(bS, sam.id)).vitals.windedTurns === 1), P('Winded again: count starts over'));
+  await bS.setVital(sam.id, 'spRemaining', 2);
+  ok(!('windedTurns' in (await stored(bS, sam.id)).vitals), P('gaining SP any other way ends Winded'));
+  await bS.setVital(sam.id, 'spRemaining', 0); await cycle();
+  ok(await until(async () => (await stored(bS, sam.id)).vitals.windedTurns === 1), P('dropping to 0 again starts a fresh count (1, not 2)'));
   // end of encounter: boxes go away
   await bR.endEncounter(G); await kick(R); await kick(S);
   openActions(S, 'Samwise'); ok(!S.$('actionAp'), P('no boxes once the encounter is over'));
+  ok(!('windedTurns' in ((await stored(bS, sam.id)).vitals || {})), P('ending the encounter ends Winded'));
   for (const A of [R, S, V]) ok(A.w.__errors.length === 0, P('no script errors: ' + A.w.__errors.join('|')));
 }
 (async () => {

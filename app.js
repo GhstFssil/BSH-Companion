@@ -1274,6 +1274,7 @@
   function tokenTags(c) {
     const bt = tokenOf(c, 'bt'), wt = tokenOf(c, 'wt'), f = BSH.TOKENS.flags(bt), out = [];
     if (c.vitals && c.vitals.bleeding) out.push('BLEEDING');
+    if (c.vitals && c.vitals.spRemaining !== null && c.vitals.spRemaining !== undefined && c.vitals.spRemaining !== '' && Number(c.vitals.spRemaining) <= 0) out.push('WINDED');   // 0 SP (SP is blank outside encounters)
     if (bt) out.push('BT ' + bt + (f.incapacitated ? ' · INCAPACITATED' : f.stunned ? ' · STUNNED' : f.spDouble ? ' · SP COST x2' : ''));
     if (wt) out.push('WT ' + wt + (wt >= 3 ? ' · SKILL DISADV.' : wt >= 2 ? ' · SKILL ' + BSH.TOKENS.skillMod(wt) : ''));
     return out;
@@ -2067,7 +2068,7 @@
     await defendCheck();
     await comboLeaderCheck();
   }
-  // A new turn: that character regains all AP and some SP (1 + 1 per 10 full points of max SP; none if AP was 0 going in).
+  // A new turn: that character regains all AP and some SP (1 + 1 per 10 full points of max SP; none if AP was 0 going in, or while Winded).
   // My own device does it for my characters; a QM's device does it for anyone on the campaign page they have open. Once per turn change.
   async function applyTurnStarts() {
     for (const g of state.campaigns) {
@@ -2083,6 +2084,7 @@
       c.vitals = c.vitals || {}; c.vitals.turnMark = mark;
       if (res && res.applied) {
         c.vitals.apRemaining = res.apRemaining == null ? null : res.apRemaining; c.vitals.spRemaining = res.sp; delete c.vitals.apPenalty;
+        if (res.winded > 0) c.vitals.windedTurns = res.winded; else delete c.vitals.windedTurns;
         const mc = findChar(c.id); if (mc && mc !== c) { mc.vitals = Object.assign({}, mc.vitals, c.vitals); }
         if (c.vitals.bleeding) {   // Bleeding: a Bleed Token at the start of each turn (each one beyond 100 costs 1 HP instead)
           try {
@@ -2092,7 +2094,7 @@
             if (mine) showToast((c.info.name || 'Character') + ' is Bleeding: ' + (gb.hpLoss > 0 ? '1 HP lost' : 'Bleed Tokens ' + gb.bt) + '.');
           } catch (err) { /* tokens are best effort */ }
         }
-        if (mine) showToast('Your turn, ' + (c.info.name || 'character') + ': ' + (res.apRemaining == null ? 'AP back to full' : 'AP back to ' + fmt(res.apRemaining) + ' (a Critical Miss cost you 2)') + (res.spGain > 0 ? ', SP +' + fmt(res.spGain) : '') + '.');
+        if (mine) showToast('Your turn, ' + (c.info.name || 'character') + ': ' + (res.apRemaining == null ? 'AP back to full' : 'AP back to ' + fmt(res.apRemaining) + ' (a Critical Miss cost you 2)') + (res.spGain > 0 ? ', SP +' + fmt(res.spGain) : '') + (res.winded > 0 ? ', Winded: no SP back (' + res.winded + ' of 3 turns done)' : '') + '.');
         try { renderCampaignPage(); } catch (err) { /* page not open */ }
         if (!$('actionsModal').hidden && !$('actionsList').hidden) renderActionList();
       }

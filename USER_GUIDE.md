@@ -107,7 +107,7 @@ When the QM starts an encounter, a popup appears on everyone's device: **An Enco
 
 **Seeing results.** A roll's outcome (HIT, MISS, a skill check's TOTAL and so on) appears after half a second, big and bright in a highlighted box, with the calculation in larger text underneath. Numbers on the roster that change keep their old value for half a second, then flash as the new one comes in.
 
-**Start of your turn.** You get back the AP you spent and gain some SP, automatically. The first turn of an encounter gets no recovery. When the encounter ends, your SP goes back to full.
+**Start of your turn.** You get back the AP you spent and gain some SP, automatically. The first turn of an encounter gets no recovery. When the encounter ends, your SP goes back to full. At 0 SP you are **Winded** (the roster shows WINDED): you get no SP back at the start of your turns until your third Winded turn is over (the turn you dropped to 0 counts as the first), then SP comes back as normal. Gaining SP any other way ends it.
 
 **Spending points.** In an encounter, each action's cost box on the Actions card becomes a button. Tap it to spend the AP or SP. You can't spend more than you have.
 

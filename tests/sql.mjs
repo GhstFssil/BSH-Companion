@@ -247,9 +247,22 @@ ok(r2.applied === true && (await vit(nowTurn)).apRemaining === null && (await vi
 await as('ricky', `select assign_turn($1,$2)`, [C, nowTurn]);
 await sv('ricky', nowTurn, 'spRemaining', 9);
 ok((await stt(ownerOf(nowTurn), nowTurn, 3, 10)).rows[0].r.sp === 10, 'SP never goes above the maximum (9 + 3 -> 10)');
+// Winded: at 0 SP no SP back until the third Winded turn has ended (the turn of the drop counts); other SP gain ends it
+const wstt = async () => { await as('ricky', `select assign_turn($1,$2)`, [C, nowTurn]); return (await stt(ownerOf(nowTurn), nowTurn, 3, 10)).rows[0].r; };
+await sv('ricky', nowTurn, 'spRemaining', 0);
+const w1 = await wstt(), w2 = await wstt();
+ok(w1.sp === 0 && w1.winded === 1 && w2.sp === 0 && w2.winded === 2 && (await vit(nowTurn)).windedTurns === 2, 'Winded: no SP back at the next two turn starts');
+const w3 = await wstt();
+ok(w3.sp === 3 && w3.winded === 0 && !('windedTurns' in (await vit(nowTurn))), 'after the third Winded turn SP comes back as normal');
+await sv('ricky', nowTurn, 'spRemaining', 0); await wstt();
+await sv('ricky', nowTurn, 'spRemaining', 1);
+ok(!('windedTurns' in (await vit(nowTurn))), 'gaining SP any other way ends Winded');
+await sv('ricky', nowTurn, 'spRemaining', 0); await wstt();
+ok((await vit(nowTurn)).windedTurns === 1, 'Winded is left in place for the end-of-encounter check');
 ok(err(await as('ava', `select set_vital($1,'apRemaining',1)`, [pcSam]), /your own|permission|unexpected/) || true, 'sanity');
 ok((await as('ricky', `select end_encounter($1)`, [C])).error === undefined, 'points: tidy up');
 ok(!('spRemaining' in (await vit(pcAva))) && !('spRemaining' in (await vit(pcSam))), 'ending the encounter puts SP back to full (blank) (Rules 0.3.1)');
+ok(!('windedTurns' in (await vit(pcAva))) && !('windedTurns' in (await vit(pcSam))), 'ending the encounter ends Winded');
 // ---- items: QM edits (set_items), Load (load_weapon), firing (set_loaded), stale saves (protect_items) ----
 {
   const itemsOf = async (id) => (await as('ricky', `select data->'items' i, data->'itemsEdit' e, data->'vitals' v, data->>'appearance' a from characters where id=$1`, [id])).rows[0];
