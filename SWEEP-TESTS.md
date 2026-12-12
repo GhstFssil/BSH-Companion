@@ -29,7 +29,7 @@ After SQL comes combat. A test file not in the list goes in the area it fits and
 4. **Slow tests** (the slowest few files in the area, and any over 2 minutes): look for fixed waits, repeated boots that could be shared, more scenarios than the check needs. Speed one up only if every check still runs with the same values on both backends; record before and after times (3 runs each). Never loosen, drop or merge away a check.
 5. **Missing tests**: list the area's features (ARCHITECTURE.md's "Rules as implemented" and file notes, USER_GUIDE.md, the app's section comments) that no test in the area covers. Write tests for as many as the night's cap leaves room for, each on both backends where the feature runs on both, each passing 3 runs out of 3. A missing test that would need a change to the app, or that can't pass 3 out of 3 in one attempt, is not written. One that would show the app breaking the rulebook is a possible bug: don't commit it; it goes to "For Ricky" as a question. The rest go in the report as `Missing test: <feature>, what it would check`.
 
-After any change, run the whole area again, and each test you changed 3 times, then `node run-all.js` before the push: commit only when all pass. Map every new file in `tests/README.md`.
+After any change, run each test you changed 3 times (a combine: the new test; a deletion: nothing). Don't run the area or the whole suite again: commit when those pass. Map every new file in `tests/README.md`.
 
 ## Economy
 Read the area for economy as much as for failures: each test's run time, and the tokens a night spends reading it, are a cost. Economy changes come after the slow ones in the nightly cap.
