@@ -23,6 +23,8 @@
 - tests/sql.mjs, Winded: at 0 SP start_turn gives no SP for two turn starts (windedTurns 1, 2), the third gives SP as normal; set_vital SP > 0 and end_encounter remove windedTurns (2026-12-12-backlog)
 - tests/spend.js, Winded on both backends: WINDED roster tag, "Winded: no SP back (1 of 3 turns done)" note, SP back after three turns, fresh count after a drop, SP gain ends it, encounter end clears it (2026-12-12-backlog)
 - tests/spend.js, overspend: a 3 SP custom action with 2 SP left opens the Athletics/Fitness/Courage check card, CL 15; a pass performs it, a fail says "Action failed"; SP to 0 both times (2026-12-12-backlog)
+- tests/run-all.js, parallel runner checked by hand (named files, a missing file fails, exit code) (2026-12-12-run2-backlog)
 
 ## Time and efficiency by nights
 - 2026-12-12-backlog: 33 min, efficiency 60
+- 2026-12-12-run2-backlog: 1 min, efficiency 90

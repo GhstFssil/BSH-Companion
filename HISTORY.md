@@ -131,3 +131,6 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 11:07 | v8 | published: service worker fetches revalidate with the server (cache: no-cache) so Safari stops showing old files after a deploy; server Caddyfile now sends Cache-Control: no-cache instead of max-age=600 (v7.3 to 8)
 - 2026-12-12 13:06 | Nightly-backlog | backlog: Node 22 note in tests/README.md, parallel run-all.js; report sweep-reports/2026-12-12-run2-backlog.md; 1 min, efficiency 90
 - 2026-12-12 13:06 | main | backlog: restored Ricky's yes under the Node 22 question (dropped by mistake in the run-2 notes commit)
+- 2026-12-12 13:05 | Nightly-backlog | backlog: tests/README.md says the tests need Node 22+ and how to run them with npx node@22 (Ricky's yes, 2026-12-12 run 2)
+- 2026-12-12 13:05 | Nightly-backlog | backlog: run-all.js runs test files in parallel (--jobs N, default 2-4), in its own Node, and can take file names (Ricky's yes, 2026-12-12 run 2)
+- 2026-12-12 13:06 | Nightly-backlog | backlog: Node 22 note in tests/README.md, parallel run-all.js; report sweep-reports/2026-12-12-run2-backlog.md; 1 min, efficiency 90

@@ -6,9 +6,10 @@ Plain Node scripts, no test framework. Each prints `PASS`/`FAIL` lines and a fin
 ```
 cd tests && npm install      # jsdom and @electric-sql/pglite
 ```
+Needs Node 22 or newer: jsdom's undici crashes every browser test on Node 20. Where the system Node is older, run with `npx -y node@22 run-all.js` (or that Node's path).
 
 ## Run
-- Everything (except the two slow files): `node run-all.js`. Add `--slow` to include them.
+- Everything (except the two slow files): `node run-all.js`. Add `--slow` to include them. Files run a few at a time (the CPU count, 2 to 4); `--jobs N` sets it. Name files to run only those: `node run-all.js sql.mjs roster.js`. The test files run in the same Node as `run-all.js`.
 - One file: `node roster.js | grep -E "FAIL|^ALL"` (use `timeout 115` if your shell limits commands to ~2 minutes).
 
 ## How they work
