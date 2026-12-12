@@ -128,3 +128,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 08:46 | v7.3 | published: merged Nightly-backlog and Nightly-perf-etc into main (two nightly merges, v7.1 to 7.3); parked Built on Nightly-backlog entries deleted
 - 2026-12-12 09:10 | main (docs) | SWEEP-TESTS: tests sweep: after a change only the changed tests re-run (no area or whole-suite re-run) (Ricky)
 - 2026-12-12 09:22 | main (docs) | SWEEPS: test budget, waits on a background test use its output file or process ID, never pgrep -f (it matched its own wait loop twice on 2026-12-12) (Ricky)
+- 2026-12-12 11:07 | v8 | published: service worker fetches revalidate with the server (cache: no-cache) so Safari stops showing old files after a deploy; server Caddyfile now sends Cache-Control: no-cache instead of max-age=600 (v7.3 to 8)
