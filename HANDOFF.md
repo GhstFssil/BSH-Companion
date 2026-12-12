@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-11 18:10 (docs: hosting now the home server and tunnel, not GitHub; before that, docs benchmark rerun answer: Next step 1 now merges Nightly-backlog first; before that, docs benchmark fixes and Tavern server Part A done). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-11 19:56 (docs: backlog sweeps fall back to a test sweep; questions carry a recommended answer and confidence; before that, docs: hosting now the home server and tunnel, not GitHub; before that, docs benchmark rerun answer: Next step 1 now merges Nightly-backlog first; before that, docs benchmark fixes and Tavern server Part A done). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Served from `main` by the home server through the Cloudflare Tunnel (https://bsh-companion.theunassumingtavern.dev).
@@ -18,6 +18,7 @@ BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supaba
 - BACKLOG.md holds the app-vs-rules mismatch (Bugs) and the mechanics-automation ideas list from the review (Ideas).
 
 ## Decisions
+- Ricky (2026-12-11): a backlog night with nothing left to build becomes a test sweep night (`SWEEP-TESTS.md`). Every question for Ricky in BACKLOG.md gives `Rec: <answer> (NN%)`; the backlog sweep notes each date it asks one, and after two asks a Rec of 80%+ is taken as the answer and built.
 - Ricky (2026-12-04): Jump/Swim/Climb/Unconscious wording is Claude's draft, accepted "as a starting place".
 - Ricky (2026-11-29): ability automation, magic items and wound conditions are parked (the last Claude Ideas entry lists them).
 - Kidney Damage is "No effect." and Lingering Sickness is vomiting only, after their leftover stats were removed.
