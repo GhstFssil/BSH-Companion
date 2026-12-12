@@ -121,3 +121,8 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 00:55 | Nightly-perf-etc | perf-etc: slice 1, character list no longer drawn twice in a row by refreshChars (4 draws to 3 on opening My Characters); report sweep-reports/2026-12-12-perf-etc.md; 21 min, efficiency 72
 - 2026-12-12 07:31 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 4 answers (Gh_stF_ssil)
 - 2026-12-12 08:13 | main (docs) | SWEEPS: test budget in Testing rules (only tests covering the change, one run per change, no checks of failures outside it, timeout 240, no whole-suite run before the push); Ricky, after the 2026-12-12 night ran out of usage
+- 2026-12-12 00:18 | Nightly-backlog | Winded (a): at 0 SP no SP back at turn start until the third Winded turn has ended (the turn of the drop counts, Ricky 2026-12-11), other SP gain ends it, WINDED roster tag; campaigns.sql must be re-run
+- 2026-12-12 00:33 | Nightly-backlog | SP costs (b1): an Actions-list action costing more SP than is left opens an Athletics/Fitness/Courage check, CL = SP cost x5; a fail fails the action; SP to 0 either way (Rules 0.3.1)
+- 2026-12-12 00:34 | Nightly-backlog | backlog: built Winded (a) (no SP back for three turns at 0 SP; campaigns.sql must be re-run) and the overspend check (b1); report sweep-reports/2026-12-12-backlog.md; 33 min, efficiency 60
+- 2026-12-12 00:55 | Nightly-perf-etc | perf-etc: slice 1, character list no longer drawn twice in a row by refreshChars (4 draws to 3 on opening My Characters); report sweep-reports/2026-12-12-perf-etc.md; 21 min, efficiency 72
+- 2026-12-12 08:46 | v7.3 | published: merged Nightly-backlog and Nightly-perf-etc into main (two nightly merges, v7.1 to 7.3); parked Built on Nightly-backlog entries deleted

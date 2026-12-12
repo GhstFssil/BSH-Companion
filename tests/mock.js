@@ -319,6 +319,7 @@ function createMock() {
           if (!e && !tok) return P('Points can only be spent during an encounter.');
           if (c.owner !== me && !qm) return P('You can only spend points for your own characters.');
           c.data = Object.assign({}, c.data, { vitals: Object.assign({}, (c.data || {}).vitals, { [body.p_key]: body.p_value }) });
+          if (body.p_key === 'spRemaining' && body.p_value > 0) delete c.data.vitals.windedTurns;
           return send(204);
         }
         if (!e || !(e.seq > 0) || e.turn !== c.id) return send(200, { applied: false });
@@ -326,11 +327,13 @@ function createMock() {
         const mark = e.id + ':' + e.seq, v = (c.data || {}).vitals || {};
         if (v.turnMark === mark) return send(200, { applied: false });
         const ap = v.apRemaining == null || v.apRemaining === '' ? null : Number(v.apRemaining), sp = v.spRemaining == null || v.spRemaining === '' ? body.p_sp_max : Number(v.spRemaining);
-        const gain = ap !== null && ap <= 0 ? 0 : body.p_sp_gain, nsp = Math.min(body.p_sp_max, Math.max(sp, sp + gain));
+        const wn = sp <= 0 ? (Number(v.windedTurns) || 0) + 1 : 0, winded = wn >= 1 && wn <= 2;
+        const gain = (ap !== null && ap <= 0) || winded ? 0 : body.p_sp_gain, nsp = Math.min(body.p_sp_max, Math.max(sp, sp + gain));
         const nv = Object.assign({}, v, { apRemaining: null, spRemaining: nsp, turnMark: mark });
+        if (winded) nv.windedTurns = wn; else delete nv.windedTurns;
         if ((Number(v.apPenalty) || 0) > 0) { if (typeof body.p_ap_max === 'number') nv.apRemaining = Math.max(0, body.p_ap_max - Number(v.apPenalty)); delete nv.apPenalty; }
         c.data = Object.assign({}, c.data, { vitals: nv });
-        return send(200, { applied: true, spGain: nsp - sp, apRestored: ap !== null && ap > 0, sp: nsp, apRemaining: nv.apRemaining == null ? null : nv.apRemaining });
+        return send(200, { applied: true, spGain: nsp - sp, apRestored: ap !== null && ap > 0, sp: nsp, apRemaining: nv.apRemaining == null ? null : nv.apRemaining, winded: winded ? wn : 0 });
       }
       if (p === '/rest/v1/rpc/start_encounter' || p === '/rest/v1/rpc/end_encounter' || p === '/rest/v1/rpc/set_initiative' || p === '/rest/v1/rpc/advance_turn' || p === '/rest/v1/rpc/assign_turn') {
         if (!me) return send(401, { message: 'JWT required' });
@@ -365,7 +368,7 @@ function createMock() {
           const was = g.encounter.turn; if (was && g.encounter.undo) { g.encounter.undo = Object.assign({}, g.encounter.undo); delete g.encounter.undo[was]; } if (was) dropUndo(g.id, was);
           g.encounter.turn = body.p_character; g.encounter.moved = true; g.encounter.seq = (g.encounter.seq || 0) + 1; return send(204);
         }
-        if (p.endsWith('end_encounter')) { if (!qm) return P('Only a QM can end an encounter.'); g.encounter = null; dropUndo(g.id, null); db.characters.forEach((ch) => { const ov = (ch.data || {}).vitals || {}; if (ch.campaign_id === g.id && ('nextCrit' in ov || 'spRemaining' in ov)) { const v = Object.assign({}, ch.data.vitals); delete v.nextCrit; delete v.spRemaining; ch.data = Object.assign({}, ch.data, { vitals: v }); } }); db.events = db.events.filter((e) => e.campaign_id !== g.id); db.tokens = db.tokens.filter((t) => t.campaign_id !== g.id); return send(204); }
+        if (p.endsWith('end_encounter')) { if (!qm) return P('Only a QM can end an encounter.'); g.encounter = null; dropUndo(g.id, null); db.characters.forEach((ch) => { const ov = (ch.data || {}).vitals || {}; if (ch.campaign_id === g.id && ('nextCrit' in ov || 'spRemaining' in ov || 'windedTurns' in ov)) { const v = Object.assign({}, ch.data.vitals); delete v.nextCrit; delete v.spRemaining; delete v.windedTurns; ch.data = Object.assign({}, ch.data, { vitals: v }); } }); db.events = db.events.filter((e) => e.campaign_id !== g.id); db.tokens = db.tokens.filter((t) => t.campaign_id !== g.id); return send(204); }
         if (!Number.isInteger(body.p_die) || body.p_die < 1 || body.p_die > 12) return P('The d12 roll must be between 1 and 12.');
         if (!g || !g.encounter) return P('There is no active encounter.');
         const c = db.characters.find((x) => x.id === body.p_character);

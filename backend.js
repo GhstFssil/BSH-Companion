@@ -29,7 +29,7 @@
  *             setVital(charId, 'apRemaining'|'spRemaining', value)   (spend points during an encounter; owner or QM; 'bt'|'wt'|'bleeding' any time),
  *             setItems(charId, items) -> itemsEdit (QM only), loadWeapon(charId, itemUid, apLeft) -> {items, itemsEdit} (owner or QM, encounter),
  *             setLoaded(charId, itemUid, loaded) -> {items, itemsEdit} (owner or QM),
- *             startTurn(charId, spGain, spMax, apMax?) -> {applied, ...}     (AP back to full, SP +spGain unless AP was 0; once per turn change)
+ *             startTurn(charId, spGain, spMax, apMax?) -> {applied, ...}     (AP back to full, SP +spGain unless AP was 0 or Winded; once per turn change)
  *             (listCampaigns rows carry `encounter`: null, or { id, startedAt, round, turn, moved, initiatives: { charId: {die, ib, total, tb, by} } })
  *             turn order = highest total first, ties by the random tb (see BSHBackend.turnOrder)
  *             listCompendiums() -> [{id, name, data, ownerId, mine, updated}] (yours, plus any used by a campaign where you are QM), saveCompendium({id, name, data}) (yours only),
@@ -944,7 +944,7 @@
         wr(GR, campaigns); localDropUndo(campaignId, null);
         Object.keys(rd(ACC, {})).forEach((email) => {   // Next Hit Critical flags end with the encounter; SP returns to full (blank)
           const list = rd(CH(email), []); let hit = false;
-          list.forEach((c) => { if (c.campaignId === campaignId && c.vitals && ('nextCrit' in c.vitals || 'spRemaining' in c.vitals)) { const v = Object.assign({}, c.vitals); delete v.nextCrit; delete v.spRemaining; c.vitals = v; hit = true; } });
+          list.forEach((c) => { if (c.campaignId === campaignId && c.vitals && ('nextCrit' in c.vitals || 'spRemaining' in c.vitals || 'windedTurns' in c.vitals)) { const v = Object.assign({}, c.vitals); delete v.nextCrit; delete v.spRemaining; delete v.windedTurns; c.vitals = v; hit = true; } });
           if (hit) wr(CH(email), list);
         });
       },
@@ -1011,6 +1011,7 @@
         if (!g || (!g.encounter && !tok)) throw fail('Points can only be spent during an encounter.');
         if (f.email !== uid && !isQmOf(g, uid)) throw fail('You can only spend points for your own characters.');
         f.c.vitals = Object.assign({}, f.c.vitals, { [key]: value });
+        if (key === 'spRemaining' && value > 0) delete f.c.vitals.windedTurns;   // gaining SP ends Winded
         wr(CH(f.email), f.list);
       },
 
@@ -1336,14 +1337,16 @@
         if (v.turnMark === mark) return { applied: false };
         const ap = v.apRemaining == null || v.apRemaining === '' ? null : Number(v.apRemaining);
         const sp = v.spRemaining == null || v.spRemaining === '' ? spMax : Number(v.spRemaining);
-        const gain = ap !== null && ap <= 0 ? 0 : spGain, nsp = Math.min(spMax, Math.max(sp, sp + gain));
+        const wn = sp <= 0 ? (Number(v.windedTurns) || 0) + 1 : 0, winded = wn >= 1 && wn <= 2;   // Winded: no SP back until its third turn has ended
+        const gain = (ap !== null && ap <= 0) || winded ? 0 : spGain, nsp = Math.min(spMax, Math.max(sp, sp + gain));
         f.c.vitals = Object.assign({}, v, { apRemaining: null, spRemaining: nsp, turnMark: mark });
+        if (winded) f.c.vitals.windedTurns = wn; else delete f.c.vitals.windedTurns;
         if ((Number(v.apPenalty) || 0) > 0) {   // a Critical Miss last turn: that much AP is not recovered now
           if (typeof apMax === 'number' && apMax >= 0 && apMax <= 1000) f.c.vitals.apRemaining = Math.max(0, apMax - Number(v.apPenalty));
           delete f.c.vitals.apPenalty;
         }
         wr(CH(f.email), f.list);
-        return { applied: true, spGain: nsp - sp, apRestored: ap !== null && ap > 0, sp: nsp, apRemaining: f.c.vitals.apRemaining == null ? null : f.c.vitals.apRemaining };
+        return { applied: true, spGain: nsp - sp, apRestored: ap !== null && ap > 0, sp: nsp, apRemaining: f.c.vitals.apRemaining == null ? null : f.c.vitals.apRemaining, winded: winded ? wn : 0 };
       },
 
       async advanceTurn(campaignId, fromId) {
