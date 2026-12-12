@@ -1274,6 +1274,7 @@
   function tokenTags(c) {
     const bt = tokenOf(c, 'bt'), wt = tokenOf(c, 'wt'), f = BSH.TOKENS.flags(bt), out = [];
     if (c.vitals && c.vitals.bleeding) out.push('BLEEDING');
+    if (c.vitals && c.vitals.spRemaining !== null && c.vitals.spRemaining !== undefined && c.vitals.spRemaining !== '' && Number(c.vitals.spRemaining) <= 0) out.push('WINDED');   // 0 SP (SP is blank outside encounters)
     if (bt) out.push('BT ' + bt + (f.incapacitated ? ' · INCAPACITATED' : f.stunned ? ' · STUNNED' : f.spDouble ? ' · SP COST x2' : ''));
     if (wt) out.push('WT ' + wt + (wt >= 3 ? ' · SKILL DISADV.' : wt >= 2 ? ' · SKILL ' + BSH.TOKENS.skillMod(wt) : ''));
     return out;
@@ -1854,6 +1855,7 @@
     const c = actionCh(), m = /^(\d+(?:\.\d+)?)\s*(AP|SP)$/.exec(a.cost || '');
     if (!m || !actionEncounter()) return;
     const key = m[2], res = BSH.compute(c), now = vitalNow(c, res, key), amount = Number(m[1]) * (key === 'SP' && BSH.TOKENS.flags(tokenOf(c, 'bt')).spDouble ? 2 : 1);   // 20+ BT doubles SP costs
+    if (key === 'SP' && now < amount && !marked) { overspendCard(a, amount); return; }
     if (now < amount) { actionFeedback = 'Not enough ' + key + ' for ' + a.name + ' (' + fmt(now) + ' left).'; renderActionList(); return; }
     if (!marked) await undoMark(c, a.name, []);
     const next = r2(now - amount), field = key.toLowerCase() + 'Remaining';
@@ -1864,6 +1866,43 @@
     actionFeedback = 'Action Performed: ' + a.name + ' (-' + fmt(amount) + ' ' + key + ')';
     renderActionList();
     try { renderCampaignPage(); } catch (e) { /* page not open */ }
+  }
+  // Overspend (Rules 0.3.1): an action costing more SP than is left needs an Athletics, Fitness or Courage check, CL = SP cost x5,
+  // or the action fails; SP goes to 0 either way. The cost is the one charged (doubled at 20+ BT).
+  function overspendCard(a, amount) {
+    const c = actionCh(), cl = amount * 5, res = BSH.compute(c), wtMod = BSH.TOKENS.skillMod(tokenOf(c, 'wt'));
+    const idx = ['Athletics', 'Fitness', 'Courage'].map((n) => BSH.SKILLS.findIndex((x) => x.name === n));
+    const skill = h('select', { id: 'overSkill', 'aria-label': 'Skill' }, ...idx.map((i) => h('option', { value: String(i), text: BSH.SKILLS[i].name + '  ' + signed(res.skillMod[i] + wtMod) })));
+    const die = h('input', { id: 'overDie', type: 'number', inputmode: 'numeric', min: '1', max: '20', step: '1', placeholder: 'd20', 'aria-label': 'Your d20' });
+    const out = h('p', { class: 'skill-out', id: 'overOut', role: 'status' }), adv = advStepper();
+    let busy = false;
+    async function go(n) {
+      if (busy) return;
+      const advNote = adv.take();
+      if (!(n >= 1 && n <= 20) || Math.floor(n) !== n) { out.textContent = 'Enter the number on your d20 (1 to 20).'; return; }
+      const mc = actionCh();
+      if (!actionEncounter()) return;
+      busy = true;
+      try {
+        const i = +skill.value, mod = BSH.compute(mc).skillMod[i] + BSH.TOKENS.skillMod(tokenOf(mc, 'wt'));
+        const r = await etRoll({ ch: mc, title: BSH.SKILLS[i].name + ' check', sides: [20], typed: [n], labels: ['d20'], defensive: true });
+        if (!r) return;
+        const g = r.groups[0], nat = g.natural === 1 ? -5 : g.natural === 20 ? 5 : 0, total = mod + nat + g.total, pass = total >= cl;
+        await undoMark(mc, a.name, []);
+        await backend.setVital(mc.id, 'spRemaining', 0);
+        [mc, findChar(mc.id), actionChar].forEach((x) => { if (x) { x.vitals = x.vitals || {}; x.vitals.spRemaining = 0; } });
+        actionFeedback = (pass ? 'Action Performed: ' : 'Action failed: ') + a.name + ' (' + BSH.SKILLS[i].name + (advNote ? ' (' + advNote + ')' : '') + ' ' + g.text
+          + (mod < 0 ? ' - ' : ' + ') + fmt(Math.abs(mod)) + (nat ? (nat < 0 ? ' - 5' : ' + 5') : '') + ' = ' + fmt(total) + ' vs CL ' + fmt(cl) + (pass ? ', passed' : ', failed') + '; SP to 0)';
+        showActionList(); renderActionList();
+        try { renderCampaignPage(); } catch (e) { /* page not open */ }
+      } catch (e) { out.textContent = e.message; } finally { busy = false; }
+    }
+    const rollBtn = h('button', { class: 'btn small', type: 'button', id: 'overRoll', text: 'ROLL D20', onclick: () => { const n = adv.roll(20); die.value = n; go(n); } });
+    const goBtn = h('button', { class: 'btn small', type: 'button', id: 'overSet', text: 'CHECK WITH MY ROLL', onclick: () => go(die.value === '' ? NaN : Number(die.value)) });
+    showActionCard(a.name, [
+      h('span', { class: 'dline', text: 'Not enough SP: this costs ' + fmt(amount) + ' SP and you have ' + fmt(vitalNow(c, res, 'SP')) + ' left.' }),
+      h('span', { class: 'dline', text: 'Make an Athletics, Fitness or Courage check, CL ' + fmt(cl) + ' (SP cost x5), or the action fails. Either way your SP goes to 0.' }),
+      skill, etStepper(c), adv.el, rollBtn, die, goBtn, out], showActionList);
   }
   // Attack actions: the character's own attacks, then the attacks of weapons in hand, then a Load for each held weapon with a Load Cost.
   // An attack that needs loading shows LOAD FIRST (no button) until its weapon is loaded.
@@ -2067,7 +2106,7 @@
     await defendCheck();
     await comboLeaderCheck();
   }
-  // A new turn: that character regains all AP and some SP (1 + 1 per 10 full points of max SP; none if AP was 0 going in).
+  // A new turn: that character regains all AP and some SP (1 + 1 per 10 full points of max SP; none if AP was 0 going in, or while Winded).
   // My own device does it for my characters; a QM's device does it for anyone on the campaign page they have open. Once per turn change.
   async function applyTurnStarts() {
     for (const g of state.campaigns) {
@@ -2083,6 +2122,7 @@
       c.vitals = c.vitals || {}; c.vitals.turnMark = mark;
       if (res && res.applied) {
         c.vitals.apRemaining = res.apRemaining == null ? null : res.apRemaining; c.vitals.spRemaining = res.sp; delete c.vitals.apPenalty;
+        if (res.winded > 0) c.vitals.windedTurns = res.winded; else delete c.vitals.windedTurns;
         const mc = findChar(c.id); if (mc && mc !== c) { mc.vitals = Object.assign({}, mc.vitals, c.vitals); }
         if (c.vitals.bleeding) {   // Bleeding: a Bleed Token at the start of each turn (each one beyond 100 costs 1 HP instead)
           try {
@@ -2092,7 +2132,7 @@
             if (mine) showToast((c.info.name || 'Character') + ' is Bleeding: ' + (gb.hpLoss > 0 ? '1 HP lost' : 'Bleed Tokens ' + gb.bt) + '.');
           } catch (err) { /* tokens are best effort */ }
         }
-        if (mine) showToast('Your turn, ' + (c.info.name || 'character') + ': ' + (res.apRemaining == null ? 'AP back to full' : 'AP back to ' + fmt(res.apRemaining) + ' (a Critical Miss cost you 2)') + (res.spGain > 0 ? ', SP +' + fmt(res.spGain) : '') + '.');
+        if (mine) showToast('Your turn, ' + (c.info.name || 'character') + ': ' + (res.apRemaining == null ? 'AP back to full' : 'AP back to ' + fmt(res.apRemaining) + ' (a Critical Miss cost you 2)') + (res.spGain > 0 ? ', SP +' + fmt(res.spGain) : '') + (res.winded > 0 ? ', Winded: no SP back (' + res.winded + ' of 3 turns done)' : '') + '.');
         try { renderCampaignPage(); } catch (err) { /* page not open */ }
         if (!$('actionsModal').hidden && !$('actionsList').hidden) renderActionList();
       }
