@@ -26,12 +26,16 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (R261201) Add a dev requests page to the main menu.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261211) backlog: Winded (a): at 0 SP no SP back at turn start until the third Winded turn has ended (the turn of the drop counts), other SP gain ends it, WINDED tag; campaigns.sql must be re-run; tests/sql.mjs, tests/spend.js
-- [x] (C261204) backlog: SP costs (b1): overspend check card for Actions-list actions (Ath/Fit/Cou, CL = SP cost x5, SP to 0 either way); tests/spend.js
+- [x] (C261212) backlog: tests/README.md says the tests need Node 22+ (npx node@22); docs only
+- [x] (C261212) backlog: run-all.js runs test files in parallel (--jobs N), in its own Node, and takes file names; tests/run-all.js
 
 ## Nightly Sweep Questions
-- [ ] (C261212) backlog: Efficiency: install Node 22 on the server (the tests' jsdom/undici need it; Node 20 crashes every browser test, tonight used `npx -y node@22`), and say so in tests/README.md; Q: make it?; Rec: yes (90%); tests/README.md Setup, Tavern-Manager SERVER.md; asked 2026-12-12
-- [ ] (C261212) backlog: Efficiency: make `run-all.js` run test files a few at a time in parallel (the whole suite takes over 10 minutes on the server); Q: make it?; Rec: yes (70%); tests/run-all.js; asked 2026-12-12
+- [ ] (C261212) backlog: Efficiency: install Node 22 on the server (the tests' jsdom/undici need it; Node 20 crashes every browser test); the tests/README.md note is built on Nightly-backlog, the server install and Tavern-Manager SERVER.md are outside this repo, so a sweep can't build them; Q: make it?; Rec: yes (90%); Tavern-Manager SERVER.md; asked 2026-12-12
+  - A (Ricky, 2026-12-12): yes
+- [ ] (C261212) perf-etc: The campaign roster is rebuilt in full 3 times on opening a campaign and on every 15-second check even when nothing changed; Q: skip the redraw when nothing changed (saves 2 of 3 rebuilds on opening and most idle ones, tens of ms each on a phone; the 10-second initiative wait and change highlight must still redraw)?; Rec: yes, on a backlog night with a test (60%); app.js refreshCampaigns / renderCampaignChars
+  - A (Ricky, 2026-12-12): yes, on a backlog night with a test
+- [ ] (C261212) perf-etc: Efficiency: a failing test that an earlier sweep's report tonight already showed fails the same on the previous build need not be re-run there; Q: make it?; Rec: yes (65%); SWEEPS.md, Testing rules
+  - A (Ricky, 2026-12-12): yes
 
 ## Watch (untested)
 _none_
