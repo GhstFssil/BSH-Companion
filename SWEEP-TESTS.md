@@ -39,7 +39,7 @@ Read the area for economy as much as for failures: each test's run time, and the
 - **Docs**: two docs that point back and forth for the same thing, or a doc line that would be simpler with the same result, are not edited here (docs other than the tests' own README belong to `main`): write each as a question for Ricky with a Rec (combine into which file, or the simpler text).
 
 ## BACKLOG.md on `main`
-Only in the "For Ricky" commit (SWEEPS.md): questions, regressions and flaky tests it could not fix, under "## Bugs" or "## Questions for Ricky". The branch never edits BACKLOG.md.
+Only in the "For Ricky" commit (SWEEPS.md): questions, regressions and flaky tests it could not fix, under "## Bugs" or "## Nightly Sweep Questions". The branch never edits BACKLOG.md.
 
 ## The message
 Name the sweep "the test suite", and give the area, the pass / flaky / failing counts before and after, the total time before and after (and what economy saved), and the tests changed (one line each).
