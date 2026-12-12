@@ -100,3 +100,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 08:31 | main | backlog: nightly 2026-12-11 notes in BACKLOG.md (bug done and parked, SP costs split and part (a) parked, Winded moved to Questions)
 - 2026-12-11 09:04 | main | backlog: recorded Ricky's answer on Winded (the turn you hit 0 SP counts as the first of three)
 - 2026-12-11 18:10 | main | Docs: hosting, releases and sweeps described as the home server (repo /srv/git, Caddy, Cloudflare Tunnel, release hook, nightly run), not GitHub/Pages (Ricky, Tavern server B3 part 6)
+- 2026-12-11 18:17 | main | Docs: links point to Tavern-Manager's SERVER.md (the server guide is retired); release hook wording, not workflow
