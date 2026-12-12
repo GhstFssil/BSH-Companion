@@ -112,3 +112,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 08:30 | Nightly-backlog | backlog: built bow/crossbow range text and SP back to full at encounter end (campaigns.sql re-run needed); report sweep-reports/2026-12-11-backlog.md
 - 2026-12-11 19:20 | 7.1 | Merged Nightly-backlog to main (Ricky): dead characters' turns skipped, percentage stat changes multiply, Shift card and Respite text match Rules 0.3.1, bow/crossbow range text, SP back to full when an encounter ends (campaigns.sql changed: re-run it). APP_VERSION 7.1, CACHE bloodsoup-v65; the 6 entries parked under Built on Nightly-backlog deleted
 - 2026-12-11 19:21 | main (docs) | CLAUDE.md (Ricky's go): publishing runs no tests; the sessions that change files run the relevant tests
+- 2026-12-11 19:44 | main (docs) | SWEEPS.md: nightly run order now includes the new Lifebrained and Tavern backlog sweeps
