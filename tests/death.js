@@ -1,5 +1,6 @@
 // Death at 0 HP (Rules 0.3.1): HP at 0 or below means dead. The roster moves the character to the Dead list at once, even mid-encounter,
 // leaving a small "Name (Dead)" banner in its turn-order spot; the owner's device unticks Alive (Spiritual Guidance becomes 3). NPCs too.
+// A dead character's turn is skipped by itself, unless nobody alive is left in the initiative order.
 const { boot, wait, waitFor, api, checker } = require('./h.js');
 const { createMock } = require('./mock.js');
 const B = require('../engine.js');
@@ -55,11 +56,10 @@ async function scenario(label, makeAs) {
   ok(await until(async () => { const c = (await bS.listCharacters()).find((x) => x.id === pc.id); return c.info.alive === false && c.info.spiritualGuidance === 3; }, 8000), P('the player\'s device unticks Alive, Spiritual Guidance 3'));
   ok((await bS.listCharacters()).find((x) => x.id === other.id).info.alive !== false, P('the living character stays ticked'));
 
-  // it is Gruk's turn: the player can still end it from the banner; the QM's Give Explode Tokens skips the dead
-  ok(await waitFor(() => fallen(S, 'Gruk') && fallen(S, 'Gruk').classList.contains('turn') && fallen(S, 'Gruk').querySelector('[data-endturn]')), P('on Gruk\'s turn the player\'s banner has END TURN'));
-  ok(!fallen(R, 'Gruk').querySelector('[data-endturn]'), P('the QM does not end a player\'s turn from the banner'));
-  S.click(fallen(S, 'Gruk').querySelector('[data-endturn]'));
-  ok(await until(async () => { const g = (await bS.listCampaigns()).find((x) => x.id === G); return g.encounter.turn === other.id; }), P('END TURN moves the turn on to Bolt'));
+  // it was Gruk's turn: a dead character's turn is skipped by itself (no END TURN needed), and gets no turn start
+  ok(await until(async () => { const g = (await bS.listCampaigns()).find((x) => x.id === G); return g.encounter.turn === other.id; }, 12000), P('Gruk\'s turn is skipped by itself: the turn moves on to Bolt'));
+  ok(await waitFor(() => fallen(S, 'Gruk') && !fallen(S, 'Gruk').classList.contains('turn')), P('the banner no longer holds the turn'));
+  ok((await bS.listCharacters()).find((x) => x.id === pc.id).vitals.turnMark == null, P('the skipped turn gave Gruk no turn start'));
 
   // an NPC dies the same way; the QM's device unticks it
   await bR.qmDealDamage(G, npc.id, 14);
@@ -67,10 +67,21 @@ async function scenario(label, makeAs) {
   ok(await waitFor(() => fallen(R, 'Hag')), P('an NPC at 0 HP becomes a banner too'));
   ok(await until(async () => { const c = (await bR.listCharacters()).find((x) => x.id === npc.id); return c.info.alive === false; }, 8000), P('the QM\'s device unticks the NPC\'s Alive'));
 
+  // Bolt ends the turn: the dead Hag's turn is skipped by the QM's device, then Gruk's (new round), back to Bolt
+  await bS.advanceTurn(G, other.id);
+  ok(await until(async () => { const g = (await bR.listCampaigns()).find((x) => x.id === G); return g.encounter.turn === other.id && g.encounter.round === 2; }, 15000), P('two dead turns in a row are skipped: round 2, Bolt again'));
+
+  // Bolt dies too: nobody alive is left, so the turn is not skipped round after round; END TURN stays on the banner
+  await bR.qmDealDamage(G, other.id, 100); await open(R); await open(S);
+  ok(await waitFor(() => fallen(S, 'Bolt') && fallen(S, 'Bolt').classList.contains('turn') && fallen(S, 'Bolt').querySelector('[data-endturn]')), P('everyone dead: Bolt\'s banner keeps the turn and END TURN'));
+  ok(!fallen(R, 'Bolt').querySelector('[data-endturn]'), P('the QM does not end a player\'s turn from the banner'));
+  await wait(6000);
+  ok((await bR.listCampaigns()).find((x) => x.id === G).encounter.round === 2, P('everyone dead: the round does not spin on'));
+
   // after the encounter there is no banner; the dead stay on the Dead list
   await bR.endEncounter(G); await open(R);
-  ok(await waitFor(() => rowsOf(R).length === 1 && /Bolt/.test(rowsOf(R)[0].textContent)), P('after the encounter only Bolt is in the roster'));
-  R.click(R.$('deadTab')); ok(/Gruk/.test(R.$('charSideList').textContent) && /Hag/.test(R.$('charSideList').textContent), P('Gruk and Hag are on the Dead list'));
+  ok(await waitFor(() => rowsOf(R).length === 0), P('after the encounter no banners are left'));
+  R.click(R.$('deadTab')); ok(['Gruk', 'Hag', 'Bolt'].every((n) => R.$('charSideList').textContent.includes(n)), P('Gruk, Hag and Bolt are on the Dead list'));
   for (const A of [R, S]) ok(A.w.__errors.length === 0, P('no script errors: ' + A.w.__errors.join('|')));
 }
 (async () => {

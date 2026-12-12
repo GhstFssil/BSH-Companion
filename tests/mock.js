@@ -365,7 +365,7 @@ function createMock() {
           const was = g.encounter.turn; if (was && g.encounter.undo) { g.encounter.undo = Object.assign({}, g.encounter.undo); delete g.encounter.undo[was]; } if (was) dropUndo(g.id, was);
           g.encounter.turn = body.p_character; g.encounter.moved = true; g.encounter.seq = (g.encounter.seq || 0) + 1; return send(204);
         }
-        if (p.endsWith('end_encounter')) { if (!qm) return P('Only a QM can end an encounter.'); g.encounter = null; dropUndo(g.id, null); db.characters.forEach((ch) => { if (ch.campaign_id === g.id && ((ch.data || {}).vitals || {}).nextCrit) { const v = Object.assign({}, ch.data.vitals); delete v.nextCrit; ch.data = Object.assign({}, ch.data, { vitals: v }); } }); db.events = db.events.filter((e) => e.campaign_id !== g.id); db.tokens = db.tokens.filter((t) => t.campaign_id !== g.id); return send(204); }
+        if (p.endsWith('end_encounter')) { if (!qm) return P('Only a QM can end an encounter.'); g.encounter = null; dropUndo(g.id, null); db.characters.forEach((ch) => { const ov = (ch.data || {}).vitals || {}; if (ch.campaign_id === g.id && ('nextCrit' in ov || 'spRemaining' in ov)) { const v = Object.assign({}, ch.data.vitals); delete v.nextCrit; delete v.spRemaining; ch.data = Object.assign({}, ch.data, { vitals: v }); } }); db.events = db.events.filter((e) => e.campaign_id !== g.id); db.tokens = db.tokens.filter((t) => t.campaign_id !== g.id); return send(204); }
         if (!Number.isInteger(body.p_die) || body.p_die < 1 || body.p_die > 12) return P('The d12 roll must be between 1 and 12.');
         if (!g || !g.encounter) return P('There is no active encounter.');
         const c = db.characters.find((x) => x.id === body.p_character);

@@ -180,7 +180,7 @@
   const authInputs = [loginUser, loginPass, createName, createUser, createEmail, createPass, forgotWho, resetPass, resetPass2];
 
   // The app's version. Changed only when Ricky says so (not automatically).
-  const APP_VERSION = '7';
+  const APP_VERSION = '7.1';
   $('appVersion').textContent = 'v' + APP_VERSION;
   let lastRoute = 'start', sheetBack = null;
 
@@ -719,8 +719,8 @@
   $('inactiveTab').addEventListener('click', () => { charSideOpen = charSideOpen === 'inactive' ? null : 'inactive'; paintCharSide(); });
   $('charSideClose').addEventListener('click', () => { charSideOpen = null; paintCharSide(); });
 
-  // A dead character's spot in the encounter's turn order: just the name and (Dead). If the turn lands on it, whoever could end
-  // that turn (the player for their character, the QM for an NPC) still gets END TURN.
+  // A dead character's spot in the encounter's turn order: just the name and (Dead). Its turn is skipped by itself (skipDeadTurn);
+  // if the turn still sits on it (no device that may end it is open), whoever could end it (the player, the QM for an NPC) gets END TURN.
   function fallenRow(g, r, qm, turnId) {
     const c = r.ch, myTurn = !!turnId && c.id === turnId;
     return h('div', { class: 'member cchar fallen' + (myTurn ? ' turn' : ''), 'data-fallen': c.id },
@@ -1185,7 +1185,7 @@
   const ACTIONS = [
     { name: 'Movement', desc: 'Run up to your full RD.', cost: '3 AP', refs: (st) => [['RD', fmt(st[2])]] },
     { name: 'Half Movement', desc: 'Run up to half your RD, rounded up.', cost: '2 AP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
-    { name: 'Shift', desc: 'Move 1 space, avoiding standard reaction attacks.', cost: '1 AP' },
+    { name: 'Shift', desc: 'Move 1 m in a direction of your choice.', cost: '1 AP' },
     { name: 'Combo Attack', combo: true, desc: 'Declare a Combo Attack with another character in the encounter (the Finisher) and roll a Skill Check from the Combo Check table. It then waits for the Finisher\'s turn and ends when your next turn begins.', cost: '3 AP' },
     { name: 'Block/Parry', desc: 'Attempt to stop an Attack with an Equipped Weapon or Shield that has a CR. Use only as a Reaction to being Attacked.', cost: '2 AP',
       refs: (st, c) => [['CR', highestCr(c)]] },
@@ -1213,7 +1213,7 @@
   function highestCr(c) { const b = bestCr(c); return b === null ? 'N/A' : b.text; }
   // Rests from the rulebook (Travel, Rest, and Sustenance). hp/ep: dice [count, sides], flat add, pct of total HP.
   const REST_TYPES = [
-    { name: 'Respite', duration: '1 hour', effect: 'You can roll a Med Check to make and apply a Salve if you are Trained in it. You recover 1D2 HP and 1D2-1 EP; this effect cannot be used again until you recover at least 2 EP.',
+    { name: 'Respite', duration: '1 hour', effect: 'You can roll a Med Check to make and apply a Salve. You recover 1D2 HP and 1D2-1 EP; this effect cannot be used again until you recover at least 2 EP.',
       bt: '1D4', btx: { dice: [1, 4] }, cd: 2, hp: { dice: [1, 2] }, ep: { dice: [1, 2], add: -1 } },
     { name: 'Short Rest', duration: '4 hours', effect: 'You can sleep for up to 3 hours and/or eat a full meal if you wish. You recover 1D4+1 HP and 1D2+1 EP; this effect cannot be used again until you recover at least 6 EP.',
       bt: '2D4', btx: { dice: [2, 4] }, cd: 6, hp: { dice: [1, 4], add: 1 }, ep: { dice: [1, 2], add: 1 } },
@@ -2072,11 +2072,12 @@
   async function applyTurnStarts() {
     for (const g of state.campaigns) {
       const e = g.encounter;
-      if (!e || !e.turn || !(e.seq > 0) || !myMembership(g)) continue;
-      const mark = e.id + ':' + e.seq;
+      if (!e || !e.turn || !myMembership(g)) continue;
+      const mark = e.id + ':' + (e.seq || 0);
       let c = state.chars.find((x) => x.id === e.turn && x.campaignId === g.id), mine = !!c;
       if (!c && iAmQm(g) && state.campCharsFor === g.id) { const r = state.campChars.find((x) => x.ch.id === e.turn && !x.stub); c = r && r.ch; }
-      if (!c || (c.vitals && c.vitals.turnMark === mark)) continue;
+      if (c && BSH.isDead(c)) { await skipDeadTurn(g, c, mark); continue; }   // also one who dies during their own turn
+      if (!(e.seq > 0) || !c || (c.vitals && c.vitals.turnMark === mark)) continue;
       const cres = BSH.compute(c), max = cres.stat[1], gain = 1 + Math.floor(Math.max(0, max) / 10), apMax = cres.stat[VITALS.find((x) => x[0] === 'AP')[1]];
       let res; try { res = await backend.startTurn(c.id, gain, max, apMax); } catch (err) { continue; }
       c.vitals = c.vitals || {}; c.vitals.turnMark = mark;
@@ -2096,6 +2097,21 @@
         if (!$('actionsModal').hidden && !$('actionsList').hidden) renderActionList();
       }
     }
+  }
+  // A dead character's turn is skipped by itself (Ricky, 2026-12-08): the device that could press its END TURN (the owner's, or a
+  // QM's with the campaign page open) ends it, once per turn change, and gives it no turn start. Not when everyone else who
+  // rolled initiative is dead too (known from this device), so the turn never spins round by round.
+  const skipTried = new Set();
+  async function skipDeadTurn(g, c, mark) {
+    if (skipTried.has(mark)) return;
+    const others = Object.keys((g.encounter && g.encounter.initiatives) || {}).filter((id) => id !== c.id);
+    if (!others.length) return;
+    let rows; try { rows = await backend.listCampaignCharacters(g.id); } catch (err) { return; }   // fresh: the roster copy may be stale
+    const known = (id) => { const r = rows.find((x) => x.ch.id === id && !x.stub); return r ? normalizeChar(r.ch) : state.chars.find((x) => x.id === id); };
+    if (!others.some((id) => !BSH.isDead(known(id)))) return;   // a private NPC sheet (name only) counts as alive
+    skipTried.add(mark);
+    try { await backend.advanceTurn(g.id, c.id); } catch (err) { skipTried.delete(mark); return; }   // try again next tick (if another device skipped it first, the turn has moved on)
+    setTimeout(() => pollCampaigns(true), 0);
   }
   // While an encounter is running, keep my characters and the roster fresh (AP, HP and so on change as people act)
   let campSig = '';

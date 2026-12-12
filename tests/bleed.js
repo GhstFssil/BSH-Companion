@@ -13,5 +13,12 @@ c.vitals = { bt: 20, wt: 1 };
 const r = B.compute(c);
 ok(Math.abs(r.tokenCut - 0.2) < 1e-9 && Math.abs(r.stat[0] - hp0 * 0.8) < 1e-6, 'compute: 20 BT + 1 WT = -20% on aggregate stats');
 c.vitals = { bt: 20, wt: 1, overallPct: 10 };
-ok(Math.abs(B.compute(c).stat[0] - hp0 * 0.9) < 1e-6, 'token cut stacks with the overall % adjustment');
+ok(Math.abs(B.compute(c).stat[0] - hp0 * 1.1 * 0.8) < 1e-6, 'token cut stacks with the overall % adjustment by multiplying (Rules 0.3.1)');
+{ const d = B.blankCharacter(), base = B.compute(d).stat[0];
+  d.statAdjPct = Array(12).fill(0); d.statAdjPct[0] = -20; d.vitals = { overallPct: -10 };
+  ok(Math.abs(B.compute(d).stat[0] - base * 0.72) < 1e-6, 'a stat\'s -20% and the overall -10% leave 72% (Rules 0.3.1 example)');
+  d.vitals = { overallPct: 0 }; ok(Math.abs(B.compute(d).stat[0] - base * 0.8) < 1e-6, 'one % change alone works as before');
+  d.statAdjPct[0] = 0; d.statAdj = Array(12).fill(0); d.statAdj[0] = 3; d.vitals = { overallPct: 0 };
+  ok(Math.abs(B.compute(d).stat[0] - (base + 6)) < 1e-6, 'with no % change, the flat adjustment counts twice as on the sheet');
+  d.vitals = { overallPct: -50, wt: 1 }; ok(Math.abs(B.compute(d).stat[0] - (3 + (base + 3) * 0.5 * 0.9)) < 1e-6, 'the flat adjustment added in the total is not cut'); }
 console.log(bad ? bad + ' FAILED of ' + n : 'ALL ' + n + ' PASSED');

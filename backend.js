@@ -942,9 +942,9 @@
         if (!g || !isQmOf(g, uid)) throw fail('Only a QM can end an encounter.');
         g.encounter = null;
         wr(GR, campaigns); localDropUndo(campaignId, null);
-        Object.keys(rd(ACC, {})).forEach((email) => {   // Next Hit Critical flags end with the encounter
+        Object.keys(rd(ACC, {})).forEach((email) => {   // Next Hit Critical flags end with the encounter; SP returns to full (blank)
           const list = rd(CH(email), []); let hit = false;
-          list.forEach((c) => { if (c.campaignId === campaignId && c.vitals && c.vitals.nextCrit) { const v = Object.assign({}, c.vitals); delete v.nextCrit; c.vitals = v; hit = true; } });
+          list.forEach((c) => { if (c.campaignId === campaignId && c.vitals && ('nextCrit' in c.vitals || 'spRemaining' in c.vitals)) { const v = Object.assign({}, c.vitals); delete v.nextCrit; delete v.spRemaining; c.vitals = v; hit = true; } });
           if (hit) wr(CH(email), list);
         });
       },

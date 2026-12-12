@@ -117,7 +117,7 @@
     const ib = itemBuffs(ch);
     const v = ch.vitals || {};
     const tokenCut = TOKENS.cut(v.bt, v.wt);
-    const overall = num(v.overallPct) / 100 - tokenCut;   // Bleed and Wound Tokens reduce every Aggregate Stat
+    const overall = num(v.overallPct) / 100;   // Bleed and Wound Tokens (tokenCut) reduce every Aggregate Stat too
     const weight = num(ch.info && ch.info.weight);
 
     // Skill helpers (Aggregate!M27:N44) and final modifiers (Aggregate!D27:H44)
@@ -151,7 +151,9 @@
     // NOTE: faithful to the sheet, the +/- # adjustment is added in the helper AND again in the total.
     const statHelper = base.map((b, i) => b + statBuff[i] + statAdj[i]);
     const mob = !!(ch.info && (ch.info.kind === 'mob' || ch.info.kind === 'boss'));   // a mob's or boss's stats (variation, % changes) round to whole numbers
-    const stat = statHelper.map((h, i) => { const x = h + statAdj[i] + h * statPct[i] + h * overall; return mob ? round(x) : x; });
+    // Rules 0.3.1: multiple percentage changes to the same stat stack by multiplying (-20% and -10% leave 72%): the stat's own %,
+    // the overall %, and the token cut. One change alone gives the same as the sheet's h + h * pct.
+    const stat = statHelper.map((h, i) => { const x = statAdj[i] + h * (1 + statPct[i]) * (1 + overall) * (1 - tokenCut); return mob ? round(x) : x; });
 
     const subLevels = [];
     const classLevels = CLASSES.map((c) => {

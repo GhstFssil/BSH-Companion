@@ -23,12 +23,6 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (R261201) Add a dev requests page to the main menu.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261209) backlog: Dead characters' turns are skipped by themselves (Ricky's answer), not when nobody alive is left; tests/death.js
-- [x] (C261209) backlog: App math vs Rules 0.3.1: percentage changes to a stat multiply (stat %, overall %, token cut); tests/bleed.js
-- [x] (C261210) backlog: App math vs Rules 0.3.1: Shift card uses the rulebook text (1 m, any direction; no reaction-attack claim); tests/roster.js
-- [x] (C261210) backlog: App math vs Rules 0.3.1: Respite text drops "if you are Trained in it"; tests/roster.js
-- [x] (C261211) backlog: App math vs Rules 0.3.1: bow/crossbow effect text reads half the minimum to double the maximum range; tests/spawn.js
-- [x] (C261211) backlog: SP costs (a): SP back to full when an encounter ends (re-run campaigns.sql when published); tests/sql.mjs, tests/turns.js
 
 ## Questions for Ricky
 - [ ] (C261211) backlog: Winded (auto at 0 SP; +1 AP per action, SP actions double AP plus an overspend check; no SP at turn start; ends after 3 turns or on SP gain); Q: the rulebook says Winded ends at the end of your third turn in a row of being Winded. Does the turn in which you drop to 0 SP count as the first of those three, or does the count start with your next turn?; start_turn in supabase/campaigns.sql, applyTurnStarts in app.js
