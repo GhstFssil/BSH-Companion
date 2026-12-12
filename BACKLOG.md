@@ -26,8 +26,6 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (R261201) Add a dev requests page to the main menu.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261211) backlog: Winded (a): at 0 SP no SP back at turn start until the third Winded turn has ended (the turn of the drop counts), other SP gain ends it, WINDED tag; campaigns.sql must be re-run; tests/sql.mjs, tests/spend.js
-- [x] (C261204) backlog: SP costs (b1): overspend check card for Actions-list actions (Ath/Fit/Cou, CL = SP cost x5, SP to 0 either way); tests/spend.js
 
 ## Nightly Sweep Questions
 - [ ] (C261212) backlog: Efficiency: install Node 22 on the server (the tests' jsdom/undici need it; Node 20 crashes every browser test, tonight used `npx -y node@22`), and say so in tests/README.md; Q: make it?; Rec: yes (90%); tests/README.md Setup, Tavern-Manager SERVER.md; asked 2026-12-12

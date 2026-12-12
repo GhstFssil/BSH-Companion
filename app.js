@@ -180,7 +180,7 @@
   const authInputs = [loginUser, loginPass, createName, createUser, createEmail, createPass, forgotWho, resetPass, resetPass2];
 
   // The app's version. Changed only when Ricky says so (not automatically).
-  const APP_VERSION = '7.1';
+  const APP_VERSION = '7.3';
   $('appVersion').textContent = 'v' + APP_VERSION;
   let lastRoute = 'start', sheetBack = null;
 

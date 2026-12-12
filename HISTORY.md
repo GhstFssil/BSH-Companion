@@ -125,3 +125,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 00:33 | Nightly-backlog | SP costs (b1): an Actions-list action costing more SP than is left opens an Athletics/Fitness/Courage check, CL = SP cost x5; a fail fails the action; SP to 0 either way (Rules 0.3.1)
 - 2026-12-12 00:34 | Nightly-backlog | backlog: built Winded (a) (no SP back for three turns at 0 SP; campaigns.sql must be re-run) and the overspend check (b1); report sweep-reports/2026-12-12-backlog.md; 33 min, efficiency 60
 - 2026-12-12 00:55 | Nightly-perf-etc | perf-etc: slice 1, character list no longer drawn twice in a row by refreshChars (4 draws to 3 on opening My Characters); report sweep-reports/2026-12-12-perf-etc.md; 21 min, efficiency 72
+- 2026-12-12 08:46 | v7.3 | published: merged Nightly-backlog and Nightly-perf-etc into main (two nightly merges, v7.1 to 7.3); parked Built on Nightly-backlog entries deleted
