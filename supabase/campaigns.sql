@@ -558,8 +558,8 @@ begin
   update public.campaigns set encounter = null where id = p_campaign;
   delete from public.encounter_undo where campaign_id = p_campaign;
   -- Next Hit Critical ends with the encounter, and SP returns to full (blank) as soon as it ends (Rules 0.3.1)
-  update public.characters set data = jsonb_set(coalesce(data, '{}'::jsonb), '{vitals}', coalesce(data->'vitals', '{}'::jsonb) - 'nextCrit' - 'spRemaining')
-   where campaign_id = p_campaign and coalesce(data->'vitals', '{}'::jsonb) ?| array['nextCrit', 'spRemaining'];
+  update public.characters set data = jsonb_set(coalesce(data, '{}'::jsonb), '{vitals}', coalesce(data->'vitals', '{}'::jsonb) - 'nextCrit' - 'spRemaining' - 'windedTurns')
+   where campaign_id = p_campaign and coalesce(data->'vitals', '{}'::jsonb) ?| array['nextCrit', 'spRemaining', 'windedTurns'];
   delete from public.encounter_events where campaign_id = p_campaign;
 end;
 $$;
@@ -780,7 +780,8 @@ begin
     raise exception 'You can only spend points for your own characters.';
   end if;
   update public.characters
-     set data = jsonb_set(coalesce(data, '{}'::jsonb), '{vitals}', coalesce(data->'vitals', '{}'::jsonb) || jsonb_build_object(p_key, p_value))
+     set data = jsonb_set(coalesce(data, '{}'::jsonb), '{vitals}', (coalesce(data->'vitals', '{}'::jsonb) || jsonb_build_object(p_key, p_value))
+       - case when p_key = 'spRemaining' and p_value > 0 then 'windedTurns' else '' end)   -- gaining SP ends Winded
    where id = p_character;
 end;
 $$;
@@ -1124,6 +1125,8 @@ grant execute on function public.set_explode_tokens(uuid, int) to authenticated;
 
 -- When a turn starts (after End Turn, Advance Turn or Assign Turn) the character regains all AP and some SP:
 -- 1 + 1 per 10 full points of max SP (the app works that number out), but none if AP was 0 going in.
+-- Winded (0 SP): no SP back at turn start. windedTurns counts the Winded turns ended so far (the turn you drop to 0 counts,
+-- Ricky 2026-12-11); after the third, SP comes back as normal. Any other SP gain ends it (set_vital).
 -- Runs once per turn change (the turn number is kept on the character), by the owner's or a QM's device.
 drop function if exists public.start_turn(uuid, numeric, numeric);
 create or replace function public.start_turn(p_character uuid, p_sp_gain numeric, p_sp_max numeric, p_ap_max numeric default null)
@@ -1131,7 +1134,7 @@ returns jsonb
 language plpgsql security definer set search_path = public
 as $$
 declare
-  c record; enc jsonb; mark text; v jsonb; ap numeric; sp numeric; gain numeric;
+  c record; enc jsonb; mark text; v jsonb; ap numeric; sp numeric; gain numeric; wn int;
 begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
   if p_sp_gain is null or p_sp_gain < 0 or p_sp_gain > 1000 or p_sp_max is null or p_sp_max < 0 or p_sp_max > 100000 then raise exception 'That number is not valid.'; end if;
@@ -1149,8 +1152,10 @@ begin
   if v->>'turnMark' = mark then return jsonb_build_object('applied', false); end if;
   ap := nullif(v->>'apRemaining', '')::numeric;
   sp := coalesce(nullif(v->>'spRemaining', '')::numeric, p_sp_max);
-  gain := case when ap is not null and ap <= 0 then 0 else p_sp_gain end;
+  wn := case when sp <= 0 then coalesce(nullif(v->>'windedTurns', '')::int, 0) + 1 else 0 end;
+  gain := case when (ap is not null and ap <= 0) or (wn between 1 and 2) then 0 else p_sp_gain end;
   v := v || jsonb_build_object('apRemaining', null, 'spRemaining', least(p_sp_max, greatest(sp, sp + gain)), 'turnMark', mark);
+  v := case when wn between 1 and 2 then v || jsonb_build_object('windedTurns', wn) else v - 'windedTurns' end;
   -- a Critical Miss last turn: they fail to recover that much AP now
   if coalesce((v->>'apPenalty')::numeric, 0) > 0 then
     if p_ap_max is not null and p_ap_max >= 0 and p_ap_max <= 1000 then
@@ -1160,7 +1165,7 @@ begin
   end if;
   update public.characters set data = jsonb_set(coalesce(data, '{}'::jsonb), '{vitals}', v) where id = p_character;
   return jsonb_build_object('applied', true, 'spGain', least(p_sp_max, greatest(sp, sp + gain)) - sp, 'apRestored', ap is not null and ap > 0, 'sp', least(p_sp_max, greatest(sp, sp + gain)),
-    'apRemaining', v->'apRemaining');
+    'apRemaining', v->'apRemaining', 'winded', case when wn between 1 and 2 then wn else 0 end);
 end;
 $$;
 
