@@ -24,7 +24,7 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 
 ## Built on Nightly-backlog (not yet published)
 
-## Questions for Ricky
+## Nightly Sweep Questions
 - [ ] (C261211) backlog: Winded (auto at 0 SP; +1 AP per action, SP actions double AP plus an overspend check; no SP at turn start; ends after 3 turns or on SP gain); Q: the rulebook says Winded ends at the end of your third turn in a row of being Winded. Does the turn in which you drop to 0 SP count as the first of those three, or does the count start with your next turn?; start_turn in supabase/campaigns.sql, applyTurnStarts in app.js
   - A (Ricky, 2026-12-11): the turn in which you drop to 0 SP counts as the first of the three.
 
