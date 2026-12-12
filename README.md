@@ -2,8 +2,8 @@
 
 A progressive web app (PWA): one codebase that runs in any browser and installs on iPhone, Android, Mac and Windows.
 
-## Deploy (GitHub Pages)
-The live app is served by GitHub Pages from the `main` branch at https://bsh-companion.theunassumingtavern.dev (the `CNAME` file sets the custom domain). Pushing to `main` publishes it. It needs HTTPS to install on phones; GitHub Pages provides it. Each release's zip (Releases page) also works on any other static host. Open the link on each device:
+## Deploy (home server)
+The live app is served from the `main` branch by Ricky's home server (Caddy, put online by a Cloudflare Tunnel) at https://bsh-companion.theunassumingtavern.dev. Pushing `main` to the server's repo publishes it. It needs HTTPS to install on phones; Cloudflare provides it. Each release's zip (in `/srv/releases/bsh-companion/` on the server) also works on any other static host. Open the link on each device:
 - iPhone: Safari › Share › Add to Home Screen
 - Android: Chrome › menu › Install app
 - Mac / Windows: Chrome or Edge › install icon in the address bar
@@ -24,7 +24,7 @@ Free Supabase projects can be paused after a stretch of no use; restore the proj
 The Supabase JavaScript library (MIT license) is included in `vendor/` so the app works offline.
 
 ## Updating
-The version is `APP_VERSION` in `app.js` and the cache name is `CACHE` in `sw.js`. Both are bumped with every push to `main` that makes a release (anything but docs, `tests/` and `tools/`), or installed copies may keep showing the old files. Each such push also makes a GitHub release with the app zip. "Release N" sections below are feature batches, not versions (Release 5 shipped in version 4).
+The version is `APP_VERSION` in `app.js` and the cache name is `CACHE` in `sw.js`. Both are bumped with every push to `main` that makes a release (anything but docs, `tests/` and `tools/`), or installed copies may keep showing the old files. Each such push also makes a release with the app zip on the server. "Release N" sections below are feature batches, not versions (Release 5 shipped in version 4).
 
 ## Files
 See `ARCHITECTURE.md` for what each file does.

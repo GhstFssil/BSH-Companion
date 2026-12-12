@@ -103,6 +103,17 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-10 00:12 | Nightly-backlog | backlog: Respite text drops "if you are Trained in it" to match Rules 0.3.1; tests/roster.js
 - 2026-12-10 00:20 | Nightly-backlog | backlog: built Shift card rule text and Respite text (Rules 0.3.1); token-cut question answered, already additive; report sweep-reports/2026-12-10-backlog.md
 - 2026-12-10 00:22 | main | Nightly 2026-12-10-backlog: BACKLOG notes (2 built items parked, answered token-cut question removed as already done, bug entry trimmed)
+- 2026-12-11 08:31 | main | backlog: nightly 2026-12-11 notes in BACKLOG.md (bug done and parked, SP costs split and part (a) parked, Winded moved to Questions)
+- 2026-12-11 09:04 | main | backlog: recorded Ricky's answer on Winded (the turn you hit 0 SP counts as the first of three)
+- 2026-12-11 18:10 | main | Docs: hosting, releases and sweeps described as the home server (repo /srv/git, Caddy, Cloudflare Tunnel, release hook, nightly run), not GitHub/Pages (Ricky, Tavern server B3 part 6)
+- 2026-12-11 18:17 | main | Docs: links point to Tavern-Manager's SERVER.md (the server guide is retired); release hook wording, not workflow
 - 2026-12-11 08:22 | Nightly-backlog | backlog: Shortbow, Hunting Bow and Crossbow effect text now reads Rules 0.3.1's 'half the minimum range to double the maximum range' (spawndata.js); check in tests/spawn.js
 - 2026-12-11 08:30 | Nightly-backlog | backlog: SP returns to full when an encounter ends (Rules 0.3.1): end_encounter, local backend and mock clear vitals.spRemaining; tests in sql.mjs and turns.js; campaigns.sql must be re-run when published
 - 2026-12-11 08:30 | Nightly-backlog | backlog: built bow/crossbow range text and SP back to full at encounter end (campaigns.sql re-run needed); report sweep-reports/2026-12-11-backlog.md
+- 2026-12-11 19:20 | 7.1 | Merged Nightly-backlog to main (Ricky): dead characters' turns skipped, percentage stat changes multiply, Shift card and Respite text match Rules 0.3.1, bow/crossbow range text, SP back to full when an encounter ends (campaigns.sql changed: re-run it). APP_VERSION 7.1, CACHE bloodsoup-v65; the 6 entries parked under Built on Nightly-backlog deleted
+- 2026-12-11 19:21 | main (docs) | CLAUDE.md (Ricky's go): publishing runs no tests; the sessions that change files run the relevant tests
+- 2026-12-11 19:44 | main (docs) | SWEEPS.md: nightly run order now includes the new Lifebrained and Tavern backlog sweeps
+- 2026-12-11 19:57 | main (docs) | Sweeps (Ricky): a backlog night with nothing to build becomes a test sweep night (SWEEP-TESTS.md); questions for Ricky carry a recommended answer and confidence, asked dates noted, 80%+ after two asks taken as the answer; CLAUDE.md BACKLOG rule
+- 2026-12-11 20:11 | main (docs) | Sweeps (Ricky): new performance & etc. sweep (SWEEP-PERF-ETC.md) for the code and the files no sweep read; test sweep reads for economy; run order updated
+- 2026-12-11 20:52 | main (docs) | Sweeps: run time and 1-100 efficiency score in every report and message, one or two efficiency questions a night; backlog sweeps ask nothing in the session: questions go to BACKLOG.md "## Nightly Sweep Questions", answered on the Tavern landing's Nightly Sweep Questions page (Ricky)
+- 2026-12-11 21:52 | main (docs) | SWEEPS.md: branch sweeps' HISTORY.md lines give minutes and efficiency; HANDOFF updated (Ricky)

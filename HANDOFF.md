@@ -1,8 +1,8 @@
 # Handoff
-Last updated 2026-12-09 11:45 (docs benchmark rerun answer: Next step 1 now merges Nightly-backlog first; before that, docs benchmark fixes and Tavern server Part A done). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-11 21:52 (docs: branch sweeps give their minutes and efficiency in HISTORY.md; the docs benchmark scores every sweep's efficiency in DOCS-SCORECARD.md; before that, docs: sweep run times, efficiency scores and Nightly Sweep Questions; before that, docs: performance & etc. sweep and economy reading added to the sweeps; before that, backlog sweeps fall back to a test sweep).
 
 ## Goal
-BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Hosted on GitHub Pages from `main` (https://bsh-companion.theunassumingtavern.dev).
+BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Served from `main` by the home server through the Cloudflare Tunnel (https://bsh-companion.theunassumingtavern.dev).
 
 ## Done
 - Version 7 published 2026-12-08 (cache `bloodsoup-v64`): Tavern server A4, "Tavern account" wording on log-in, create-account and forgot-password screens and in the guide; README note. BSH's project is now the Tavern project (Ricky ran `tavern-account.sql` and Lifebrained's tables there). No BSH database change: `campaigns.sql` need not be re-run for this.
@@ -18,6 +18,7 @@ BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supaba
 - BACKLOG.md holds the app-vs-rules mismatch (Bugs) and the mechanics-automation ideas list from the review (Ideas).
 
 ## Decisions
+- Ricky (2026-12-11): a backlog night with nothing left to build becomes a test sweep night (`SWEEP-TESTS.md`). Every question for Ricky in BACKLOG.md gives `Rec: <answer> (NN%)`; the backlog sweep notes each date it asks one, and after two asks a Rec of 80%+ is taken as the answer and built. A nightly performance & etc. sweep (`SWEEP-PERF-ETC.md`, `Nightly-perf-etc`) measures the code and reads the files no other sweep reads; test sweeps read for economy (combine tests, stale files, simpler wording). Ricky (2026-12-11): every sweep reports its run time and a 1-100 efficiency score and proposes one or two efficiency changes as BACKLOG questions; sweeps ask nothing in the session: questions go to BACKLOG.md "## Nightly Sweep Questions", answered on the Tavern landing's Nightly Sweep Questions page (SWEEPS.md, Time and efficiency; Answers from Ricky). Ricky (2026-12-11): branch sweeps' HISTORY.md lines give their minutes and efficiency too; the docs benchmark scores every sweep's efficiency (minutes, own score, what it did) in DOCS-SCORECARD.md, Sweep efficiency, with each sweep's average and trend.
 - Ricky (2026-12-04): Jump/Swim/Climb/Unconscious wording is Claude's draft, accepted "as a starting place".
 - Ricky (2026-11-29): ability automation, magic items and wound conditions are parked (the last Claude Ideas entry lists them).
 - Kidney Damage is "No effect." and Lingering Sickness is vomiting only, after their leftover stats were removed.

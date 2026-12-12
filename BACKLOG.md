@@ -3,11 +3,11 @@ Either of us adds items here (bugs, ideas, questions). Newest at the top of each
 Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C Claude, R Ricky), e.g. `(C261206)`.
 
 ## Bugs
-- [ ] (C261204) App math vs Rules 0.3.1: copied rule text in spawndata.js (bow/crossbow range) is out of date.
 
 ## Ideas
-- [ ] (C261204) Winded: auto at 0 SP; +1 AP per action, SP actions cost double AP plus an overspend check; no SP at turn start; ends after 3 turns or on SP gain.
-- [ ] (C261204) SP costs: 2 SP per Move and Jump, 4 per Swim/Climb; overspend check prompt (Ath/Fit/Cou, CL = SP cost x5); SP refills when the encounter ends.
+- [ ] (C261204, split 2026-12-11-backlog) SP costs (b): overspend check prompt: an action costing more SP than is left asks for an Ath, Fit or Cou check, CL = SP cost x5; on a fail the action fails; SP goes to 0 either way.
+- [ ] (C261204, split 2026-12-11-backlog) SP costs (c): Movement and Half Movement also cost 2 SP (with the overspend check).
+- [ ] (C261204, split 2026-12-11-backlog) SP costs (d): Jump 2 SP, Swim/Climb 4 SP, built with those actions (Missing actions item).
 - [ ] (C261204) Exhaustion from EP left (75/50/25/0% of max) applying the stat cut and skill penalty; Exhaustion 4 sets Unconscious.
 - [ ] (C261204) Overencumbered from carried weight (lbs) vs CC: halve RD (10% at double CC) and block Jump/Dodge.
 - [ ] (C261204) Initiative: Critical Initiative (+3 AP round 1), random tie-break, Ambusher reroll Reaction (1 AP, round 1).
@@ -23,12 +23,10 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (R261201) Add a dev requests page to the main menu.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261209) backlog: Dead characters' turns are skipped by themselves (Ricky's answer), not when nobody alive is left; tests/death.js
-- [x] (C261209) backlog: App math vs Rules 0.3.1: percentage changes to a stat multiply (stat %, overall %, token cut); tests/bleed.js
-- [x] (C261210) backlog: App math vs Rules 0.3.1: Shift card uses the rulebook text (1 m, any direction; no reaction-attack claim); tests/roster.js
-- [x] (C261210) backlog: App math vs Rules 0.3.1: Respite text drops "if you are Trained in it"; tests/roster.js
 
-## Questions for Ricky
+## Nightly Sweep Questions
+- [ ] (C261211) backlog: Winded (auto at 0 SP; +1 AP per action, SP actions double AP plus an overspend check; no SP at turn start; ends after 3 turns or on SP gain); Q: the rulebook says Winded ends at the end of your third turn in a row of being Winded. Does the turn in which you drop to 0 SP count as the first of those three, or does the count start with your next turn?; start_turn in supabase/campaigns.sql, applyTurnStarts in app.js
+  - A (Ricky, 2026-12-11): the turn in which you drop to 0 SP counts as the first of the three.
 
 ## Watch (untested)
 _none_

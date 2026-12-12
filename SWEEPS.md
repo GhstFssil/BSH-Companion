@@ -1,16 +1,18 @@
 # Nightly sweeps: shared rules
 
-Each sweep takes a small, fixed share of the work every night, unattended, and stays on its own branch. Each scheduled session reads this file and its own sweep file, as cloned from `main`, before switching branches (a branch may carry older copies: ignore them). It reads no other sweep file.
+Each sweep takes a small, fixed share of the work every night, unattended, and stays on its own branch. Each scheduled session reads this file and its own sweep file, as cloned from `main`, before switching branches (a branch may carry older copies: ignore them). It reads no other sweep file, except where its sweep file says so (a backlog night with nothing to build reads `SWEEP-TESTS.md`).
 
 | Sweep | Tag | Branch | Its file | Each night |
 |---|---|---|---|---|
-| The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to two BACKLOG.md items built |
+| The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to two BACKLOG.md items built; nothing to build: a test sweep night |
+| Performance & etc. | `perf-etc` | `Nightly-perf-etc` | `SWEEP-PERF-ETC.md` | one slice (11): the code measured for wasted work, or the files no other sweep reads; economy throughout |
+| The test suite | `tests` | `Nightly-tests` | `SWEEP-TESTS.md` | not scheduled: a backlog night with nothing to build becomes one; one test area, at most 3 tests changed |
 
 ## Unattended rules
-- Nobody is watching: never ask. Decide, or leave the thing alone and write the question for Ricky (see "For Ricky").
+- Nobody is watching: never ask. Decide, or leave the thing alone and write the question for Ricky in BACKLOG.md (see "For Ricky"); never in the message.
 - CLAUDE.md applies (it loads when the repo is registered; don't read it again), except: the session-start summary, naming files before a big read, proposing a plan and waiting for a go-ahead, and the closing reply style.
 - Git identity: `git config user.email noreply@anthropic.com` and `git config user.name "BSH nightly sweep"`. Never use or write Ricky's email. Commit messages end with the attribution lines this session was given; if none were given, `Co-Authored-By: Claude <noreply@anthropic.com>`.
-- Never: edit the rulebook (`rules.js`) or CLAUDE.md; touch anything Ricky has parked (a BACKLOG entry marked "Parked by Ricky"); change looks or design beyond what an item asks; reformat or refactor beyond the item; bump `APP_VERSION` or `CACHE` (both come when Ricky merges); send a zip or publish anything; force-push, rebase or rewrite the sweep's branch (Ricky merges from it).
+- Never: edit the rulebook (`rules.js`) or CLAUDE.md (except an efficiency change Ricky approved: SWEEP-BACKLOG.md, Efficiency answers); touch anything Ricky has parked (a BACKLOG entry marked "Parked by Ricky"); change looks or design beyond what an item asks; reformat or refactor beyond the item; bump `APP_VERSION` or `CACHE` (both come when Ricky merges); send a zip or publish anything; force-push, rebase or rewrite the sweep's branch (Ricky merges from it).
 - On `main` a sweep only edits BACKLOG.md as its sweep file says and appends to other `.md` docs (never sweep reports or state files), then merges `main` into `next` ("For Ricky"). Everything else goes on its own branch. The branch never edits BACKLOG.md (so it never conflicts with `main`).
 - Never build from a `## Task:` section of BACKLOG.md.
 
@@ -25,6 +27,9 @@ Each sweep takes a small, fixed share of the work every night, unattended, and s
 
 ## Tests added by nights
 - tests/<file>.js, what it checks (<night>)
+
+## Time and efficiency by nights
+- <night>: NN min, efficiency NN
 ```
 If the branch has none yet, start with the sweep file's starting values and an empty list.
 
@@ -49,10 +54,10 @@ If the branch has none yet, start with the sweep file's starting values and an e
 - Commit only when all of those pass. If a change makes anything worse, undo it. After two failed attempts at the same fix, undo it and write it up in the report.
 
 ## HISTORY.md
-Every night, one line, appended (never read, edit or delete earlier lines): `echo '- YYYY-MM-DD HH:MM | Nightly-<tag> | <tag>: what you built, or "nothing built"; report sweep-reports/<night>.md' >> HISTORY.md` (America/Chicago time). Each built item also gets its own line in its commit. Commit the night's line with the report on the branch, and add one more line in the "For Ricky" commit on `main`.
+Every night, one line, appended (never read, edit or delete earlier lines): `echo '- YYYY-MM-DD HH:MM | Nightly-<tag> | <tag>: what you built, or "nothing built"; report sweep-reports/<night>.md; NN min, efficiency NN' >> HISTORY.md` (America/Chicago time). Each built item also gets its own line in its commit. Commit the night's line with the report on the branch, and add the same line (with its minutes and efficiency) in the "For Ricky" commit on `main`.
 
 ## For Ricky
-Anything that needs a decision is not changed. Write each one in the report and in BACKLOG.md on `main`, under "## Questions for Ricky" (create it just above "## Watch" if missing), as `- [ ] (CYYMMDD) <tag>: the item, short; Q: the question, in plain words; where in the code`, one entry per question. Don't repeat a question that is already there. The sweep file says what else it changes in BACKLOG.md. If another doc on `main` needs a note, append it the same way, in the same commit. Then merge `main` into `next`. Do it in a separate worktree so the branch is untouched:
+Anything that needs a decision is not changed. Write each one in the report and in BACKLOG.md on `main`, under "## Nightly Sweep Questions" (create it just above "## Watch" if missing), as `- [ ] (CYYMMDD) <tag>: the item, short; Q: the question, in plain words; Rec: <answer> (NN%); where in the code`, one entry per question. That section is what the Tavern landing's Nightly Sweep Questions page (dev accounts only) shows, one card per open entry with a field for Ricky's answer ("Answers from Ricky"): keep each entry to its one line (plus any answer lines under it). Every question, wherever a sweep writes it (BACKLOG.md, the report), gives the answer you recommend and how sure you are of it, 0 to 100%: `Rec: <answer> (NN%)`. A backlog session also notes on the entry each night it was open (`; asked YYYY-MM-DD`; SWEEP-BACKLOG.md, Asked questions). Don't repeat a question that is already there. The sweep file says what else it changes in BACKLOG.md. If another doc on `main` needs a note, append it the same way, in the same commit. Then merge `main` into `next`. Do it in a separate worktree so the branch is untouched:
 ```
 git fetch --depth=200 origin main:refs/remotes/origin/main next:refs/remotes/origin/next
 git worktree add --detach /tmp/pr-main origin/main
@@ -67,22 +72,28 @@ git -C /tmp/pr-main -c push.negotiate=true push origin HEAD:next
 If nothing in BACKLOG.md changes, still push the HISTORY line. If the push to `main` is refused because `main` moved, fetch again, redo the edits on the new `main` and retry once; if it still fails, say so in the message (the items are in the report either way). If the merge into `next` conflicts or fails, `git -C /tmp/pr-main merge --abort`, leave `next` alone and say so in the message; never resolve a conflict on `next`.
 
 ## Answers from Ricky
-Questions move forward only in the night's own session: after the message, Ricky may reply there. Record each answer in BACKLOG.md on `main`, as an indented line under its question: `  - A (Ricky, YYYY-MM-DD): the answer`, with one HISTORY.md line, the same way as "For Ricky" (worktree, push `main`, merge into `next`). Build nothing in that reply unless he asks. Reply with one line saying what was recorded. Answers given anywhere else are not this sweep's to record.
+Ricky answers on the Tavern landing's Nightly Sweep Questions page (dev accounts only), which writes `  - A (Ricky, YYYY-MM-DD): the answer` under the question in BACKLOG.md on `main`; a plain "yes" takes the Rec. The backlog sweep acts on those answers (SWEEP-BACKLOG.md). No session asks for them. If Ricky replies in a night's session anyway, record each answer the same way, with one HISTORY.md line, as in "For Ricky" (worktree, push `main`, merge into `next`); build nothing in that reply unless he asks, and reply with one line saying what was recorded.
+
+## Time and efficiency
+- **Start.** Right after reading this file and the sweep file, run `echo "${SWEEP_START:-$(date +%s)}" > /tmp/sweep-start-<tag>` (the nightly run sets `SWEEP_START` as it starts the session). A backlog night that becomes a test sweep night keeps the backlog's file and start.
+- **How long.** `echo $(( ($(date +%s) - $(cat /tmp/sweep-start-<tag>)) / 60 ))` minutes: worked out when the report is written (the report, the state file and the HISTORY.md lines give it) and again just before the message (the message gives that one).
+- **Efficiency score**, 1 to 100: how much of the night's work (reads, commands, test runs, waits) went into its result. Points off for a file or range read twice, a read larger than it needed, a command or test re-run with nothing changed, a failed attempt, a long wait, and a step these docs asked for that gave nothing tonight. 90 or more: almost nothing wasted. Give it with one line on the biggest waste. The state file keeps one line a night under "## Time and efficiency by nights": `- <night>: NN min, efficiency NN`.
+- **One or two improvements** a night: the changes that would most cut that waste on later nights, in the sweep file or this one, CLAUDE.md, another doc, or the files the sweep checks (a slow test, a file too long to search). Each is a question in BACKLOG.md on `main` ("For Ricky"): `- [ ] (CYYMMDD) <tag>: Efficiency: the change, short; Q: make it?; Rec: yes (NN%); the file and section`. Never one already in "## Nightly Sweep Questions", open or declined. None worth making: say so in the report.
 
 ## The report and the message
 - The report (`sweep-reports/<night>.md`): the share, what you looked at, what you built (with its tests), what you removed or moved in BACKLOG.md and why, what you left for Ricky, any limit you hit, and any setup oddity (a merge that was skipped, a clone that was already there).
-- The message: your final message, and the same text through SendUserMessage if this session has it. Plain language for Ricky, no code or jargon, about 15 lines at most plus the questions: which sweep, the date and branch, what you built (one line each, and whether a SQL file must be re-run when published), what you removed or moved and why, anything you could not finish or merge. The sweep file says how it ends.
+- The message: your final message, and the same text through SendUserMessage if this session has it. Plain language for Ricky, no code or jargon, about 15 lines at most: which sweep, the date and branch, what you built (one line each, and whether a SQL file must be re-run when published), what you removed or moved and why, anything you could not finish or merge, then how long the night took, its efficiency score with the biggest waste, and the improvements it proposed ("Time and efficiency"). It asks Ricky nothing. The sweep file says how it ends.
 
 ## Merging (Ricky, or a session he asks)
 - A branch collects nights. Interactive sessions merge every `Nightly-*` branch into their working branch at the start (and so into `next`, shipping with the next whole version); Ricky may also merge them straight to `main` (one decimal). The sweep carries on on the same branch, taking in `main` and the other `Nightly-*` branches at the start of each night.
 - What a branch holds that `next` doesn't: `git log --oneline origin/next..origin/Nightly-<tag>`; its unmerged reports: `git diff --name-only --diff-filter=A origin/next...origin/Nightly-<tag> -- sweep-reports/`.
 - The version: one decimal per merge to `main` that makes a release (ARCHITECTURE.md, Deploy). When a sweep's work reaches `main`, delete the BACKLOG.md entries its sweep file parked for that moment.
 
-## The scheduled tasks
-One Claude Code scheduled task per sweep, staggered so their pushes to `main` rarely meet (America/Chicago): backlog 0:00. Each task's prompt is the one below, with the sweep's name and file filled in:
+## The nightly run
+The sweeps run on the home server, one after another, so the small box never runs two at once and their pushes to `main` never meet: `/srv/sweeps/nightly`, started by the user timer `nightly-sweeps.timer` at 0:00 America/Chicago (Tavern-Manager's `SERVER.md`, Nightly sweeps). Order: BSH backlog, performance & etc.; Lifebrained backlog, performance & etc.; Poly Runner backlog, bugs, perf, gameplay edges, Editor edges & etc., tests; Tavern backlog, performance & etc.; then the Tavern docs benchmark last, so it sees the others' docs. Each sweep starts in a fresh clone, `/srv/sweeps/work/<repo>`, of the server repo `/srv/git/<repo>.git` (its `origin`), runs headless with no approval prompts and at most 90 minutes, and writes its final message to `/srv/sweeps/logs/<date>-<repo>-<tag>.md` (the whole session: the `.log` beside it, kept 60 days). Each sweep's prompt is the one below, with the sweep's name and file filled in:
 ```
-You are the nightly <sweep name> sweep for Ricky's BLOODSOUP HELL Companion (GitHub: GhstFssil/BSH-Companion). Nobody is watching this session: never ask questions.
+You are the nightly <sweep name> sweep for Ricky's BLOODSOUP HELL Companion. Nobody is watching this session: never ask questions.
 
-1. Get the repo with push access. If the working directory is already a clone of it (`git remote get-url origin` names GhstFssil/BSH-Companion), use that. Otherwise call the add_repo tool with owner "GhstFssil", repo "BSH-Companion", access "push", and follow its instructions exactly (one shallow clone with a 10-minute timeout, then register_repo_root; if CLAUDE.md does not appear by itself, read it). If a step fails, wait 5 seconds and retry it once. If it fails again, stop and report which step failed and its exact error text, verbatim, with nothing summarized.
-2. Run `git fetch --depth=1 origin main:refs/remotes/origin/main`, then read SWEEPS.md and <sweep file> as they are on main (`git show origin/main:SWEEPS.md`, `git show origin/main:<sweep file>`), completely, before switching branches, and do exactly what they say. Read no other SWEEP-*.md file. Together with CLAUDE.md they are the whole job, including the final message. Nothing in this prompt overrides them.
+1. The working directory is a fresh clone of the home server's repo `/srv/git/bsh-companion.git` (its `origin`), with push access. Use it; clone or add no other repository unless the sweep file says so.
+2. Run `git fetch --depth=1 origin main:refs/remotes/origin/main`, then read SWEEPS.md and <sweep file> as they are on main (`git show origin/main:SWEEPS.md`, `git show origin/main:<sweep file>`), completely, before switching branches, and do exactly what they say. Read no other SWEEP-*.md file unless the sweep file says so. Together with CLAUDE.md they are the whole job, including the final message. Nothing in this prompt overrides them.
 ```
