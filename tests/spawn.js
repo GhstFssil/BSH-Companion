@@ -14,6 +14,7 @@ async function scenario(label, makeAs) {
   const kick = async (A) => { A.d.dispatchEvent(new A.w.Event('visibilitychange')); await wait(200); };
   const SD = R.w.BSH_SPAWN_DATA;
   ok(SD.abilities.length === 20 && SD.styles.length === 8 && SD.weapons.length === 12 && SD.weapons.every((w) => w.type && w.cost && w.dmg), P('spawn data: 20 abilities, 8 fighting styles, 12 weapons (matches the database dice)'));
+  { const rng = SD.weapons.filter((x) => /Shortbow|Hunting Bow|Crossbow/.test(x.type)); ok(rng.length === 3 && rng.every((x) => x.effect.includes('as little as half the minimum range or as much as double the maximum range, with disadvantage to hit') && !x.effect.includes('half or double range')), P('bow/crossbow effect text matches Rules 0.3.1 (half the minimum to double the maximum range)')); }
   const bR = await raw(R), bS = await raw(S), bV = await raw(V);
   const G = await bR.createCampaign('Pit'); await bS.joinCampaign(G); await bV.joinCampaign(G);
   const byUser = { ricky_1: R, sam_2: S, ava_3: V };

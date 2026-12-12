@@ -99,7 +99,7 @@ async function scenario(label, makeAs) {
     S.click(S.$('actionBack')); S.click(S.$('actionsList').querySelectorAll('button')[1]);
     ok(S.$('actionDesc').textContent.includes('rounded up') && S.$('actionDesc').textContent.includes('Cost: 2 AP') && S.$('actionDesc').textContent.includes('1/2 RD: ' + Math.ceil(rd / 2)), P('Half Movement card: ' + S.$('actionDesc').textContent));
     S.click(S.$('actionBack')); S.click(S.$('actionsList').querySelectorAll('button')[2]);
-    ok(S.$('actionDesc').textContent.includes('avoiding standard reaction attacks') && S.$('actionDesc').textContent.includes('Cost: 1 AP'), P('Shift card'));
+    ok(S.$('actionDesc').textContent.includes('Move 1 m in a direction of your choice.') && !S.$('actionDesc').textContent.includes('reaction attack') && S.$('actionDesc').textContent.includes('Cost: 1 AP'), P('Shift card: rule text (1 m, any direction), no reaction-attack claim'));
     const act = (i) => { S.click(S.$('actionBack')); S.click(S.$('actionsList').querySelectorAll('button')[i]); return S.$('actionDesc').textContent; };
     let t = act(3); const bp = S.w.BSH.compute(alpha).stat[S.w.BSH.STATS.findIndex((x) => x.key === 'BP')];
     ok(t.includes('Make an Attack without a Weapon.') && t.includes('Cost: 2 AP') && t.includes('Range: 0-1') && t.includes('Attack Dmg: ' + bp), P('Unarmed Strike: ' + t));
@@ -123,6 +123,7 @@ async function scenario(label, makeAs) {
     openRest();
     let rt = S.$('actionDesc').textContent;
     ok(['Respite', 'Short Rest', 'Full Rest', 'Long Rest', 'Extended Rest'].every((n) => rt.includes(n)) && rt.includes('1D4+10% of your total HP') && rt.includes('Duration: 3 full days and 4 nights'), P('Rest card describes all five rests'));
+    ok(rt.includes('You can roll a Med Check to make and apply a Salve. You recover 1D2 HP') && !rt.includes('Trained'), P('Respite text matches Rules 0.3.1 (no "if you are Trained")'));
     const takeBtn = (n) => [...S.$('actionDesc').querySelectorAll('button')].find((b) => b.textContent === n);
     const hpv = async () => { const c = (await bS.listCharacters()).find((x) => x.id === alpha.id); const r = S.w.BSH.compute(c); return [r.hpRemaining, c.vitals.epRemaining, r.stat[0], r.stat[5]]; };
     let [hp0b, ep0b, hpT, epT] = await hpv();

@@ -70,7 +70,11 @@ async function scenario(label, makeAs) {
   let denied = false; try { await bS.assignTurn(G, old.id); } catch (e) { denied = /Only a QM/.test(e.message); } ok(denied, P('a player cannot assign a turn'));
   denied = false; try { await bV.advanceTurn(G, neu.id); } catch (e) { denied = /not your turn/.test(e.message); } ok(denied, P("a player cannot end someone else's turn"));
   // end encounter clears it
+  await bS.setVital(old.id, 'spRemaining', 1); await bR.qmSetVitals(G, npc.id, { spRemaining: 0 });
+  ok(((await bS.listCharacters()).find((c) => c.id === old.id).vitals || {}).spRemaining === 1, P('SP spent during the encounter'));
   await bR.endEncounter(G); await kick(R);
+  ok(((await bS.listCharacters()).find((c) => c.id === old.id).vitals || {}).spRemaining == null, P('ending the encounter puts SP back to full (Rules 0.3.1)'));
+  ok(((await bR.listCampaignCharacters(G)).find((r) => r.ch.id === npc.id).ch.vitals || {}).spRemaining == null, P('...NPCs too'));
   ok(await until(() => !R.$('roundTracker') && !R.d.querySelector('.cchar.turn')), P('ending the encounter removes the arrow and tracker'));
   ok(await until(() => names(R).join() === 'Newest,Middle,Older,Goblin'), P('and the roster returns to PCs first, newest first'));
   for (const A of [R, S, V]) ok(A.w.__errors.length === 0, P('no script errors: ' + A.w.__errors.join('|')));
