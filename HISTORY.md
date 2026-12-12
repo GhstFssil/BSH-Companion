@@ -118,3 +118,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 20:52 | main (docs) | Sweeps: run time and 1-100 efficiency score in every report and message, one or two efficiency questions a night; backlog sweeps ask nothing in the session: questions go to BACKLOG.md "## Nightly Sweep Questions", answered on the Tavern landing's Nightly Sweep Questions page (Ricky)
 - 2026-12-11 21:52 | main (docs) | SWEEPS.md: branch sweeps' HISTORY.md lines give minutes and efficiency; HANDOFF updated (Ricky)
 - 2026-12-12 00:34 | Nightly-backlog | backlog: built Winded (a) (no SP back for three turns at 0 SP; campaigns.sql must be re-run) and the overspend check (b1); report sweep-reports/2026-12-12-backlog.md; 33 min, efficiency 60
+- 2026-12-12 00:55 | Nightly-perf-etc | perf-etc: slice 1, character list no longer drawn twice in a row by refreshChars (4 draws to 3 on opening My Characters); report sweep-reports/2026-12-12-perf-etc.md; 21 min, efficiency 72
