@@ -1,8 +1,8 @@
 # Handoff
-Last updated 2026-12-09 11:45 (docs benchmark rerun answer: Next step 1 now merges Nightly-backlog first; before that, docs benchmark fixes and Tavern server Part A done). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-11 18:10 (docs: hosting now the home server and tunnel, not GitHub; before that, docs benchmark rerun answer: Next step 1 now merges Nightly-backlog first; before that, docs benchmark fixes and Tavern server Part A done). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
-BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Hosted on GitHub Pages from `main` (https://bsh-companion.theunassumingtavern.dev).
+BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Served from `main` by the home server through the Cloudflare Tunnel (https://bsh-companion.theunassumingtavern.dev).
 
 ## Done
 - Version 7 published 2026-12-08 (cache `bloodsoup-v64`): Tavern server A4, "Tavern account" wording on log-in, create-account and forgot-password screens and in the guide; README note. BSH's project is now the Tavern project (Ricky ran `tavern-account.sql` and Lifebrained's tables there). No BSH database change: `campaigns.sql` need not be re-run for this.

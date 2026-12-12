@@ -78,11 +78,11 @@ Questions move forward only in the night's own session: after the message, Ricky
 - What a branch holds that `next` doesn't: `git log --oneline origin/next..origin/Nightly-<tag>`; its unmerged reports: `git diff --name-only --diff-filter=A origin/next...origin/Nightly-<tag> -- sweep-reports/`.
 - The version: one decimal per merge to `main` that makes a release (ARCHITECTURE.md, Deploy). When a sweep's work reaches `main`, delete the BACKLOG.md entries its sweep file parked for that moment.
 
-## The scheduled tasks
-One Claude Code scheduled task per sweep, staggered so their pushes to `main` rarely meet (America/Chicago): backlog 0:00. Each task's prompt is the one below, with the sweep's name and file filled in:
+## The nightly run
+The sweeps run on the home server, one after another, so the small box never runs two at once and their pushes to `main` never meet: `/srv/sweeps/nightly`, started by the user timer `nightly-sweeps.timer` at 0:00 America/Chicago (Tavern-Manager's `docs/server-setup.md`, step 15). Order: BSH backlog; Poly Runner backlog, bugs, perf, gameplay edges, Path Editor edges, tests; then the Tavern docs benchmark last, so it sees the others' docs. Each sweep starts in a fresh clone, `/srv/sweeps/work/<repo>`, of the server repo `/srv/git/<repo>.git` (its `origin`), runs headless with no approval prompts and at most 90 minutes, and writes its final message to `/srv/sweeps/logs/<date>-<repo>-<tag>.md` (the whole session: the `.log` beside it, kept 60 days). Each sweep's prompt is the one below, with the sweep's name and file filled in:
 ```
-You are the nightly <sweep name> sweep for Ricky's BLOODSOUP HELL Companion (GitHub: GhstFssil/BSH-Companion). Nobody is watching this session: never ask questions.
+You are the nightly <sweep name> sweep for Ricky's BLOODSOUP HELL Companion. Nobody is watching this session: never ask questions.
 
-1. Get the repo with push access. If the working directory is already a clone of it (`git remote get-url origin` names GhstFssil/BSH-Companion), use that. Otherwise call the add_repo tool with owner "GhstFssil", repo "BSH-Companion", access "push", and follow its instructions exactly (one shallow clone with a 10-minute timeout, then register_repo_root; if CLAUDE.md does not appear by itself, read it). If a step fails, wait 5 seconds and retry it once. If it fails again, stop and report which step failed and its exact error text, verbatim, with nothing summarized.
+1. The working directory is a fresh clone of the home server's repo `/srv/git/bsh-companion.git` (its `origin`), with push access. Use it; clone or add no other repository unless the sweep file says so.
 2. Run `git fetch --depth=1 origin main:refs/remotes/origin/main`, then read SWEEPS.md and <sweep file> as they are on main (`git show origin/main:SWEEPS.md`, `git show origin/main:<sweep file>`), completely, before switching branches, and do exactly what they say. Read no other SWEEP-*.md file. Together with CLAUDE.md they are the whole job, including the final message. Nothing in this prompt overrides them.
 ```
