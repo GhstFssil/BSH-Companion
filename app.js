@@ -106,8 +106,8 @@
       state.chars = list;
     } catch (e) { return; }
     await markFallen();
-    if (campaignsLoaded) syncCharLinks();
-    if (!$('screen-characters').hidden) renderCharList();
+    if (campaignsLoaded) syncCharLinks();   // it redraws the list as well
+    else if (!$('screen-characters').hidden) renderCharList();
   }
   async function loadChars() {
     try {
