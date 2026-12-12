@@ -130,3 +130,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 09:22 | main (docs) | SWEEPS: test budget, waits on a background test use its output file or process ID, never pgrep -f (it matched its own wait loop twice on 2026-12-12) (Ricky)
 - 2026-12-12 11:07 | v8 | published: service worker fetches revalidate with the server (cache: no-cache) so Safari stops showing old files after a deploy; server Caddyfile now sends Cache-Control: no-cache instead of max-age=600 (v7.3 to 8)
 - 2026-12-12 13:05 | Nightly-backlog | backlog: tests/README.md says the tests need Node 22+ and how to run them with npx node@22 (Ricky's yes, 2026-12-12 run 2)
+- 2026-12-12 13:05 | Nightly-backlog | backlog: run-all.js runs test files in parallel (--jobs N, default 2-4), in its own Node, and can take file names (Ricky's yes, 2026-12-12 run 2)
