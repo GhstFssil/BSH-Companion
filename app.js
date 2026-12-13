@@ -2045,8 +2045,8 @@
     else rows.unshift(h('p', { class: 'note', text: 'Roll initiative for each character. Tap ROLL D12, or roll your own d12 and enter the number. It adds the Initiative Bonus (IB).' }));
     $('encRows').replaceChildren(...rows);
   }
-  async function showEncModal(g) {
-    await refreshChars();
+  async function showEncModal(g, fresh) {   // fresh: the caller has just refreshed my characters
+    if (!fresh) await refreshChars();
     const cur2 = state.campaigns.find((x) => x.id === g.id);
     if (!state.user || !cur2 || !cur2.encounter || cur2.encounter.id !== g.encounter.id) return false;
     encModal = { campaignId: cur2.id, encId: cur2.encounter.id, sig: '' };
@@ -2072,7 +2072,7 @@
         dismissedEnc.add(g.encounter.id);            // each player is notified once per encounter
         await refreshChars();                        // pick up anything handed to me or changed on another device
         if (iAmQm(g) && !myPcs(g).length) continue;  // a QM with no characters of their own has nothing to roll
-        await showEncModal(g);
+        await showEncModal(g, true);
         return;
       }
     } finally { encChecking = false; }
