@@ -136,3 +136,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 19:47 | main | docs: backlog sweep order is build-now answers, then bugs, then ideas, then other answered questions, oldest first (SWEEP-BACKLOG.md); every sweep ends its report and message with a Counts line for the Trends page (SWEEPS.md) (Ricky)
 - 2026-12-12 20:05 | main | docs: CLAUDE.md Shipping: before each commit, check for another session working in the repo and warn Ricky (Ricky approved; rule count unchanged)
 - 2026-12-12 20:15 | main | CLAUDE.md Shipping: publishing may also be done with the Tavern Docs page's Publish button (Ricky approved)
+- 2026-12-12 21:43 | main (docs) | SWEEP-DIALS.md: the sweeps' dials (backlog items, efficiency improvements, questions as a guide, edits per sweep), set from the landing's Docs page; SWEEPS.md Dials and the sweep files point at it (Ideas plan step 5, Ricky)
