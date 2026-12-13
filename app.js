@@ -3087,8 +3087,13 @@
   $('mapEditBack').addEventListener('click', () => go(mapRoute('maps', mapCid)));
 
   /* ================= Characters list ================= */
+  // The live-encounter poll calls this every 5 s: skip the rebuild when nothing it draws from has changed
+  let charListSig = '';
   function renderCharList() {
-    const all = state.chars.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0));
+    const sig = JSON.stringify([state.chars, state.campaigns, state.user && state.user.id]);
+    if (sig === charListSig) return;
+    charListSig = sig;
+    const all =state.chars.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0));
     const pcs = all.filter((c) => !c.isNpc), npcs = all.filter((c) => c.isNpc && !(isMob(c) && c.campaignId));   // mobs live in their campaign's roster only
     const fill = (box, list) => {
       box.replaceChildren();
