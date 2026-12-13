@@ -31,9 +31,13 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (C261212) backlog: Efficiency: install Node 22 on the server (the tests' jsdom/undici need it; Node 20 crashes every browser test); the tests/README.md note is built on Nightly-backlog, the server install and Tavern-Manager SERVER.md are outside this repo, so a sweep can't build them; Q: make it?; Rec: yes (90%); Tavern-Manager SERVER.md; asked 2026-12-12
   - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) docs: [fact] HANDOFF.md misses versions 7.3 and 8: Done, add "Version 8 published 2026-12-12 (cache `bloodsoup-v68`): the service worker revalidates with the server so Safari shows new deploys." and "Version 7.3 published 2026-12-12 (cache `bloodsoup-v67`): `Nightly-backlog` and `Nightly-perf-etc` merged; `campaigns.sql` must be re-run (SP back to full at encounter end)."; Next steps 1 and 2 -> "1. Ricky: re-run `supabase/campaigns.sql` in the Supabase SQL editor (7.3). 2. Next publish is version 9, cache `bloodsoup-v69` (or 8.1 if a `Nightly-*` merge goes to `main` first)." and drop step 3; In progress, drop "the app-vs-rules mismatch (Bugs) and"; update "Last updated"; Q: make it?; Rec: yes (90%); HANDOFF.md, Done, In progress, Next steps; asked 2026-12-13; asked 2026-12-13 (now 8.1, cache `bloodsoup-v69`)
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) perf-etc: Map viewer redraws every token and the token panel every ~6 s even when nothing changed (pictures set again, panel buttons lose focus); Q: redraw only when the refetched characters or the campaign actually changed?; Rec: yes (75%); app.js refreshMapTokens
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) perf-etc: During an encounter each player's device fetches its character list twice every 5 s (item check and live sync); Q: share one fetch? (saves 1 request per poll per player, but a gift save can land in between, so it needs care); Rec: no, leave it (65%); app.js itemsSync / liveEncounterSync
+  - A (Ricky, 2026-12-13): no, leave it
 - [ ] (C261213) perf-etc: Efficiency: add a small reusable perf helper in tests/ (two devices, a campaign with N characters, counts requests and page nodes per poll) so the perf sweep stops rewriting its measuring setup each night; Q: make it?; Rec: yes (60%); tests/ and SWEEP-PERF-ETC.md, The work
+  - A (Ricky, 2026-12-13): yes
 
 ## Watch (untested)
 _none_
