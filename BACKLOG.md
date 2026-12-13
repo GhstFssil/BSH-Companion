@@ -25,7 +25,6 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (R261201) Add a dev requests page to the main menu.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261213) backlog: campaign page skips redraws when nothing changed (roster 2x not 3x on opening, idle polls none; TAP AGAIN no longer disarmed by a refresh; fixes the campaigns.js Supabase-half crash); tests/campaigns.js
 
 ## Nightly Sweep Questions
 - [ ] (C261212) backlog: Efficiency: install Node 22 on the server (the tests' jsdom/undici need it; Node 20 crashes every browser test); the tests/README.md note is built on Nightly-backlog, the server install and Tavern-Manager SERVER.md are outside this repo, so a sweep can't build them; Q: make it?; Rec: yes (90%); Tavern-Manager SERVER.md; asked 2026-12-12
