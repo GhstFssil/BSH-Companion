@@ -149,3 +149,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 00:58 | Nightly-backlog | backlog: built the campaign-page redraw skip (answered question) and fixed the campaigns.js Supabase-half crash (bug); report sweep-reports/2026-12-13-0045-backlog.md; 11 min, efficiency 70
 - 2026-12-13 01:34 | Nightly-perf-etc | perf-etc: slice 3, My Characters list no longer rebuilt on unchanged 5 s polls (120 -> 20 nodes over 5 polls); report sweep-reports/2026-12-13-0130-perf-etc.md; 4 min, efficiency 88
 - 2026-12-13 06:00 | main (docs) | docs: benchmark noted its open HANDOFF versions question as asked again (now 8.1)
+- 2026-12-13 07:24 | main (docs) | SWEEPS.md, Answers from Ricky: answered .md-only docs: entries are the docs benchmark's to apply, not the backlog sweep's (Ricky)
