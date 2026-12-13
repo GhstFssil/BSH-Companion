@@ -161,3 +161,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 16:20 | Nightly-backlog | SP costs (c): Movement and Half Movement cost 2 SP as well as AP (Rules 0.3.1), with the overspend check; costs can have an AP and an SP part; tests/spend.js, tests/roster.js
 - 2026-12-13 16:25 | Nightly-backlog | Critical Initiative: a total 5+ above the next highest gives +3 AP in round 1 (Rules 0.3.1), client only; tests/spend.js (and test setups in et2/loadatk/wa/spend moved to 4 apart so they keep normal AP)
 - 2026-12-13 16:25 | Nightly-backlog | backlog: built SP costs (b2) attack overspend, SP costs (c) Movement 2 SP, Critical Initiative; report sweep-reports/2026-12-13-1615-backlog.md; 10 min, efficiency 80
+- 2026-12-13 17:30 | Nightly-perf-etc | perf-etc: slice 4 (app.js 3036-4003), removed two dead compendium lookups; report sweep-reports/2026-12-13-1730-perf-etc.md; 6 min, efficiency 90
