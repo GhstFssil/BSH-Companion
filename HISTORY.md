@@ -150,3 +150,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 01:34 | Nightly-perf-etc | perf-etc: slice 3, My Characters list no longer rebuilt on unchanged 5 s polls (120 -> 20 nodes over 5 polls); report sweep-reports/2026-12-13-0130-perf-etc.md; 4 min, efficiency 88
 - 2026-12-13 06:00 | main (docs) | docs: benchmark noted its open HANDOFF versions question as asked again (now 8.1)
 - 2026-12-13 07:24 | main (docs) | SWEEPS.md, Answers from Ricky: answered .md-only docs: entries are the docs benchmark's to apply, not the backlog sweep's (Ricky)
+- 2026-12-13 07:33 | main (docs) | Portent's backlog and performance & etc. sweeps join the cycle (SWEEPS.md Order); answers no sweep can carry out get a Needs a session line (SWEEPS.md, Answers from Ricky; SWEEP-BACKLOG.md) (Ricky)
