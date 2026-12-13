@@ -26,8 +26,6 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (R261201) Add a dev requests page to the main menu.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261212) backlog: tests/README.md says the tests need Node 22+ (npx node@22); docs only
-- [x] (C261212) backlog: run-all.js runs test files in parallel (--jobs N), in its own Node, and takes file names; tests/run-all.js
 
 ## Nightly Sweep Questions
 - [ ] (C261212) backlog: Efficiency: install Node 22 on the server (the tests' jsdom/undici need it; Node 20 crashes every browser test); the tests/README.md note is built on Nightly-backlog, the server install and Tavern-Manager SERVER.md are outside this repo, so a sweep can't build them; Q: make it?; Rec: yes (90%); Tavern-Manager SERVER.md; asked 2026-12-12

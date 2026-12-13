@@ -145,3 +145,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 13:05 | Nightly-backlog | backlog: run-all.js runs test files in parallel (--jobs N, default 2-4), in its own Node, and can take file names (Ricky's yes, 2026-12-12 run 2)
 - 2026-12-12 13:06 | Nightly-backlog | backlog: Node 22 note in tests/README.md, parallel run-all.js; report sweep-reports/2026-12-12-run2-backlog.md; 1 min, efficiency 90
 - 2026-12-12 13:09 | Nightly-perf-etc | perf-etc: encounter prompt no longer fetches my characters twice (slice 2); report sweep-reports/2026-12-12-run2-perf-etc.md; 2 min, efficiency 88
+- 2026-12-12 22:05 | v8.1 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 8 to 8.1; 2 parked BACKLOG entries deleted; no SQL change
