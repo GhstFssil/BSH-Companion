@@ -158,3 +158,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 01:34 | Nightly-perf-etc | perf-etc: slice 3, My Characters list no longer rebuilt on unchanged 5 s polls (120 -> 20 nodes over 5 polls); report sweep-reports/2026-12-13-0130-perf-etc.md; 4 min, efficiency 88
 - 2026-12-13 10:10 | v8.3 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 8.1 to 8.3; 1 parked BACKLOG entries deleted; no SQL change
 - 2026-12-13 16:17 | Nightly-backlog | SP costs (b2): an attack with an SP cost and too little SP gets the Athletics/Fitness/Courage overspend check first; a pass opens the attack card with the SP paid, a fail ends it (Rules 0.3.1); tests/spend.js
+- 2026-12-13 16:20 | Nightly-backlog | SP costs (c): Movement and Half Movement cost 2 SP as well as AP (Rules 0.3.1), with the overspend check; costs can have an AP and an SP part; tests/spend.js, tests/roster.js

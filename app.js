@@ -1196,8 +1196,8 @@
   /* ----- actions card: a list of actions, each opening a description card ----- */
   // Each action: a description, an AP cost, and optional reference lines worked out from the character (ref(stats) -> [label, value])
   const ACTIONS = [
-    { name: 'Movement', desc: 'Run up to your full RD.', cost: '3 AP', refs: (st) => [['RD', fmt(st[2])]] },
-    { name: 'Half Movement', desc: 'Run up to half your RD, rounded up.', cost: '2 AP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
+    { name: 'Movement', desc: 'Run up to your full RD.', cost: '3 AP + 2 SP', refs: (st) => [['RD', fmt(st[2])]] },
+    { name: 'Half Movement', desc: 'Run up to half your RD, rounded up.', cost: '2 AP + 2 SP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
     { name: 'Shift', desc: 'Move 1 m in a direction of your choice.', cost: '1 AP' },
     { name: 'Combo Attack', combo: true, desc: 'Declare a Combo Attack with another character in the encounter (the Finisher) and roll a Skill Check from the Combo Check table. It then waits for the Finisher\'s turn and ends when your next turn begins.', cost: '3 AP' },
     { name: 'Block/Parry', desc: 'Attempt to stop an Attack with an Equipped Weapon or Shield that has a CR. Use only as a Reaction to being Attacked.', cost: '2 AP',
@@ -1866,22 +1866,30 @@
       } catch (e) { setCampaignMsgs('Could not undo: ' + e.message); }
     });
   }
-  // Spending: cost strings look like "3 AP" / "2 SP"; the matching "remaining" box on the sheet goes down by that amount
-  async function performAction(a, marked) {
-    const c = actionCh(), m = /^(\d+(?:\.\d+)?)\s*(AP|SP)$/.exec(a.cost || '');
-    if (!m || !actionEncounter()) return;
-    const key = m[2], res = BSH.compute(c), now = vitalNow(c, res, key), amount = Number(m[1]) * (key === 'SP' && BSH.TOKENS.flags(tokenOf(c, 'bt')).spDouble ? 2 : 1);   // 20+ BT doubles SP costs
-    if (key === 'SP' && now < amount && !marked) { overspendCard(a, amount); return; }
-    if (now < amount) { actionFeedback = 'Not enough ' + key + ' for ' + a.name + ' (' + fmt(now) + ' left).'; renderActionList(); return; }
+  // Spending: cost strings look like "3 AP" / "2 SP" / "3 AP + 2 SP"; each matching "remaining" box on the sheet goes down by its amount
+  const costParts = (s) => { const ps = String(s || '').split('+').map((x) => /^\s*(\d+(?:\.\d+)?)\s*(AP|SP)\s*$/.exec(x)); return ps.every(Boolean) ? ps.map((m) => ({ key: m[2], n: Number(m[1]) })) : null; };
+  // marked: the undo step is already taken; spPaid: an overspend check settled the SP part (SP is 0). Returns true once spent.
+  async function performAction(a, marked, spPaid) {
+    const c = actionCh(), parts = costParts(a.cost);
+    if (!parts || !actionEncounter()) return false;
+    const res = BSH.compute(c), dbl = BSH.TOKENS.flags(tokenOf(c, 'bt')).spDouble ? 2 : 1;   // 20+ BT doubles SP costs
+    const spend = parts.filter((p) => !(spPaid && p.key === 'SP')).map((p) => ({ key: p.key, amount: p.n * (p.key === 'SP' ? dbl : 1), now: vitalNow(c, res, p.key) }));
+    const shortAp = spend.find((x) => x.key === 'AP' && x.now < x.amount), sp = spend.find((x) => x.key === 'SP');
+    if (shortAp) { actionFeedback = 'Not enough AP for ' + a.name + ' (' + fmt(shortAp.now) + ' left).'; renderActionList(); return false; }
+    if (sp && sp.now < sp.amount && !marked) { overspendCard(a, sp.amount); return false; }
+    if (sp && sp.now < sp.amount) { actionFeedback = 'Not enough SP for ' + a.name + ' (' + fmt(sp.now) + ' left).'; renderActionList(); return false; }
     if (!marked) await undoMark(c, a.name, []);
-    const next = r2(now - amount), field = key.toLowerCase() + 'Remaining';
     try {
-      await backend.setVital(c.id, field, next);
-    } catch (e) { actionFeedback = e.message; renderActionList(); return; }
-    [c, findChar(c.id), actionChar].forEach((x) => { if (x) { x.vitals = x.vitals || {}; x.vitals[field] = next; } });
-    actionFeedback = 'Action Performed: ' + a.name + ' (-' + fmt(amount) + ' ' + key + ')';
+      for (const x of spend) {
+        const next = r2(x.now - x.amount), field = x.key.toLowerCase() + 'Remaining';
+        await backend.setVital(c.id, field, next);
+        [c, findChar(c.id), actionChar].forEach((y) => { if (y) { y.vitals = y.vitals || {}; y.vitals[field] = next; } });
+      }
+    } catch (e) { actionFeedback = e.message; renderActionList(); return false; }
+    actionFeedback = 'Action Performed: ' + a.name + ' (' + spend.map((x) => '-' + fmt(x.amount) + ' ' + x.key).join(', ') + ')';
     renderActionList();
     try { renderCampaignPage(); } catch (e) { /* page not open */ }
+    return true;
   }
   // Overspend (Rules 0.3.1): an action costing more SP than is left needs an Athletics, Fitness or Courage check, CL = SP cost x5,
   // or the action fails; SP goes to 0 either way. The cost is the one charged (doubled at 20+ BT).
@@ -1908,9 +1916,12 @@
         await undoMark(mc, a.name, []);
         await backend.setVital(mc.id, 'spRemaining', 0);
         [mc, findChar(mc.id), actionChar].forEach((x) => { if (x) { x.vitals = x.vitals || {}; x.vitals.spRemaining = 0; } });
+        // a pass also spends the action's AP part (e.g. Movement, 3 AP + 2 SP); a fail spends no AP
+        const apPart = pass && !onPass ? (costParts(a.cost) || []).find((p) => p.key === 'AP') : null;
+        if (apPart && !(await performAction(a, true, true))) { showActionList(); return; }
         const how = BSH.SKILLS[i].name + (advNote ? ' (' + advNote + ')' : '') + ' ' + g.text + (mod < 0 ? ' - ' : ' + ') + fmt(Math.abs(mod)) + (nat ? (nat < 0 ? ' - 5' : ' + 5') : '') + ' = ' + fmt(total) + ' vs CL ' + fmt(cl);
         if (pass && onPass) { onPass(how); try { renderCampaignPage(); } catch (e) { /* page not open */ } return; }
-        actionFeedback = (pass ? 'Action Performed: ' : 'Action failed: ') + a.name + ' (' + how + (pass ? ', passed' : ', failed') + '; SP to 0)';
+        actionFeedback = (pass ? 'Action Performed: ' : 'Action failed: ') + a.name + ' (' + how + (pass ? ', passed' : ', failed') + '; SP to 0' + (apPart ? ', -' + fmt(apPart.n) + ' AP' : '') + ')';
         showActionList(); renderActionList();
         try { renderCampaignPage(); } catch (e) { /* page not open */ }
       } catch (e) { out.textContent = e.message; } finally { busy = false; }

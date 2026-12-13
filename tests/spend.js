@@ -38,10 +38,12 @@ async function scenario(label, makeAs) {
   openActions(S, 'Samwise');
   ok(!!S.$('actionAp') && S.$('actionAp').textContent === String(AP) && S.$('actionSp').textContent === String(SP), P('AP / SP Remaining boxes at the top: ' + S.$('actionAp').textContent + ' / ' + S.$('actionSp').textContent));
   ok(costs(S).slice(0, 7).every((e) => e.tagName === 'BUTTON'), P('cost boxes are buttons for the owner'));
-  S.click(costs(S)[0]);   // Movement 3 AP
-  ok(await until(() => /Action Performed: Movement \(-3 AP\)/.test(S.$('actionFeedback').textContent)), P('feedback: ' + S.$('actionFeedback').textContent));
-  ok(S.$('actionAp').textContent === String(AP - 3), P('AP box drops by 3'));
-  ok(await until(async () => (await stored(bS, sam.id)).vitals.apRemaining === AP - 3), P('saved to the sheet'));
+  ok(costs(S)[0].textContent === '3 AP + 2 SP' && costs(S)[1].textContent === '2 AP + 2 SP', P('Movement and Half Movement cost 2 SP as well (Rules 0.3.1)'));
+  S.click(costs(S)[0]);   // Movement 3 AP + 2 SP
+  ok(await until(() => /Action Performed: Movement \(-3 AP, -2 SP\)/.test(S.$('actionFeedback').textContent)), P('feedback: ' + S.$('actionFeedback').textContent));
+  ok(S.$('actionAp').textContent === String(AP - 3) && S.$('actionSp').textContent === String(SP - 2), P('AP box drops by 3, SP box by 2'));
+  ok(await until(async () => { const v = (await stored(bS, sam.id)).vitals; return v.apRemaining === AP - 3 && v.spRemaining === SP - 2; }), P('saved to the sheet'));
+  await bS.setVital(sam.id, 'spRemaining', SP); await kick(S);
   S.click(costs(S)[0]); await wait(150); S.click(costs(S)[0]); await wait(150);
   ok(await until(() => /Not enough AP/.test(S.$('actionFeedback').textContent)), P('cannot spend AP you do not have: ' + S.$('actionFeedback').textContent));
   S.click(S.$('actionsClose'));
@@ -109,6 +111,19 @@ async function scenario(label, makeAs) {
   S.$('overSkill').value = S.$('overSkill').options[2].value; S.$('overDie').value = '1'; S.click(S.$('overSet'));
   ok(await until(() => /Action failed: Big Swing \(Courage d20 1 .* vs CL 15, failed; SP to 0\)/.test(S.$('actionFeedback').textContent)), P('a fail: ' + S.$('actionFeedback').textContent));
   ok(await until(async () => (await stored(bS, sam.id)).vitals.spRemaining === 0), P('SP to 0 after a fail too'));
+  // Movement with 1 SP: the check (CL 10); a pass spends its 3 AP too, a fail spends no AP
+  await bS.setVital(sam.id, 'spRemaining', 1); await bS.setVital(sam.id, 'apRemaining', 6); await kick(S);
+  const mv = () => costs(S).find((e) => e.textContent === '3 AP + 2 SP');
+  ok(await until(() => mv() && mv().tagName === 'BUTTON'), P('Movement button')); S.click(mv());
+  ok(await until(() => !!S.$('overDie') && /CL 10 \(SP cost x5\)/.test(S.$('actionDesc').textContent)), P('Movement with 1 SP: the check card, CL 10'));
+  S.$('overDie').value = '20'; S.click(S.$('overSet'));
+  ok(await until(() => /Action Performed: Movement \(Athletics d20 20 .* passed; SP to 0, -3 AP\)/.test(S.$('actionFeedback').textContent)), P('a pass: ' + S.$('actionFeedback').textContent));
+  ok(await until(async () => { const v = (await stored(bS, sam.id)).vitals; return v.apRemaining === 3 && v.spRemaining === 0; }), P('a pass: AP 6 to 3, SP to 0'));
+  await bS.setVital(sam.id, 'spRemaining', 1); await kick(S);
+  ok(await until(() => mv() && mv().tagName === 'BUTTON'), P('Movement button again')); S.click(mv());
+  ok(await until(() => !!S.$('overDie')), P('the check card again')); S.$('overDie').value = '1'; S.click(S.$('overSet'));
+  ok(await until(() => /Action failed: Movement .* failed; SP to 0\)$/.test(S.$('actionFeedback').textContent)), P('a fail: ' + S.$('actionFeedback').textContent));
+  ok(await until(async () => { const v = (await stored(bS, sam.id)).vitals; return v.apRemaining === 3 && v.spRemaining === 0; }), P('a fail spends no AP, SP to 0'));
   S.click(S.$('actionsClose'));
   // Overspend on an attack with an SP cost: the check first; a pass goes on to the attack card (no more SP spent), a fail ends it
   const sa = await stored(bS, sam.id); sa.attacks = [{ name: 'Zap', cost: '3 SP', dmg: '1', range: '1', damage: 'Shock', effect: '' }]; await bS.saveCharacter(sa);
