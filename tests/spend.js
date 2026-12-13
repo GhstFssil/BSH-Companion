@@ -110,6 +110,27 @@ async function scenario(label, makeAs) {
   ok(await until(() => /Action failed: Big Swing \(Courage d20 1 .* vs CL 15, failed; SP to 0\)/.test(S.$('actionFeedback').textContent)), P('a fail: ' + S.$('actionFeedback').textContent));
   ok(await until(async () => (await stored(bS, sam.id)).vitals.spRemaining === 0), P('SP to 0 after a fail too'));
   S.click(S.$('actionsClose'));
+  // Overspend on an attack with an SP cost: the check first; a pass goes on to the attack card (no more SP spent), a fail ends it
+  const sa = await stored(bS, sam.id); sa.attacks = [{ name: 'Zap', cost: '3 SP', dmg: '1', range: '1', damage: 'Shock', effect: '' }]; await bS.saveCharacter(sa);
+  await bS.setVital(sam.id, 'spRemaining', 2); await kick(S);
+  const zap = () => costs(S).find((e) => e.getAttribute('aria-label') === 'Perform Zap for 3 SP');
+  openActions(S, 'Samwise'); ok(await until(() => zap() && zap().tagName === 'BUTTON'), P('the 3 SP attack has a cost button'));
+  S.click(zap());
+  ok(await until(() => !!S.$('overDie') && /CL 15 \(SP cost x5\)/.test(S.$('actionDesc').textContent) && !S.$('atkTarget')), P('3 SP attack with 2 left: the check card first, CL 15'));
+  S.$('overDie').value = '20'; S.click(S.$('overSet'));
+  ok(await until(() => !!S.$('atkTarget') && /Check passed \(Athletics d20 20 .* vs CL 15\): your SP went to 0/.test(S.$('actionDesc').textContent)), P('a pass opens the attack card: ' + S.$('actionDesc').textContent.slice(0, 160)));
+  ok(await until(async () => (await stored(bS, sam.id)).vitals.spRemaining === 0), P('SP to 0 after the check'));
+  S.$('atkDie').value = '6'; S.click([...S.$('actionDesc').querySelectorAll('button')].find((b) => /MY ROLL/.test(b.textContent)));
+  ok(await until(() => /vs Avalon's DA/.test(S.$('atkOut').textContent)), P('the attack goes ahead at 0 SP: ' + S.$('atkOut').textContent));
+  ok(!/Not enough/.test(S.$('atkOut').textContent) && (await stored(bS, sam.id)).vitals.spRemaining === 0, P('no "Not enough SP" and SP stays 0'));
+  S.click(S.$('actionsClose'));
+  await bS.setVital(sam.id, 'spRemaining', 1); await kick(S);
+  openActions(S, 'Samwise'); ok(await until(() => zap()), P('Zap again at 1 SP'));
+  S.click(zap()); ok(await until(() => !!S.$('overDie')), P('the check card again'));
+  S.$('overDie').value = '1'; S.click(S.$('overSet'));
+  ok(await until(() => /Action failed: Zap \(Athletics d20 1 .* vs CL 15, failed; SP to 0\)/.test(S.$('actionFeedback').textContent)), P('a failed check: no attack: ' + S.$('actionFeedback').textContent));
+  ok(await until(async () => (await stored(bS, sam.id)).vitals.spRemaining === 0), P('SP to 0 after the failed check'));
+  S.click(S.$('actionsClose'));
   // end of encounter: boxes go away
   await bR.endEncounter(G); await kick(R); await kick(S);
   openActions(S, 'Samwise'); ok(!S.$('actionAp'), P('no boxes once the encounter is over'));

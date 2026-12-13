@@ -1622,13 +1622,16 @@
     $('defendTitle').focus({ preventScroll: true });
   }
 
-  function attackCard(a) {
+  // paid: the passed overspend check's text; the SP cost is settled (SP is 0), so the attack spends no SP
+  function attackCard(a, paid) {
     const g = actionEncounter(), me = actionCh();
+    const sm = /^(\d+(?:\.\d+)?)\s*SP$/.exec(a.cost || ''), spAmt = sm ? Number(sm[1]) * (BSH.TOKENS.flags(tokenOf(me, 'bt')).spDouble ? 2 : 1) : 0;   // 20+ BT doubles SP costs
+    if (sm && !paid && vitalNow(me, BSH.compute(me), 'SP') < spAmt) { overspendCard(a, spAmt, (how) => attackCard(a, how)); return; }
     const targets = state.campChars.filter((r) => !r.stub && r.ch.id !== me.id && g.encounter.initiatives && g.encounter.initiatives[r.ch.id]);
     const sel = h('select', { id: 'atkTarget', 'aria-label': 'Target' }, targets.map((r) => h('option', { value: r.ch.id, text: r.ch.info.name || 'Unnamed character' })));
     const die = h('input', { id: 'atkDie', type: 'number', inputmode: 'numeric', min: '1', max: '12', step: '1', placeholder: 'd12', 'aria-label': 'Your d12' });
     const out = h('p', { class: 'skill-out', id: 'atkOut', role: 'status' });
-    const hint = h('span', { class: 'dline dim', text: targets.length ? 'Cost: ' + a.cost + ' (spent when you attack).' : 'No one else is in this encounter to attack.' });
+    const hint = h('span', { class: 'dline dim', text: targets.length ? (paid ? 'Check passed (' + paid + '): your SP went to 0 and pays for this attack.' : 'Cost: ' + a.cost + ' (spent when you attack).') : 'No one else is in this encounter to attack.' });
     // a Combo Attack a Leader has set up with me as the Finisher: tick the box to make this attack the combo
     const myCombos = Object.values((g.encounter && g.encounter.combos) || {}).filter((c) => c.finisher === me.id);
     const comboBox = h('input', { type: 'checkbox', id: 'atkCombo', 'aria-label': 'Make this a Combo Attack' });
@@ -1644,7 +1647,7 @@
       if (!tr || !actionEncounter()) { out.textContent = 'Pick a target.'; return; }
       const m = /^(\d+(?:\.\d+)?)\s*(AP|SP)$/.exec(a.cost || ''), res = BSH.compute(mc);
       if (a.weaponUid) { const w = (mc.items || []).find((x) => x && x.uid === a.weaponUid); if (!w || !w.loaded) { out.textContent = 'Load ' + ((w && w.name) || 'the weapon') + ' first.'; return; } }
-      if (m && vitalNow(mc, res, m[2]) < Number(m[1])) { out.textContent = 'Not enough ' + m[2] + ' for ' + a.name + ' (' + fmt(vitalNow(mc, res, m[2])) + ' left).'; return; }
+      if (m && !(paid && sm) && vitalNow(mc, res, m[2]) < (sm ? spAmt : Number(m[1]))) { out.textContent = 'Not enough ' + m[2] + ' for ' + a.name + ' (' + fmt(vitalNow(mc, res, m[2])) + ' left).'; return; }
       const st = res.stat, tres = BSH.compute(tr.ch), ts = tres.stat, ix = (k) => BSH.STATS.findIndex((x) => x.key === k);
       const sa = st[ix('SA')], da = ts[ix('DA')], ac = ts[ix('AC')];
       const tn = tr.ch.info.name || 'Unnamed character';
@@ -1663,7 +1666,7 @@
         await undoMark(mc, a.name + ' on ' + tn, [tr.ch.id].concat(combo ? [combo.leader] : []));
         if ((canDef || combo) && pw) {
           // the target can block or parry (or this is a Combo Attack): their device answers, then the result comes back here
-          if (m) await performAction({ name: a.name, cost: a.cost }, true);
+          if (m && !(paid && sm)) await performAction({ name: a.name, cost: a.cost }, true);
           if (a.weaponUid) await fireWeapon(mc, a.weaponUid);
           const id = await backend.startAttack(mc.id, tr.ch.id, total, pw.total, mine, combo ? combo.leader : null);
           out.textContent = mine + '. ' + (combo ? 'Waiting for the Leader to roll their attack, then ' + tn + ' answers...' : 'Waiting for ' + tn + ' to block, parry or take it (the QM can skip the block)...');
@@ -1671,7 +1674,7 @@
           atkWatch = { campaignId: mc.campaignId, attackId: id, out, rollBtn, goBtn, die, sel };
           return;
         }
-        if (m) await performAction({ name: a.name, cost: a.cost }, true);
+        if (m && !(paid && sm)) await performAction({ name: a.name, cost: a.cost }, true);
         if (a.weaponUid) await fireWeapon(mc, a.weaponUid);
         const kind = BSH.COMBAT.classify(total, da);
         if (kind === 'critfail') { showRoll(out, 'CRITICAL MISS', line + 'CRITICAL MISS. You recover 2 less AP at the start of your next turn.'); const own = findChar(mc.id); if (own) { own.vitals = Object.assign({}, own.vitals, { apPenalty: 2 }); queueSave(own); } return; }
@@ -1882,7 +1885,8 @@
   }
   // Overspend (Rules 0.3.1): an action costing more SP than is left needs an Athletics, Fitness or Courage check, CL = SP cost x5,
   // or the action fails; SP goes to 0 either way. The cost is the one charged (doubled at 20+ BT).
-  function overspendCard(a, amount) {
+  // onPass (attacks): a pass goes on to the action's own card instead of ending here.
+  function overspendCard(a, amount, onPass) {
     const c = actionCh(), cl = amount * 5, res = BSH.compute(c), wtMod = BSH.TOKENS.skillMod(tokenOf(c, 'wt'));
     const idx = ['Athletics', 'Fitness', 'Courage'].map((n) => BSH.SKILLS.findIndex((x) => x.name === n));
     const skill = h('select', { id: 'overSkill', 'aria-label': 'Skill' }, ...idx.map((i) => h('option', { value: String(i), text: BSH.SKILLS[i].name + '  ' + signed(res.skillMod[i] + wtMod) })));
@@ -1904,8 +1908,9 @@
         await undoMark(mc, a.name, []);
         await backend.setVital(mc.id, 'spRemaining', 0);
         [mc, findChar(mc.id), actionChar].forEach((x) => { if (x) { x.vitals = x.vitals || {}; x.vitals.spRemaining = 0; } });
-        actionFeedback = (pass ? 'Action Performed: ' : 'Action failed: ') + a.name + ' (' + BSH.SKILLS[i].name + (advNote ? ' (' + advNote + ')' : '') + ' ' + g.text
-          + (mod < 0 ? ' - ' : ' + ') + fmt(Math.abs(mod)) + (nat ? (nat < 0 ? ' - 5' : ' + 5') : '') + ' = ' + fmt(total) + ' vs CL ' + fmt(cl) + (pass ? ', passed' : ', failed') + '; SP to 0)';
+        const how = BSH.SKILLS[i].name + (advNote ? ' (' + advNote + ')' : '') + ' ' + g.text + (mod < 0 ? ' - ' : ' + ') + fmt(Math.abs(mod)) + (nat ? (nat < 0 ? ' - 5' : ' + 5') : '') + ' = ' + fmt(total) + ' vs CL ' + fmt(cl);
+        if (pass && onPass) { onPass(how); try { renderCampaignPage(); } catch (e) { /* page not open */ } return; }
+        actionFeedback = (pass ? 'Action Performed: ' : 'Action failed: ') + a.name + ' (' + how + (pass ? ', passed' : ', failed') + '; SP to 0)';
         showActionList(); renderActionList();
         try { renderCampaignPage(); } catch (e) { /* page not open */ }
       } catch (e) { out.textContent = e.message; } finally { busy = false; }
