@@ -1,6 +1,6 @@
 # Nightly sweep: the test suite
 
-Tag `tests`, branch `Nightly-tests`, one test area per night, at most 3 tests changed. It is not scheduled on its own: a backlog night that finds nothing left to build becomes a test sweep night (SWEEP-BACKLOG.md, "When there is nothing to build"). Every such night this sweep checks one area's tests for failing, flaky, stale and unclear ones, makes slow ones faster with the same checks, and writes tests for features in that area with no test. It changes only `tests/` (and `tests/README.md`), never the app, the rulebook or the SQL. The shared rules are in `SWEEPS.md`: read it first, then this file (its "Take tonight's share" step: the state file's "Next area"). Together with CLAUDE.md they are the whole job.
+Tag `tests`, branch `Nightly-tests`, one test area per night, at most the `edits:tests` dial of tests changed. It is not scheduled on its own: a backlog night that finds nothing left to build becomes a test sweep night (SWEEP-BACKLOG.md, "When there is nothing to build"). Every such night this sweep checks one area's tests for failing, flaky, stale and unclear ones, makes slow ones faster with the same checks, and writes tests for features in that area with no test. It changes only `tests/` (and `tests/README.md`), never the app, the rulebook or the SQL. The shared rules are in `SWEEPS.md`: read it first, then this file (its "Take tonight's share" step: the state file's "Next area"). Together with CLAUDE.md they are the whole job.
 
 Never change features, rules maths, looks or design: anything like that goes to Ricky (SWEEPS.md, For Ricky).
 
@@ -17,7 +17,7 @@ Never change features, rules maths, looks or design: anything like that goes to 
 
 After SQL comes combat. A test file not in the list goes in the area it fits and is added here at the next interactive session (write it in the report).
 
-**Nightly cap: 3 tests.** Each test added, edited (a fix, an update, a rename, a speed-up) or deleted counts as one (a check added to an existing file counts as one), up to 3 a night across steps 2 to 5, in this order: stale updates and flaky fixes, then missing tests, then unclear and slow ones. Work past the cap goes in the report only; the area comes round again in eight test nights. A regression is never touched, so it never counts.
+**Nightly cap: the `edits:tests` dial (SWEEPS.md, Dials).** Each test added, edited (a fix, an update, a rename, a speed-up) or deleted counts as one (a check added to an existing file counts as one), up to the cap a night across steps 2 to 5, in this order: stale updates and flaky fixes, then missing tests, then unclear and slow ones. Work past the cap goes in the report only; the area comes round again in eight test nights. A regression is never touched, so it never counts.
 
 ## The work
 1. **Run the area.** Each file in it alone, from `tests/`, three times: `timeout 180 node <file> | grep -E "FAIL|^ALL"` (the slow files once). Keep the times for the report.

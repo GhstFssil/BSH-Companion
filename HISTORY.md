@@ -129,6 +129,20 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 09:10 | main (docs) | SWEEP-TESTS: tests sweep: after a change only the changed tests re-run (no area or whole-suite re-run) (Ricky)
 - 2026-12-12 09:22 | main (docs) | SWEEPS: test budget, waits on a background test use its output file or process ID, never pgrep -f (it matched its own wait loop twice on 2026-12-12) (Ricky)
 - 2026-12-12 11:07 | v8 | published: service worker fetches revalidate with the server (cache: no-cache) so Safari stops showing old files after a deploy; server Caddyfile now sends Cache-Control: no-cache instead of max-age=600 (v7.3 to 8)
+- 2026-12-12 13:06 | Nightly-backlog | backlog: Node 22 note in tests/README.md, parallel run-all.js; report sweep-reports/2026-12-12-run2-backlog.md; 1 min, efficiency 90
+- 2026-12-12 13:06 | main | backlog: restored Ricky's yes under the Node 22 question (dropped by mistake in the run-2 notes commit)
+- 2026-12-12 13:09 | Nightly-perf-etc | perf-etc: encounter prompt no longer fetches my characters twice (slice 2); report sweep-reports/2026-12-12-run2-perf-etc.md; 2 min, efficiency 88
+- 2026-12-12 18:39 | main (docs) | docs: 1 docs benchmark question(s) in BACKLOG.md, Nightly Sweep Questions (2026-12-12 run 2)
+- 2026-12-12 19:47 | main | docs: backlog sweep order is build-now answers, then bugs, then ideas, then other answered questions, oldest first (SWEEP-BACKLOG.md); every sweep ends its report and message with a Counts line for the Trends page (SWEEPS.md) (Ricky)
+- 2026-12-12 20:05 | main | docs: CLAUDE.md Shipping: before each commit, check for another session working in the repo and warn Ricky (Ricky approved; rule count unchanged)
+- 2026-12-12 20:15 | main | CLAUDE.md Shipping: publishing may also be done with the Tavern Docs page's Publish button (Ricky approved)
+- 2026-12-12 21:43 | main (docs) | SWEEP-DIALS.md: the sweeps' dials (backlog items, efficiency improvements, questions as a guide, edits per sweep), set from the landing's Docs page; SWEEPS.md Dials and the sweep files point at it (Ideas plan step 5, Ricky)
+- 2026-12-12 22:00 | main (docs) | SWEEPS.md: the sweeps run on the sweep cycle (Tavern SWEEPS.md, The sweep cycle), one a slot; a run's label <date> HH:MM is "tonight", logs <date>-<HHMM>-<repo>-<tag> (Ricky, Ideas plan step 7)
 - 2026-12-12 13:05 | Nightly-backlog | backlog: tests/README.md says the tests need Node 22+ and how to run them with npx node@22 (Ricky's yes, 2026-12-12 run 2)
 - 2026-12-12 13:05 | Nightly-backlog | backlog: run-all.js runs test files in parallel (--jobs N, default 2-4), in its own Node, and can take file names (Ricky's yes, 2026-12-12 run 2)
 - 2026-12-12 13:06 | Nightly-backlog | backlog: Node 22 note in tests/README.md, parallel run-all.js; report sweep-reports/2026-12-12-run2-backlog.md; 1 min, efficiency 90
+- 2026-12-12 13:05 | Nightly-backlog | backlog: tests/README.md says the tests need Node 22+ and how to run them with npx node@22 (Ricky's yes, 2026-12-12 run 2)
+- 2026-12-12 13:05 | Nightly-backlog | backlog: run-all.js runs test files in parallel (--jobs N, default 2-4), in its own Node, and can take file names (Ricky's yes, 2026-12-12 run 2)
+- 2026-12-12 13:06 | Nightly-backlog | backlog: Node 22 note in tests/README.md, parallel run-all.js; report sweep-reports/2026-12-12-run2-backlog.md; 1 min, efficiency 90
+- 2026-12-12 13:09 | Nightly-perf-etc | perf-etc: encounter prompt no longer fetches my characters twice (slice 2); report sweep-reports/2026-12-12-run2-perf-etc.md; 2 min, efficiency 88
+- 2026-12-12 22:05 | v8.1 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 8 to 8.1; 2 parked BACKLOG entries deleted; no SQL change
