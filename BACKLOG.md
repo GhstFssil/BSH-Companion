@@ -39,6 +39,7 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (C261204) backlog: Overencumbered (carried weight vs CC: RD halved, 10% at double CC, no Jump/Dodge); items have no weight, only weapons do; Q: add a Weight field to every item and count weight x quantity of carried items?; Rec: yes (75%); app.js sanitizeItem, ITEMS tab; asked 2026-12-13
 - [ ] (C261213) backlog: Overspend check failed: SP goes to 0, built so the action's AP is not spent (Movement, attacks); Q: is the AP spent on a fail too?; Rec: no, a failed action spends only SP (60%); app.js overspendCard; asked 2026-12-13
 - [ ] (C261213) backlog: Efficiency: install the Python markdown module on the server (tools/build_guide.py needs it; the sweep made a throwaway venv to rebuild guide.js); Q: make it?; Rec: yes (80%); Tavern-Manager SERVER.md, Sweeps; asked 2026-12-13
+- [ ] (C261213) perf-etc: Notes save the whole notebook on every keystroke (~35 ms a key with 200 pages of 20 KB; nothing with a normal notebook); Q: save after a short pause instead (with a save when the app is hidden)? A tab closed in that pause could lose the last letters; Rec: no, leave it until a notebook gets that big (65%); app.js paintNotes / saveNotes
 
 ## Watch (untested)
 _none_
