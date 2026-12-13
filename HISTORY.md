@@ -138,3 +138,6 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 20:15 | main | CLAUDE.md Shipping: publishing may also be done with the Tavern Docs page's Publish button (Ricky approved)
 - 2026-12-12 21:43 | main (docs) | SWEEP-DIALS.md: the sweeps' dials (backlog items, efficiency improvements, questions as a guide, edits per sweep), set from the landing's Docs page; SWEEPS.md Dials and the sweep files point at it (Ideas plan step 5, Ricky)
 - 2026-12-12 22:00 | main (docs) | SWEEPS.md: the sweeps run on the sweep cycle (Tavern SWEEPS.md, The sweep cycle), one a slot; a run's label <date> HH:MM is "tonight", logs <date>-<HHMM>-<repo>-<tag> (Ricky, Ideas plan step 7)
+- 2026-12-12 13:05 | Nightly-backlog | backlog: tests/README.md says the tests need Node 22+ and how to run them with npx node@22 (Ricky's yes, 2026-12-12 run 2)
+- 2026-12-12 13:05 | Nightly-backlog | backlog: run-all.js runs test files in parallel (--jobs N, default 2-4), in its own Node, and can take file names (Ricky's yes, 2026-12-12 run 2)
+- 2026-12-12 13:06 | Nightly-backlog | backlog: Node 22 note in tests/README.md, parallel run-all.js; report sweep-reports/2026-12-12-run2-backlog.md; 1 min, efficiency 90
