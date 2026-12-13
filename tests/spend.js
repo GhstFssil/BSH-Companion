@@ -31,13 +31,18 @@ async function scenario(label, makeAs) {
   S.click(S.$('actionsClose'));
 
   // ---- encounter ----
-  await bR.startEncounter(G); await bS.setInitiative(G, sam.id, 12, 3); await bV.setInitiative(G, ava.id, 5, 0);
+  await bR.startEncounter(G); await bS.setInitiative(G, sam.id, 12, 3); await bR.setInitiative(G, ava.id, 11, 0);
   for (const A of [R, S, V]) await kick(A);
   const AP = total(sam)[4], SP = total(sam)[1];
   await until(() => row(S, 'Samwise') && btn(row(S, 'Samwise'), 'ACTIONS'));
   openActions(S, 'Samwise');
   ok(!!S.$('actionAp') && S.$('actionAp').textContent === String(AP) && S.$('actionSp').textContent === String(SP), P('AP / SP Remaining boxes at the top: ' + S.$('actionAp').textContent + ' / ' + S.$('actionSp').textContent));
   ok(costs(S).slice(0, 7).every((e) => e.tagName === 'BUTTON'), P('cost boxes are buttons for the owner'));
+  // Critical Initiative (Rules 0.3.1): 5 or more above the next highest gives +3 AP in round 1 (15 vs 11: none; 15 vs 10: yes)
+  S.click(S.$('actionsClose')); await bR.setInitiative(G, ava.id, 10, 0); await kick(S); openActions(S, 'Samwise');
+  ok(await until(() => S.$('actionAp') && S.$('actionAp').textContent === String(AP + 3)), P('Critical Initiative: AP box ' + AP + ' + 3 in round 1: ' + (S.$('actionAp') || {}).textContent));
+  S.click(S.$('actionsClose')); await bR.setInitiative(G, ava.id, 11, 0); await kick(S); openActions(S, 'Samwise');
+  ok(await until(() => S.$('actionAp') && S.$('actionAp').textContent === String(AP)), P('4 above the next: no Critical Initiative, AP ' + AP));
   ok(costs(S)[0].textContent === '3 AP + 2 SP' && costs(S)[1].textContent === '2 AP + 2 SP', P('Movement and Half Movement cost 2 SP as well (Rules 0.3.1)'));
   S.click(costs(S)[0]);   // Movement 3 AP + 2 SP
   ok(await until(() => /Action Performed: Movement \(-3 AP, -2 SP\)/.test(S.$('actionFeedback').textContent)), P('feedback: ' + S.$('actionFeedback').textContent));
@@ -70,6 +75,9 @@ async function scenario(label, makeAs) {
   await bV.advanceTurn(G, ava.id);   // round 2, Sam up again
   await kick(S); await kick(R);
   ok(await until(async () => { const c = await stored(bS, sam.id); return c.vitals.apRemaining == null && c.vitals.spRemaining === Math.min(SPmax, 2 + gain); }), P('Samwise: AP full, SP 2 + ' + gain + ' = ' + Math.min(SPmax, 2 + gain)));
+  await bR.setInitiative(G, ava.id, 10, 0); await kick(S); openActions(S, 'Samwise');
+  ok(await until(() => S.$('actionAp') && S.$('actionAp').textContent === String(AP)), P('round 2: Critical Initiative gives no more AP: ' + (S.$('actionAp') || {}).textContent));
+  S.click(S.$('actionsClose')); await bR.setInitiative(G, ava.id, 11, 0);
   // no SP when AP was 0 going in
   await bS.setVital(sam.id, 'apRemaining', 0); await bS.setVital(sam.id, 'spRemaining', 3);
   await bS.advanceTurn(G, sam.id); await bV.advanceTurn(G, ava.id); await kick(S); await kick(R);

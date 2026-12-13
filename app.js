@@ -891,7 +891,15 @@
     const v = c.vitals || {};
     if (key === 'HP') return res.hpRemaining;
     const f = v[key.toLowerCase() + 'Remaining'];
-    return f == null || f === '' ? res.stat[VITALS.find((x) => x[0] === key)[1]] : Number(f);
+    return f == null || f === '' ? res.stat[VITALS.find((x) => x[0] === key)[1]] + (key === 'AP' && critInit(c) ? 3 : 0) : Number(f);
+  }
+  // Critical Initiative (Rules 0.3.1): an initiative total 5 or more above the next highest gives +3 AP for the first round,
+  // so in round 1 that character's full AP is its max + 3 (AP left blank, as after start_turn, reads as full).
+  function critInit(c) {
+    const g = c && c.campaignId && state.campaigns.find((x) => x.id === c.campaignId), e = g && g.encounter, ini = e && e.initiatives;
+    if (!ini || !ini[c.id] || (e.round || 1) !== 1) return false;
+    const ts = Object.values(ini).map((x) => Number(x && x.total)).filter(Number.isFinite).sort((x, y) => y - x);
+    return ts.length > 1 && Number(ini[c.id].total) === ts[0] && ts[0] - ts[1] >= 5;
   }
   // Roster values that changed: the old number stays for half a second, then the new one comes in highlighted
   const vitShown = new Map();
