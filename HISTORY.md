@@ -153,3 +153,5 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 07:33 | main (docs) | Portent's backlog and performance & etc. sweeps join the cycle (SWEEPS.md Order); answers no sweep can carry out get a Needs a session line (SWEEPS.md, Answers from Ricky; SWEEP-BACKLOG.md) (Ricky)
 - 2026-12-13 09:02 | main (Docs page) | Dials: backlog 2 to 3, efficiency 2 to 1, questions 5 to 3 (Gh_stF_ssil)
 - 2026-12-13 09:12 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 4 answers (Gh_stF_ssil)
+- 2026-12-13 00:56 | Nightly-backlog | backlog: the campaign page skips its redraw when a reload brings nothing new (roster drawn 2x not 3x on opening, idle 15 s polls no longer rebuild it; members list and campaign buttons only rebuilt when members change), so a TAP AGAIN button is no longer disarmed by a refresh; fixes the campaigns.js Supabase-half crash (Ricky: yes, with a test); campaigns.js waits for the roster before ROLL DAMAGE
+- 2026-12-13 00:58 | Nightly-backlog | backlog: built the campaign-page redraw skip (answered question) and fixed the campaigns.js Supabase-half crash (bug); report sweep-reports/2026-12-13-0045-backlog.md; 11 min, efficiency 70

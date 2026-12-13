@@ -18,7 +18,7 @@
 ## Backend (Supabase)
 - `backend.js` keeps the Supabase and local implementations in step; the API is the same for both.
 - `supabase/campaigns.sql` is idempotent, so it is re-run after any database change (and after `schema.sql` if that is ever re-run).
-- Campaigns poll every 5 s. Encounter state (`attack`, `lastAttack`, `combos`) lives in `campaigns.encounter` jsonb.
+- Campaigns poll every 5 s. Encounter state (`attack`, `lastAttack`, `combos`) lives in `campaigns.encounter` jsonb. The campaign page is redrawn only when a reload brings something new (`refreshCampaigns`, `refreshChars` report changes; the members list and campaign buttons only when the members change), so an armed TAP AGAIN button survives a refresh.
 
 ## Deploy
 Hosted on the home server (Tavern-Manager's `SERVER.md`): the repo is `/srv/git/bsh-companion.git` (`origin`), Caddy serves `main` from `/srv/www/bsh-companion`, and the Cloudflare Tunnel `tavern` puts it online at https://bsh-companion.theunassumingtavern.dev. A push of `main` to the server publishes the live site; that happens only when Ricky says so. The server's release hook (`/srv/git/hooks/release`) makes a `vN` release (N = `APP_VERSION`) with the app zip and `campaigns.sql` in `/srv/releases/bsh-companion/vN/` on every non-docs push to `main`; docs, tests and tools changes make none. Branches: `next` (all agent work), `main` (published versions), `Nightly-<tag>` (`Nightly-backlog`, `Nightly-tests`, `Nightly-perf-etc`): one long-lived branch per nightly sweep, created from `main` on its first night; every night adds to it and first takes in `main` and the other `Nightly-*` branches, never `next`; interactive sessions take in all of them (CLAUDE.md, Shipping). Release steps are in CLAUDE.md.
