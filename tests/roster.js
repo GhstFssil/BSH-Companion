@@ -93,7 +93,7 @@ async function scenario(label, makeAs) {
     S.click([...rowOf(S, 'Alpha').querySelectorAll('button')].find((b) => b.textContent === 'ACTIONS'));
     ok(!S.$('actionsModal').hidden && [...S.$('actionsList').querySelectorAll('button')].map((b) => b.textContent).join('|') === 'Movement|Half Movement|Shift|Unarmed Strike|Combo Attack|Block/Parry|Equip|Prepare Spellbook|Reaction|Rest', P('actions card lists the 10 actions'));
     const rd = S.w.BSH.compute((await bS.listCharacters()).find((x) => x.id === alpha.id)).stat[2];
-    { const cb = [...S.$('actionsList').querySelectorAll('.arow')].map((r) => (r.querySelector('.acost') || {}).textContent || '-').join('|'); ok(cb === '3 AP|2 AP|1 AP|2 AP|3 AP|2 AP|2 AP|3 AP|-|-', P('cost boxes beside each action: ' + cb)); }
+    { const cb = [...S.$('actionsList').querySelectorAll('.arow')].map((r) => (r.querySelector('.acost') || {}).textContent || '-').join('|'); ok(cb === '3 AP + 2 SP|2 AP + 2 SP|1 AP|2 AP|3 AP|2 AP|2 AP|3 AP|-|-', P('cost boxes beside each action: ' + cb)); }
     S.click(S.$('actionsList').querySelectorAll('button')[0]);
     ok(S.$('actionDesc').textContent.includes('Run up to your full RD.') && S.$('actionDesc').textContent.includes('Cost: 3 AP') && S.$('actionDesc').textContent.includes('RD: ' + rd), P('Movement card: ' + S.$('actionDesc').textContent));
     S.click(S.$('actionBack')); S.click(S.$('actionsList').querySelectorAll('button')[1]);
