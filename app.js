@@ -98,16 +98,19 @@
     return c;
   }
   // Pick up changes made elsewhere (another device, or a character handed to you) when the list opens
+  // resolves true when the characters changed
   async function refreshChars() {
-    if (!state.user || pending || saving || saveTimer) return;
+    if (!state.user || pending || saving || saveTimer) return false;
+    const before = JSON.stringify(state.chars);
     try {
       const list = (await backend.listCharacters()).map(normalizeChar);
-      if (!state.user || pending || saving || saveTimer) return;
+      if (!state.user || pending || saving || saveTimer) return false;
       state.chars = list;
-    } catch (e) { return; }
+    } catch (e) { return false; }
     await markFallen();
     if (campaignsLoaded) syncCharLinks();   // it redraws the list as well
     else if (!$('screen-characters').hidden) renderCharList();
+    return JSON.stringify(state.chars) !== before;
   }
   async function loadChars() {
     try {
@@ -335,7 +338,7 @@
     if (screen === 'maps') renderMapList();
     if (screen === 'mapedit') openMapEditor();
     if (screen === 'mapview') openMapViewer();
-    if (screen === 'campaign') refreshChars().then(() => { if (!$('screen-campaign').hidden) renderCampaignPage(); });
+    if (screen === 'campaign') refreshChars().then((changed) => { if (changed && !$('screen-campaign').hidden) renderCampaignPage(); });
     window.scrollTo(0, 0);
   }
 
@@ -476,6 +479,10 @@
   async function refreshCampaigns() {
     if (!state.user || campaignsLoading) return;
     campaignsLoading = true;
+    // nothing changed since the last load: skip the redraw (it rebuilds the whole roster and disarms a TAP AGAIN button)
+    const campSig = () => JSON.stringify([state.campaigns, state.campCharsFor, state.campChars]);
+    const before = campaignsLoaded ? campSig() : null;
+    let same = false;
     try {
       state.campaigns = await backend.listCampaigns();
       campaignsLoaded = true;
@@ -486,10 +493,11 @@
         state.campCharsFor = curCampaignId;
       }
       syncCharLinks();
+      same = before === campSig();
     } catch (e) {
       setCampaignMsgs(e.message);
     } finally { campaignsLoading = false; }
-    renderCampaigns();
+    if (!same) renderCampaigns();
   }
   // A character can only be linked to a campaign its player is in. Drop links that no longer hold
   // (left, removed, or campaign deleted; the database has already cleared them) and refresh what is on screen.
@@ -578,7 +586,7 @@
     if (!g) {
       $('campaignTitle').textContent = campaignsLoaded ? 'Campaign not found' : '';
       $('campaignMeta').textContent = campaignsLoaded ? 'It may have been deleted.' : 'Loading...';
-      list.replaceChildren(); acts.replaceChildren(); $('encounterBox').replaceChildren();
+      list.replaceChildren(); acts.replaceChildren(); list.dataset.sig = acts.dataset.sig = ''; $('encounterBox').replaceChildren();
       $('campChars').replaceChildren(); $('campCharsHead').hidden = true; $('noCampChars').hidden = true; $('npcActions').replaceChildren();
       return;
     }
@@ -587,7 +595,9 @@
     $('campaignTitle').textContent = g.name;
     $('campaignMeta').textContent = countText(g) + (qm ? ' · you are QM' : me ? '' : ' · you are not in this campaign');
 
-    list.replaceChildren(...g.members.map((m) => {
+    // members and campaign buttons are only rebuilt when the members change, so a refresh does not disarm a TAP AGAIN button
+    const headSig = JSON.stringify([g.id, state.user.id, g.members]);
+    if (list.dataset.sig !== headSig) list.replaceChildren(...g.members.map((m) => {
       const isMe = m.userId === state.user.id;
       const row = h('div', { class: 'member' },
         h('div', { class: 'who' }, m.username + (isMe ? ' (you)' : ''), h('small', { text: m.name })),
@@ -606,6 +616,7 @@
       }
       return row;
     }));
+    list.dataset.sig = headSig;
 
     $('campCols').classList.toggle('qm', qm); $('screen-campaign').classList.toggle('qm-wide', qm); $('qmColHead').hidden = !qm;
     renderEncounterBox(g, me, qm);
@@ -616,6 +627,8 @@
     renderMapButtons(g, me, qm);
     renderCampaignChars(g, me, qm);
 
+    if (acts.dataset.sig === headSig) return;
+    acts.dataset.sig = headSig;
     acts.replaceChildren();
     if (!me) {
       acts.append(h('button', { class: 'btn small', type: 'button', text: 'JOIN CAMPAIGN',

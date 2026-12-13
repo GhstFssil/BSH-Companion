@@ -112,6 +112,16 @@ async function scenario(label, makeAs) {
   ok(await waitFor(() => R.vis().join() === 'campaigns'), P('leaving returns to My Campaigns'));
   R.go('join-campaign'); ok(await waitFor(() => R.d.querySelectorAll('#joinList .char-btn').length === 1), P('campaign is joinable again after leaving'));
 
+  // ---- a reload with nothing changed does not redraw the page (and so does not disarm a TAP AGAIN button) ----
+  await open(S, 'campaign-' + G); await wait(300);   // Sam's copy now up to date (Ricky has left)
+  S.go('home'); await wait(20);
+  // each roster draw first clears the QM's NPC buttons (one removal per draw)
+  let draws = 0; const mo = new S.w.MutationObserver((recs) => { draws += recs.filter((r) => r.removedNodes.length).length; });
+  mo.observe(S.$('npcActions'), { childList: true });
+  S.go('campaign-' + G); await waitFor(() => gbtn(S, 'DELETE CAMPAIGN')); await wait(400); mo.disconnect();
+  // from another page: drawn from memory with the roster empty, then once with the loaded roster; the characters reload adds no third draw
+  ok(draws === 2, P('opening a campaign draws its roster twice, not three times, when nothing changed (drawn ' + draws + 'x)'));
+
   // ---- delete ----
   await open(S, 'campaign-' + G); await waitFor(() => gbtn(S, 'DELETE CAMPAIGN'));
   S.click(gbtn(S, 'DELETE CAMPAIGN'));
@@ -197,7 +207,7 @@ async function scenario(label, makeAs) {
   // QM damage roller: only the QM has the button; roll first, then apply
   { const dbtn = (A) => A.$('dmgBtn'), hag = async () => (await (await rawR(S)).listCampaignCharacters(NC)).find((x) => x.ch.info.name === 'Old Hag').ch;
     await open(S, 'campaign-' + NC);
-    ok(!!(await waitFor(() => dbtn(S))) && !dbtn(R), P('only the QM gets ROLL DAMAGE'));
+    ok(!!(await waitFor(() => dbtn(S) && crows(S).length)) && !dbtn(R), P('only the QM gets ROLL DAMAGE'));   // roster loaded, so the roller has targets
     S.click(dbtn(S)); await wait(20);
     const d0 = Number((await hag()).vitals.damage) || 0;
     S.setv(S.$('dmgFormula'), 'BP+2'); S.click(S.$('dmgRoll'));
