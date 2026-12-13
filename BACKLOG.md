@@ -36,6 +36,7 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
   - A (Ricky, 2026-12-12): yes, on a backlog night with a test
 - [ ] (C261212) perf-etc: Efficiency: a failing test that an earlier sweep's report tonight already showed fails the same on the previous build need not be re-run there; Q: make it?; Rec: yes (65%); SWEEPS.md, Testing rules
   - A (Ricky, 2026-12-12): yes
+- [ ] (C261212) docs: [fact] HANDOFF.md misses versions 7.3 and 8: Done, add "Version 8 published 2026-12-12 (cache `bloodsoup-v68`): the service worker revalidates with the server so Safari shows new deploys." and "Version 7.3 published 2026-12-12 (cache `bloodsoup-v67`): `Nightly-backlog` and `Nightly-perf-etc` merged; `campaigns.sql` must be re-run (SP back to full at encounter end)."; Next steps 1 and 2 -> "1. Ricky: re-run `supabase/campaigns.sql` in the Supabase SQL editor (7.3). 2. Next publish is version 9, cache `bloodsoup-v69` (or 8.1 if a `Nightly-*` merge goes to `main` first)." and drop step 3; In progress, drop "the app-vs-rules mismatch (Bugs) and"; update "Last updated"; Q: make it?; Rec: yes (90%); HANDOFF.md, Done, In progress, Next steps
 
 ## Watch (untested)
 _none_
