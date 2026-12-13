@@ -147,3 +147,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 13:09 | Nightly-perf-etc | perf-etc: encounter prompt no longer fetches my characters twice (slice 2); report sweep-reports/2026-12-12-run2-perf-etc.md; 2 min, efficiency 88
 - 2026-12-12 22:05 | v8.1 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 8 to 8.1; 2 parked BACKLOG entries deleted; no SQL change
 - 2026-12-13 00:58 | Nightly-backlog | backlog: built the campaign-page redraw skip (answered question) and fixed the campaigns.js Supabase-half crash (bug); report sweep-reports/2026-12-13-0045-backlog.md; 11 min, efficiency 70
+- 2026-12-13 01:34 | Nightly-perf-etc | perf-etc: slice 3, My Characters list no longer rebuilt on unchanged 5 s polls (120 -> 20 nodes over 5 polls); report sweep-reports/2026-12-13-0130-perf-etc.md; 4 min, efficiency 88
