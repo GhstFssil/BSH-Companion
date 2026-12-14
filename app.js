@@ -3659,7 +3659,7 @@
         : [h('option', { value: '', text: 'Nothing of that kind in it yet' })]));
       qtyFld.hidden = kindSel.value !== 'items'; syncQty();
     };
-    const syncQty = () => { const p = pick(), e = p && p.list.find((x) => x.cid === entSel.value); qty.value = '1'; };   // a compendium item has no quantity: a copy starts at 1 unless you say otherwise
+    const syncQty = () => { qty.value = '1'; };   // a compendium item has no quantity: a copy starts at 1 unless you say otherwise
     bookSel.addEventListener('change', fill); kindSel.addEventListener('change', fill); entSel.addEventListener('change', syncQty);
     const add = h('button', { class: 'btn', type: 'button', id: 'cpAdd', text: 'ADD', onclick: () => {
       const p = pick(), e = p && p.list.find((x) => x.cid === entSel.value), kind = kindSel.value;
@@ -3959,7 +3959,7 @@
       const toSel = h('select', { id: 'ccTo', 'aria-label': 'Give to which character' }, h('option', { value: '', text: people.length ? 'Give to...' : 'No characters here yet' }),
         ...people.map((r) => h('option', { value: r.ch.id, text: (r.ch.info.name || 'Unnamed character') + (r.ch.isNpc ? ' (NPC)' : ' (' + r.owner + ')') })));
       const iq = h('input', { type: 'number', id: 'ccQty', class: 'num', min: '1', max: '9999', step: '1', 'aria-label': 'How many' });
-      const syncQ = () => { const it = d.items.find((x) => x.cid === itemSel.value); iq.value = '1'; };   // compendium items have no quantity
+      const syncQ = () => { iq.value = '1'; };   // compendium items have no quantity
       itemSel.addEventListener('change', syncQ); syncQ();
       const giveGo = h('button', { class: 'btn', type: 'button', id: 'ccGive', text: 'GIVE ITEM', disabled: !d.items.length, onclick: async () => {
         const it = d.items.find((x) => x.cid === itemSel.value), to = people.find((r) => r.ch.id === toSel.value), n = Math.floor(Number(iq.value));
