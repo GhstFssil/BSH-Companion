@@ -119,6 +119,22 @@ async function scenario(label, makeAs) {
   S.$('overSkill').value = S.$('overSkill').options[2].value; S.$('overDie').value = '1'; S.click(S.$('overSet'));
   ok(await until(() => /Action failed: Big Swing \(Courage d20 1 .* vs CL 15, failed; SP to 0\)/.test(S.$('actionFeedback').textContent)), P('a fail: ' + S.$('actionFeedback').textContent));
   ok(await until(async () => (await stored(bS, sam.id)).vitals.spRemaining === 0), P('SP to 0 after a fail too'));
+  // Jump, Swim, Climb spend their AP and SP; an Improvised Weapon Attack opens the attack card and costs 3 AP
+  const perform = (n) => costs(S).find((e) => (e.getAttribute('aria-label') || '').startsWith('Perform ' + n + ' for '));
+  // the AP differs each time: the card redraws when the numbers differ from the last ones it fetched
+  for (const [n, sp, ap] of [['Jump', 2, 6], ['Swim', 4, 7], ['Climb', 4, 8]]) {
+    await bS.setVital(sam.id, 'spRemaining', 5); await bS.setVital(sam.id, 'apRemaining', ap);
+    ok(await until(async () => { await kick(S); openActions(S, 'Samwise'); return S.$('actionSp') && S.$('actionSp').textContent === '5' && S.$('actionAp').textContent === String(ap) && !!perform(n); }), P(n + ': the card shows ' + ap + ' AP, 5 SP'));
+    S.click(perform(n));
+    ok(await until(async () => { const v = (await stored(bS, sam.id)).vitals; return v.apRemaining === ap - 2 && v.spRemaining === 5 - sp; }), P(n + ': -2 AP, -' + sp + ' SP: ' + S.$('actionFeedback').textContent));
+  }
+  await bS.setVital(sam.id, 'apRemaining', 9); await kick(S); openActions(S, 'Samwise');
+  ok(await until(() => S.$('actionAp').textContent === '9'), P('9 AP again'));
+  S.click(perform('Improvised Weapon Attack'));
+  ok(await until(() => !!S.$('atkTarget') && /Cost: 3 AP/.test(S.$('actionDesc').textContent)), P('Improvised Weapon Attack opens the attack card'));
+  S.$('atkDie').value = '1'; S.click([...S.$('actionDesc').querySelectorAll('button')].find((b) => /MY ROLL/.test(b.textContent)));
+  ok(await until(async () => (await stored(bS, sam.id)).vitals.apRemaining === 6), P('an Improvised Weapon Attack costs 3 AP: ' + S.$('atkOut').textContent));
+  S.click(S.$('actionsClose')); openActions(S, 'Samwise');
   // Movement with 1 SP: the check (CL 10); a pass spends its 3 AP too, a fail spends no AP
   await bS.setVital(sam.id, 'spRemaining', 1); await bS.setVital(sam.id, 'apRemaining', 6); await kick(S);
   const mv = () => costs(S).find((e) => e.textContent === '3 AP + 2 SP');

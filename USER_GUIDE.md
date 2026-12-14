@@ -111,7 +111,7 @@ When the QM starts an encounter, a popup appears on everyone's device: **An Enco
 
 **Not enough SP.** If an action costs more SP than you have left, tapping its cost opens a check instead: pick Athletics, Fitness or Courage and roll (or type your d20). The CL is the SP cost x5. Pass and the action happens (and its AP is spent); fail and it fails (no AP spent). Your SP goes to 0 either way. For an attack, a pass then opens the attack card as usual (its SP is already paid).
 
-**Spending points.** In an encounter, each action's cost box on the Actions card becomes a button. Tap it to spend the AP or SP. Movement and Half Movement cost 2 SP as well as their AP. You can't spend more AP than you have.
+**Spending points.** In an encounter, each action's cost box on the Actions card becomes a button. Tap it to spend the AP or SP. Movement and Half Movement cost 2 SP as well as their AP. **Jump** costs 2 AP and 2 SP; **Swim** and **Climb** cost 2 AP and 4 SP. There are also **Stand from Prone** (3 AP), **Draw/Swap Weapon** (2 AP), **Skill Check** (3 AP) and **Improvised Weapon Attack** (3 AP, BP+1D6), which picks a target and rolls like any attack. You can't spend more AP than you have.
 
 **Attacking.**
 1. Tap the cost box on one of your attacks (such as **Unarmed Strike**) or a held weapon's attack (**Attack: &lt;weapon&gt;**, or **&lt;weapon&gt;: &lt;attack&gt;**).
