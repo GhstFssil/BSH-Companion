@@ -159,3 +159,5 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 10:10 | v8.3 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 8.1 to 8.3; 1 parked BACKLOG entries deleted; no SQL change
 - 2026-12-13 16:25 | Nightly-backlog | backlog: built SP costs (b2) attack overspend, SP costs (c) Movement 2 SP, Critical Initiative; report sweep-reports/2026-12-13-1615-backlog.md; 10 min, efficiency 80
 - 2026-12-13 17:30 | Nightly-perf-etc | perf-etc: slice 4 (app.js 3036-4003), removed two dead compendium lookups; report sweep-reports/2026-12-13-1730-perf-etc.md; 6 min, efficiency 90
+- 2026-12-13 18:05 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 6 answers (Gh_stF_ssil)
+- 2026-12-13 19:02 | main (docs) | BACKLOG: session-only items parked until 2026-12-18 (Ricky)
