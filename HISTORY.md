@@ -166,3 +166,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-14 11:18 | Nightly-perf-etc | perf-etc: typing on a sheet writes only changed numbers, one duplicate helper removed; report sweep-reports/2026-12-14-1115-perf-etc.md; 4 min, efficiency 82
 - 2026-12-14 11:42 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 4 answers (Gh_stF_ssil)
 - 2026-12-14 12:00 | main (docs) | SWEEPS.md: every sweep but the backlog tags its BACKLOG.md entries and completes its own and assigned ones before its own work (Ricky)
+- 2026-12-14 12:00 | main (docs) | HANDOFF.md: the sweeps' new own-entries-first rule
