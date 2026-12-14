@@ -5,18 +5,18 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 ## Bugs
 
 ## Ideas
-- [ ] (C261211, split 2026-12-12-backlog) Winded (b): while Winded every action costs +1 AP.
-- [ ] (C261211, split 2026-12-12-backlog) Winded (c): while Winded an action that normally costs SP costs no SP but double its AP +1, plus the Ath/Fit/Cou check (CL SP cost x5).
-- [ ] (C261204, split 2026-12-14-1000-backlog) Missing actions (d): Push (an Unarmed Attack that moves the target (your WC) - (target's WC) + 10% of your BP metres instead of damage).
-- [ ] (C261204, split 2026-12-14-1000-backlog) Missing actions (e): Ready (1 AP + Focus) and Dodge (readied, used as a Reaction).
-- [ ] (C261204) Attack options: extra AP = +10% SA, extra SP = +10% BP; move-and-attack (higher AP cost, SA -20% of RD, BP +20% of RD).
-- [ ] (C261204) Skill checks: Assist flow (CL 10 + target's mod, half modifier rounded, adv/-3/disadv), result tier label, passive values (+5 / +10 on guard), Contested Check compare.
-- [ ] (C261204) Conditions with saves: Stunned (Men CL 15), Incapacitated (Rec CL 20), Unconscious (damage ends it), Prone; "for the duration" means no auto-end after 3 fails; Focus break check (CL 10 + damage x2 or distance x2).
-- [ ] (C261204) Bleeding: a BT when SP is spent; ends after 3 minutes (30 rounds) by default.
-- [ ] (C261204) Weapon effects in the attack flow: Mace/Warhammer ignore AC, bows readied-only and use an arrow, out-of-range attack with disadvantage (half the min to double the max), thrown Spear leaves the inventory, Glaive/Pike/Dagger reactions.
-- [ ] (C261204) Combos: apply Grappling/Courage results as real conditions; Finisher-only hit gives no bonus; crits doubled before the combo sum.
-- [ ] (C261204) Out of combat: travel calculator (slowest RD x10 miles, 1 EP per RD-mile, double when overencumbered); ET rewards split evenly, rounded up; Spiritual Guidance buttons; reincarnation flow carrying Totem (with inherited) and Legacy bonuses.
-- [ ] (C261204) Parked by Ricky 2026-11-29, listed for when they come back: ability and fighting-style automation (Keen +7 crit threshold, Defender D10, Scrapper/Janitor, Mobile, Lazy rest doubling, No Sell, Bat Out of Hell, Survivor), wound conditions and the Bodily Harm/Disaster rollers.
+- [ ] (C261211, split 2026-12-12-backlog) backlog: Winded (b): while Winded every action costs +1 AP.
+- [ ] (C261211, split 2026-12-12-backlog) backlog: Winded (c): while Winded an action that normally costs SP costs no SP but double its AP +1, plus the Ath/Fit/Cou check (CL SP cost x5).
+- [ ] (C261204, split 2026-12-14-1000-backlog) backlog: Missing actions (d): Push (an Unarmed Attack that moves the target (your WC) - (target's WC) + 10% of your BP metres instead of damage).
+- [ ] (C261204, split 2026-12-14-1000-backlog) backlog: Missing actions (e): Ready (1 AP + Focus) and Dodge (readied, used as a Reaction).
+- [ ] (C261204) backlog: Attack options: extra AP = +10% SA, extra SP = +10% BP; move-and-attack (higher AP cost, SA -20% of RD, BP +20% of RD).
+- [ ] (C261204) backlog: Skill checks: Assist flow (CL 10 + target's mod, half modifier rounded, adv/-3/disadv), result tier label, passive values (+5 / +10 on guard), Contested Check compare.
+- [ ] (C261204) backlog: Conditions with saves: Stunned (Men CL 15), Incapacitated (Rec CL 20), Unconscious (damage ends it), Prone; "for the duration" means no auto-end after 3 fails; Focus break check (CL 10 + damage x2 or distance x2).
+- [ ] (C261204) backlog: Bleeding: a BT when SP is spent; ends after 3 minutes (30 rounds) by default.
+- [ ] (C261204) backlog: Weapon effects in the attack flow: Mace/Warhammer ignore AC, bows readied-only and use an arrow, out-of-range attack with disadvantage (half the min to double the max), thrown Spear leaves the inventory, Glaive/Pike/Dagger reactions.
+- [ ] (C261204) backlog: Combos: apply Grappling/Courage results as real conditions; Finisher-only hit gives no bonus; crits doubled before the combo sum.
+- [ ] (C261204) backlog: Out of combat: travel calculator (slowest RD x10 miles, 1 EP per RD-mile, double when overencumbered); ET rewards split evenly, rounded up; Spiritual Guidance buttons; reincarnation flow carrying Totem (with inherited) and Legacy bonuses.
+- [ ] (C261204) backlog: Parked by Ricky 2026-11-29, listed for when they come back: ability and fighting-style automation (Keen +7 crit threshold, Defender D10, Scrapper/Janitor, Mobile, Lazy rest doubling, No Sell, Bat Out of Hell, Survivor), wound conditions and the Bodily Harm/Disaster rollers.
 
 ## Built on Nightly-backlog (not yet published)
 - [x] (C261213) backlog: SP costs (b2): an attack with an SP cost and too little SP gets the overspend check first, a pass goes on to the attack; tests/spend.js
