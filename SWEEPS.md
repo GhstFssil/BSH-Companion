@@ -52,6 +52,14 @@ If the branch has none yet, start with the sweep file's starting values and an e
 5. **Close the night.** Update the state file and add any test you wrote. Write the report and tonight's HISTORY.md line (below). Commit, then push: `git -c push.negotiate=true push -u origin Nightly-<tag>`. Then "For Ricky", then the message.
 6. **If a usage limit stops you**, write the step you reached in the report, update the state file, and push whatever is safe (only commits whose tests passed).
 
+## Your own entries first
+Every sweep but the backlog sweep (Ricky, 2026-12-14); the test sweep night a backlog night turns into counts as a `tests` sweep. This is Ricky asking the sweep to act on these BACKLOG.md entries.
+- **Tag everything.** Every question and entry you add to a BACKLOG.md names your sweep type (your tag) right after the date code: `- [ ] (CYYMMDD) <tag>: ...`. A split or rewritten entry keeps its tag.
+- **Search first.** Before looking for or doing any work of your own (tonight's share included), search BACKLOG.md on `main` (in every repo you write to) for the entries you added or that are assigned to you; Ricky or a session assigns one with the same tag, e.g. `(R261214) <tag>: ...`: `git show origin/main:BACKLOG.md | grep -nE '\([CR][0-9]{6}\) <tag>:'`.
+- **Complete them**, oldest first, then go on to the night's own work: every one that needs no decision, and every question with an answer under it (the answer is what to do). Leave open questions, entries parked or marked `Needs a session`, ticked `[x]` entries, those under a parked or future section or dated later than tonight, and any that needs a file your sweep file or "Unattended rules" keep you from changing (say which in the report). An answer of no: tick the entry, add `; declined YYYY-MM-DD` and leave it, unless your sweep file says otherwise.
+- **Limits.** Each one completed counts toward your `edits:<tag>` dial, under the same testing rules as your other changes.
+- **Closing them** (in the commit on `main` that carries your BACKLOG.md changes): already done: remove it and say what you checked. Built on your branch: move it to "## Built on Nightly-backlog (not yet published)" (create it just above "## Nightly Sweep Questions") as `- [x] (CYYMMDD) <tag>: the item; on Nightly-<tag>`, deleted when that branch reaches `main`. Made straight on `main` (a no-branch sweep): remove it.
+
 ## Testing rules
 - **Test budget** (Ricky, 2026-12-12). Testing is most of a night's usage, so a sweep runs only as much as proves its change. This overrides CLAUDE.md's Testing and every other rule here that asks for more. The tests sweep is exempt: its own file decides.
   - Only the tests that cover the change: the test files (or test names) that exercise the code you changed, plus any test you wrote. No whole areas, no whole suite, no runs "to be safe". A slow test runs only when the change touches what it checks.
