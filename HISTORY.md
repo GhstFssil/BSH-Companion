@@ -161,3 +161,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 17:30 | Nightly-perf-etc | perf-etc: slice 4 (app.js 3036-4003), removed two dead compendium lookups; report sweep-reports/2026-12-13-1730-perf-etc.md; 6 min, efficiency 90
 - 2026-12-13 18:05 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 6 answers (Gh_stF_ssil)
 - 2026-12-13 19:02 | main (docs) | BACKLOG: session-only items parked until 2026-12-18 (Ricky)
+- 2026-12-13 23:46 | main (docs) | docs: applied Ricky's answers (2026-12-13 23:45 run): HANDOFF versions 7.3 to 8.3, next steps
