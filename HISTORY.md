@@ -170,3 +170,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-14 10:07 | Nightly-backlog | Actions list: Jump, Swim and Climb with their AP and SP costs (backlog: SP costs d)
 - 2026-12-14 10:07 | Nightly-backlog | Actions list: Stand from Prone, Draw/Swap Weapon, Skill Check (backlog: Missing actions)
 - 2026-12-14 10:07 | Nightly-backlog | Actions list: Improvised Weapon Attack, BP+1D6, through the attack card (backlog: Missing actions)
+- 2026-12-14 10:08 | Nightly-backlog | backlog: built Jump/Swim/Climb, Stand/Draw/Skill Check, Improvised Weapon Attack; report sweep-reports/2026-12-14-1000-backlog.md; 8 min, efficiency 70
