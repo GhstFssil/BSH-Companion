@@ -91,9 +91,9 @@ async function scenario(label, makeAs) {
   { const ab = [...rowOf(S, 'Alpha').querySelectorAll('button')].map((b) => b.textContent);
     ok(ab.indexOf('ACTIONS') === ab.indexOf('SKILL CHECK') + 1, P('ACTIONS button sits next to SKILL CHECK'));
     S.click([...rowOf(S, 'Alpha').querySelectorAll('button')].find((b) => b.textContent === 'ACTIONS'));
-    ok(!S.$('actionsModal').hidden && [...S.$('actionsList').querySelectorAll('button')].map((b) => b.textContent).join('|') === 'Movement|Half Movement|Shift|Unarmed Strike|Combo Attack|Block/Parry|Equip|Prepare Spellbook|Reaction|Rest', P('actions card lists the 10 actions'));
+    ok(!S.$('actionsModal').hidden && [...S.$('actionsList').querySelectorAll('button')].map((b) => b.textContent).join('|') === 'Movement|Half Movement|Shift|Jump|Swim|Climb|Stand from Prone|Unarmed Strike|Improvised Weapon Attack|Combo Attack|Block/Parry|Equip|Draw/Swap Weapon|Prepare Spellbook|Skill Check|Reaction|Rest', P('actions card lists the 17 actions'));
     const rd = S.w.BSH.compute((await bS.listCharacters()).find((x) => x.id === alpha.id)).stat[2];
-    { const cb = [...S.$('actionsList').querySelectorAll('.arow')].map((r) => (r.querySelector('.acost') || {}).textContent || '-').join('|'); ok(cb === '3 AP + 2 SP|2 AP + 2 SP|1 AP|2 AP|3 AP|2 AP|2 AP|3 AP|-|-', P('cost boxes beside each action: ' + cb)); }
+    { const cb = [...S.$('actionsList').querySelectorAll('.arow')].map((r) => (r.querySelector('.acost') || {}).textContent || '-').join('|'); ok(cb === '3 AP + 2 SP|2 AP + 2 SP|1 AP|2 AP + 2 SP|2 AP + 4 SP|2 AP + 4 SP|3 AP|2 AP|3 AP|3 AP|2 AP|2 AP|2 AP|3 AP|3 AP|-|-', P('cost boxes beside each action: ' + cb)); }
     S.click(S.$('actionsList').querySelectorAll('button')[0]);
     ok(S.$('actionDesc').textContent.includes('Run up to your full RD.') && S.$('actionDesc').textContent.includes('Cost: 3 AP') && S.$('actionDesc').textContent.includes('RD: ' + rd), P('Movement card: ' + S.$('actionDesc').textContent));
     S.click(S.$('actionBack')); S.click(S.$('actionsList').querySelectorAll('button')[1]);
@@ -101,19 +101,26 @@ async function scenario(label, makeAs) {
     S.click(S.$('actionBack')); S.click(S.$('actionsList').querySelectorAll('button')[2]);
     ok(S.$('actionDesc').textContent.includes('Move 1 m in a direction of your choice.') && !S.$('actionDesc').textContent.includes('reaction attack') && S.$('actionDesc').textContent.includes('Cost: 1 AP'), P('Shift card: rule text (1 m, any direction), no reaction-attack claim'));
     const act = (i) => { S.click(S.$('actionBack')); S.click(S.$('actionsList').querySelectorAll('button')[i]); return S.$('actionDesc').textContent; };
-    let t = act(3); const bp = S.w.BSH.compute(alpha).stat[S.w.BSH.STATS.findIndex((x) => x.key === 'BP')];
+    let t = act(7); const bp = S.w.BSH.compute(alpha).stat[S.w.BSH.STATS.findIndex((x) => x.key === 'BP')];
     ok(t.includes('Make an Attack without a Weapon.') && t.includes('Cost: 2 AP') && t.includes('Range: 0-1') && t.includes('Attack Dmg: ' + bp), P('Unarmed Strike: ' + t));
-    t = act(4+1); ok(t.includes('Use only as a Reaction to being Attacked.') && t.includes('Cost: 2 AP') && t.includes('CR: N/A'), P('Block/Parry with nothing equipped: ' + t));
-    t = act(5+1); ok(t.includes('Equip an ordinary Item') && t.includes('Cost: 2 AP'), P('Equip'));
-    t = act(6+1); ok(S.$('actionName').textContent === 'Prepare Spellbook' && t.includes('Keyrune') && t.includes('Cost: 3 AP'), P('Prepare Spellbook'));
-    t = act(7+1); ok(t.includes('interrupt another Action') && !t.includes('Cost'), P('Reaction'));
+    t = act(10); ok(t.includes('Use only as a Reaction to being Attacked.') && t.includes('Cost: 2 AP') && t.includes('CR: N/A'), P('Block/Parry with nothing equipped: ' + t));
+    t = act(11); ok(t.includes('Equip an ordinary Item') && t.includes('Cost: 2 AP'), P('Equip'));
+    t = act(13); ok(S.$('actionName').textContent === 'Prepare Spellbook' && t.includes('Keyrune') && t.includes('Cost: 3 AP'), P('Prepare Spellbook'));
+    t = act(15); ok(t.includes('interrupt another Action') && !t.includes('Cost'), P('Reaction'));
+    t = act(3); ok(t.includes('Cost: 2 AP + 2 SP') && t.includes('1/4 RD: ' + rd / 4) && t.includes('1/8 RD: ' + rd / 8), P('Jump card: ' + t));
+    t = act(4); ok(t.includes('through water') && t.includes('Cost: 2 AP + 4 SP') && t.includes('1/2 RD: ' + Math.ceil(rd / 2)), P('Swim card'));
+    t = act(5); ok(t.includes('climbable surface') && t.includes('Cost: 2 AP + 4 SP'), P('Climb card'));
+    t = act(6); ok(t.includes('End the Prone condition') && t.includes('Cost: 3 AP'), P('Stand from Prone card'));
+    t = act(12); ok(S.$('actionName').textContent === 'Draw/Swap Weapon' && t.includes('Cost: 2 AP'), P('Draw/Swap Weapon card'));
+    t = act(14); ok(S.$('actionName').textContent === 'Skill Check' && t.includes('CL your QM sets') && t.includes('Cost: 3 AP'), P('Skill Check card'));
+    t = act(8); ok(t.includes('not a weapon') && t.includes('Cost: 3 AP') && /Range: 1, or \d+ if thrown/.test(t) && t.includes('Attack Dmg: BP+1D6'), P('Improvised Weapon Attack card: ' + t));
     // highest CR of equipped items
     S.click(S.$('actionBack')); S.click(S.$('actionsClose'));
     const cs = await bS.listCharacters(); const al = cs.find((x) => x.id === alpha.id);
     al.items = [{ name: 'Sword', qty: 1, eqR: true, weapon: true, weaponProps: { cr: '2' } }, { name: 'Shield', qty: 1, eqL: true, weapon: true, weaponProps: { cr: 'CR 5' } }, { name: 'Spare', qty: 1, weapon: true, weaponProps: { cr: '9' } }];
     await bS.saveCharacter(al); S.go('characters'); await wait(150); S.go('campaign-' + G); await wait(250);
     S.click([...rowOf(S, 'Alpha').querySelectorAll('button')].find((b) => b.textContent === 'ACTIONS'));
-    t = act(5); ok(t.includes('CR: 5'), P('Block/Parry shows highest equipped CR (not the unequipped 9): ' + t));
+    t = act(10); ok(t.includes('CR: 5'), P('Block/Parry shows highest equipped CR (not the unequipped 9): ' + t));
     S.click(S.$('actionBack')); S.click(S.$('actionsList').querySelectorAll('button')[4]);
     // ---- Rest ----
     S.click(S.$('actionBack')); S.click(S.$('actionsClose'));
@@ -157,7 +164,7 @@ async function scenario(label, makeAs) {
     { S.click([...rowOf(S, 'Gamma').querySelectorAll('button')].find((b) => b.textContent === 'ACTIONS')); S.click([...S.$('actionsList').querySelectorAll('button')].find((b) => b.textContent === 'Rest'));
       ok(!S.$('actionDesc').querySelector('button'), P("another player's character: no TAKE buttons")); S.click(S.$('actionBack')); S.click(S.$('actionsClose')); }
     S.go('characters'); await wait(100); S.go('campaign-' + G); await wait(250);
-    S.click([...rowOf(S, 'Alpha').querySelectorAll('button')].find((b) => b.textContent === 'ACTIONS')); S.click(S.$('actionsList').querySelectorAll('button')[5]);
+    S.click([...rowOf(S, 'Alpha').querySelectorAll('button')].find((b) => b.textContent === 'ACTIONS')); S.click(S.$('actionsList').querySelectorAll('button')[10]);
     ok(!S.$('actionDetail').hidden && S.$('actionName').textContent === 'Block/Parry' && S.$('actionsList').hidden, P('an action opens its own card'));
     S.click(S.$('actionBack')); ok(S.$('actionDetail').hidden && !S.$('actionsList').hidden, P('BACK returns to the list'));
     S.click(S.$('actionsClose')); ok(S.$('actionsModal').hidden, P('CLOSE closes the card')); }

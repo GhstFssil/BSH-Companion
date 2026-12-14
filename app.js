@@ -1207,15 +1207,25 @@
     { name: 'Movement', desc: 'Run up to your full RD.', cost: '3 AP + 2 SP', refs: (st) => [['RD', fmt(st[2])]] },
     { name: 'Half Movement', desc: 'Run up to half your RD, rounded up.', cost: '2 AP + 2 SP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
     { name: 'Shift', desc: 'Move 1 m in a direction of your choice.', cost: '1 AP' },
+    { name: 'Jump', desc: 'Leap up to 1/4 of your RD horizontally or 1/8 vertically. To jump farther, make an Athletics check, CL 10, +5 for each additional meter; if you fail, you land short or fall.', cost: '2 AP + 2 SP',
+      refs: (st) => [['1/4 RD', fmt(st[2] / 4)], ['1/8 RD', fmt(st[2] / 8)]] },
+    { name: 'Swim', desc: 'Move through water, up to half your RD. In rough water the QM may call for an Athletics check.', cost: '2 AP + 4 SP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
+    { name: 'Climb', desc: 'Move along a climbable surface, up to half your RD. On a difficult surface the QM may call for an Athletics or Acrobatics check; if you fail, you fall.', cost: '2 AP + 4 SP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
+    { name: 'Stand from Prone', desc: 'End the Prone condition.', cost: '3 AP' },
+    { name: 'Improvised Weapon Attack', attack: true, power: 'BP+1D6', desc: 'Attack with an object that is not a weapon.', cost: '3 AP',
+      refs: (st, c) => [['Range', '1, or ' + Math.max(3, BSH.compute(c).skillMod[BSH.SKILLS.findIndex((x) => x.name === 'Athletics')]) + ' if thrown'], ['Attack Dmg', 'BP+1D6']] },
     { name: 'Combo Attack', combo: true, desc: 'Declare a Combo Attack with another character in the encounter (the Finisher) and roll a Skill Check from the Combo Check table. It then waits for the Finisher\'s turn and ends when your next turn begins.', cost: '3 AP' },
     { name: 'Block/Parry', desc: 'Attempt to stop an Attack with an Equipped Weapon or Shield that has a CR. Use only as a Reaction to being Attacked.', cost: '2 AP',
       refs: (st, c) => [['CR', highestCr(c)]] },
     { name: 'Equip', desc: 'Equip an ordinary Item you have at the ready.', cost: '2 AP' },
+    { name: 'Draw/Swap Weapon', desc: 'Draw a weapon, or swap one for another.', cost: '2 AP' },
     { name: 'Prepare Spellbook', desc: 'Equip a Spellbook and turn it to the Keyrune, enabling yourself to cast Spells from it.', cost: '3 AP' },
+    { name: 'Skill Check', desc: 'Attempt something creative (catch a thrown item, wrestle an opponent, search a crowd). Make a Skill Check against the CL your QM sets; the QM may ask for more AP or other costs.', cost: '3 AP' },
     { name: 'Reaction', desc: 'Use an Action to interrupt another Action. The Action must be Readied, or be useable as a Reaction.' },
     { name: 'Rest', card: true }
   ];
   let actionChar = null, actionMine = false;
+  const OWN_AT = ACTIONS.findIndex((a) => a.name === 'Improvised Weapon Attack');   // the character's own attacks are listed before it
   // Highest CR among items currently equipped (hands or body); CR is free text, so the number in it is what counts
   // The equipped item with the best Coverage Rating: { text, pp } where pp is the CR as a dice formula (e.g. "1+1D4"), picked by its average roll.
   function bestCr(c) {
@@ -2001,7 +2011,7 @@
       const ct = String(it.cost || '').trim(), m = /^(\d+(?:\.\d+)?)\s*(AP|SP)$/i.exec(ct);   // "2 AP" or "1 SP" gets a button that spends it; anything else is shown as text
       return { name: it.name, desc: it.desc || 'A custom action.', cost: m ? m[1] + ' ' + m[2].toUpperCase() : null, note: m ? null : ct || null, custom: true };
     });
-    ACTIONS.slice(0, 3).concat(atkActs.filter((a) => a.own), ACTIONS.slice(3, -1), atkActs.filter((a) => !a.own), customActs, ACTIONS.slice(-1)).forEach((a) => kids.push(h('div', { class: 'arow' },
+    ACTIONS.slice(0, OWN_AT).concat(atkActs.filter((a) => a.own), ACTIONS.slice(OWN_AT, -1), atkActs.filter((a) => !a.own), customActs, ACTIONS.slice(-1)).forEach((a) => kids.push(h('div', { class: 'arow' },
       h('button', { class: 'btn', type: 'button', text: a.name, onclick: () => {
         if (a.card) { restCard(); return; }
         const st = BSH.compute(actionCh()).stat;
