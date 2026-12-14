@@ -28,6 +28,7 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (C261212) backlog: Efficiency: install Node 22 on the server (the tests' jsdom/undici need it; Node 20 crashes every browser test); the tests/README.md note is built on Nightly-backlog, the server install and Tavern-Manager SERVER.md are outside this repo, so a sweep can't build them; Q: make it?; Rec: yes (90%); Tavern-Manager SERVER.md; asked 2026-12-12
   - A (Ricky, 2026-12-12): yes
   - Needs a session (2026-12-13): the Node 22 install and Tavern-Manager SERVER.md are on the server / another repo
+  - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
 - [ ] (C261212) docs: [fact] HANDOFF.md misses versions 7.3 and 8: Done, add "Version 8 published 2026-12-12 (cache `bloodsoup-v68`): the service worker revalidates with the server so Safari shows new deploys." and "Version 7.3 published 2026-12-12 (cache `bloodsoup-v67`): `Nightly-backlog` and `Nightly-perf-etc` merged; `campaigns.sql` must be re-run (SP back to full at encounter end)."; Next steps 1 and 2 -> "1. Ricky: re-run `supabase/campaigns.sql` in the Supabase SQL editor (7.3). 2. Next publish is version 9, cache `bloodsoup-v69` (or 8.1 if a `Nightly-*` merge goes to `main` first)." and drop step 3; In progress, drop "the app-vs-rules mismatch (Bugs) and"; update "Last updated"; Q: make it?; Rec: yes (90%); HANDOFF.md, Done, In progress, Next steps; asked 2026-12-13; asked 2026-12-13 (now 8.1, cache `bloodsoup-v69`)
   - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) perf-etc: Map viewer redraws every token and the token panel every ~6 s even when nothing changed (pictures set again, panel buttons lose focus); Q: redraw only when the refetched characters or the campaign actually changed?; Rec: yes (75%); app.js refreshMapTokens
@@ -44,6 +45,8 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
   - A (Ricky, 2026-12-13): Yes, AP is spent too.
 - [ ] (C261213) backlog: Efficiency: install the Python markdown module on the server (tools/build_guide.py needs it; the sweep made a throwaway venv to rebuild guide.js); Q: make it?; Rec: yes (80%); Tavern-Manager SERVER.md, Sweeps; asked 2026-12-13
   - A (Ricky, 2026-12-13): yes
+  - Needs a session (2026-12-13): it is a server install
+  - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
 - [ ] (C261213) perf-etc: Notes save the whole notebook on every keystroke (~35 ms a key with 200 pages of 20 KB; nothing with a normal notebook); Q: save after a short pause instead (with a save when the app is hidden)? A tab closed in that pause could lose the last letters; Rec: no, leave it until a notebook gets that big (65%); app.js paintNotes / saveNotes
   - A (Ricky, 2026-12-13): Only save once per minute, when the app is hidden, or when the tab is closed.
 
