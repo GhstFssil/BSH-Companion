@@ -51,6 +51,8 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
   - A (Ricky, 2026-12-13): Only save once per minute, when the app is hidden, or when the tab is closed.
 - [ ] (C261214) backlog: Ambusher reroll (1 AP, round 1: another character rerolls initiative, the lower result stands); Q: should the app roll the other character's d12 itself (plus their Initiative Bonus), with the button shown only to characters who have the Ambusher fighting style?; Rec: yes, both (65%); app.js Actions list, needs a new database call; asked 2026-12-14
 - [ ] (C261214) backlog: Efficiency: have tests/roster.js pick Actions buttons by name, not by position, so adding an action does not break unrelated checks; Q: make it?; Rec: yes (80%); tests/roster.js, the actions card checks; asked 2026-12-14
+- [ ] (C261214) perf-etc: A sheet builds every item's buttons and boxes while the item is closed (2.2 s to open with 150 items in the test setup, ~0.6 s with 30; a real browser is faster); Q: build an item's details only when it is opened?; Rec: no, until a sheet feels slow (65%); `app.js` itemCard
+- [ ] (C261214) perf-etc: Reloading on the characters page or a sheet fetches the campaign lists twice (and the characters page fetches characters twice), side by side; Q: stop the second fetch?; Rec: no (60%); `app.js` start up (bshReady) and route
 
 ## Watch (untested)
 _none_
