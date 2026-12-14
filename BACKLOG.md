@@ -35,11 +35,17 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (C261213) perf-etc: Efficiency: add a small reusable perf helper in tests/ (two devices, a campaign with N characters, counts requests and page nodes per poll) so the perf sweep stops rewriting its measuring setup each night; Q: make it?; Rec: yes (60%); tests/ and SWEEP-PERF-ETC.md, The work
   - A (Ricky, 2026-12-13): yes
 - [ ] (R261201) backlog: Dev requests page on the main menu; Q: what should it be (the entry gives no more)?; Rec: a main-menu page where any signed-in player writes a request, saved for Ricky to read (a new database table) (50%); app.js main menu; asked 2026-12-13
+  - A (Ricky, 2026-12-13): Yes. The name on the account is recorded as the author, there's a menu to select the request type (Bug Fix, Quality, Feature, or Other), and a field to write the request. Any account can view the list and delete their own entries; devs can delete any entry, mark them as queued, or mark them as complete.
 - [ ] (C261204) backlog: Exhaustion from EP left (75/50/25/0% of max: stats -20/-40/-50%, skill -2/-3/-5, disadvantage, Exhaustion 4 Unconscious); Q: does its stat cut add into the one BT/WT cut, or multiply with it?; Rec: add into the same cut, like BT and WT (60%); engine.js compute (tokenCut); asked 2026-12-13
+  - A (Ricky, 2026-12-13): Multiply
 - [ ] (C261204) backlog: Overencumbered (carried weight vs CC: RD halved, 10% at double CC, no Jump/Dodge); items have no weight, only weapons do; Q: add a Weight field to every item and count weight x quantity of carried items?; Rec: yes (75%); app.js sanitizeItem, ITEMS tab; asked 2026-12-13
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) backlog: Overspend check failed: SP goes to 0, built so the action's AP is not spent (Movement, attacks); Q: is the AP spent on a fail too?; Rec: no, a failed action spends only SP (60%); app.js overspendCard; asked 2026-12-13
+  - A (Ricky, 2026-12-13): Yes, AP is spent too.
 - [ ] (C261213) backlog: Efficiency: install the Python markdown module on the server (tools/build_guide.py needs it; the sweep made a throwaway venv to rebuild guide.js); Q: make it?; Rec: yes (80%); Tavern-Manager SERVER.md, Sweeps; asked 2026-12-13
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) perf-etc: Notes save the whole notebook on every keystroke (~35 ms a key with 200 pages of 20 KB; nothing with a normal notebook); Q: save after a short pause instead (with a save when the app is hidden)? A tab closed in that pause could lose the last letters; Rec: no, leave it until a notebook gets that big (65%); app.js paintNotes / saveNotes
+  - A (Ricky, 2026-12-13): Only save once per minute, when the app is hidden, or when the tab is closed.
 
 ## Watch (untested)
 _none_
