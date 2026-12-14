@@ -162,3 +162,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 18:05 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 6 answers (Gh_stF_ssil)
 - 2026-12-13 19:02 | main (docs) | BACKLOG: session-only items parked until 2026-12-18 (Ricky)
 - 2026-12-13 23:46 | main (docs) | docs: applied Ricky's answers (2026-12-13 23:45 run): HANDOFF versions 7.3 to 8.3, next steps
+- 2026-12-14 10:08 | Nightly-backlog | backlog: built Jump/Swim/Climb, Stand/Draw/Skill Check, Improvised Weapon Attack; report sweep-reports/2026-12-14-1000-backlog.md; 8 min, efficiency 70
