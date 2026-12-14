@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-14 12:02 (docs: sweep types on backlog entries).
+Last updated 2026-12-14 12:06 (docs: the backlog sweep's new order; other sweeps' entries left to them).
 
 ## Goal
 BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Served from `main` by the home server through the Cloudflare Tunnel (https://bsh-companion.theunassumingtavern.dev).
