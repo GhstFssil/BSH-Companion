@@ -170,3 +170,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-14 12:02 | main (docs) | sweep types on untagged BACKLOG.md entries (Ricky); SWEEPS.md, own entries first: the search finds split entries, Watch sections left alone
 - 2026-12-14 12:06 | main (docs) | backlog sweep: unassigned entries first, then its own oldest first; other sweeps' entries left to them (Ricky)
 - 2026-12-14 23:49 | main (docs) | docs: 1 docs question(s) added to BACKLOG.md (2026-12-14 23:45 run)
+- 2026-12-15 05:42 | Nightly-backlog | backlog: built Exhaustion (a), Overencumbered (a), Overspend AP on fail; report sweep-reports/2026-12-15-0500-backlog.md; 4 min, efficiency 70
