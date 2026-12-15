@@ -25,8 +25,19 @@
 - tests/spend.js, overspend: a 3 SP custom action with 2 SP left opens the Athletics/Fitness/Courage check card, CL 15; a pass performs it, a fail says "Action failed"; SP to 0 both times (2026-12-12-backlog)
 - tests/run-all.js, parallel runner checked by hand (named files, a missing file fails, exit code) (2026-12-12-run2-backlog)
 - tests/campaigns.js, opening a campaign draws its roster twice (from memory, then loaded), not three times, when nothing changed (2026-12-13-0045-backlog)
+- tests/spend.js, overspend on a 3 SP attack: check first; a pass opens the attack card and the attack goes ahead at 0 SP; a fail ends it (2026-12-13-1615-backlog)
+- tests/spend.js, Movement costs 3 AP + 2 SP (Half 2 AP + 2 SP); with 1 SP the check (CL 10): a pass spends the 3 AP too, a fail spends no AP (2026-12-13-1615-backlog)
+- tests/spend.js, Critical Initiative: 15 vs 10 shows AP + 3 in round 1, 15 vs 11 none, none in round 2 (2026-12-13-1615-backlog)
+- tests/roster.js, the Actions list has 17 entries; Jump, Swim, Climb, Stand from Prone, Draw/Swap Weapon, Skill Check, Improvised Weapon Attack costs and cards (2026-12-14-1000-backlog)
+- tests/spend.js, Jump/Swim/Climb spend their AP and SP; an Improvised Weapon Attack opens the attack card and costs 3 AP (2026-12-14-1000-backlog)
+- tests/bleed.js, Exhaustion levels at 75/50/25/0% of max EP, stat cut 20/40/50%, EP itself not cut, multiplies with the token cut (2026-12-15-0500-backlog)
+- tests/chars.js, an item has a Weight (each) field saved with the item (2026-12-15-0500-backlog)
+- tests/spend.js, a failed overspend check on Movement spends its 3 AP too (2026-12-15-0500-backlog)
 
 ## Time and efficiency by nights
 - 2026-12-12-backlog: 33 min, efficiency 60
 - 2026-12-12-run2-backlog: 1 min, efficiency 90
 - 2026-12-13-0045-backlog: 11 min, efficiency 70
+- 2026-12-13-1615-backlog: 10 min, efficiency 80
+- 2026-12-14-1000-backlog: 8 min, efficiency 70
+- 2026-12-15-0500-backlog: 4 min, efficiency 70

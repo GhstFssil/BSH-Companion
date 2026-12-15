@@ -157,11 +157,20 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 00:58 | Nightly-backlog | backlog: built the campaign-page redraw skip (answered question) and fixed the campaigns.js Supabase-half crash (bug); report sweep-reports/2026-12-13-0045-backlog.md; 11 min, efficiency 70
 - 2026-12-13 01:34 | Nightly-perf-etc | perf-etc: slice 3, My Characters list no longer rebuilt on unchanged 5 s polls (120 -> 20 nodes over 5 polls); report sweep-reports/2026-12-13-0130-perf-etc.md; 4 min, efficiency 88
 - 2026-12-13 10:10 | v8.3 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 8.1 to 8.3; 1 parked BACKLOG entries deleted; no SQL change
+- 2026-12-13 16:17 | Nightly-backlog | SP costs (b2): an attack with an SP cost and too little SP gets the Athletics/Fitness/Courage overspend check first; a pass opens the attack card with the SP paid, a fail ends it (Rules 0.3.1); tests/spend.js
+- 2026-12-13 16:20 | Nightly-backlog | SP costs (c): Movement and Half Movement cost 2 SP as well as AP (Rules 0.3.1), with the overspend check; costs can have an AP and an SP part; tests/spend.js, tests/roster.js
+- 2026-12-13 16:25 | Nightly-backlog | Critical Initiative: a total 5+ above the next highest gives +3 AP in round 1 (Rules 0.3.1), client only; tests/spend.js (and test setups in et2/loadatk/wa/spend moved to 4 apart so they keep normal AP)
+- 2026-12-13 16:25 | Nightly-backlog | backlog: built SP costs (b2) attack overspend, SP costs (c) Movement 2 SP, Critical Initiative; report sweep-reports/2026-12-13-1615-backlog.md; 10 min, efficiency 80
 - 2026-12-13 16:25 | Nightly-backlog | backlog: built SP costs (b2) attack overspend, SP costs (c) Movement 2 SP, Critical Initiative; report sweep-reports/2026-12-13-1615-backlog.md; 10 min, efficiency 80
 - 2026-12-13 17:30 | Nightly-perf-etc | perf-etc: slice 4 (app.js 3036-4003), removed two dead compendium lookups; report sweep-reports/2026-12-13-1730-perf-etc.md; 6 min, efficiency 90
 - 2026-12-13 18:05 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 6 answers (Gh_stF_ssil)
 - 2026-12-13 19:02 | main (docs) | BACKLOG: session-only items parked until 2026-12-18 (Ricky)
 - 2026-12-13 23:46 | main (docs) | docs: applied Ricky's answers (2026-12-13 23:45 run): HANDOFF versions 7.3 to 8.3, next steps
+- 2026-12-13 17:30 | Nightly-perf-etc | perf-etc: slice 4 (app.js 3036-4003), removed two dead compendium lookups; report sweep-reports/2026-12-13-1730-perf-etc.md; 6 min, efficiency 90
+- 2026-12-14 10:07 | Nightly-backlog | Actions list: Jump, Swim and Climb with their AP and SP costs (backlog: SP costs d)
+- 2026-12-14 10:07 | Nightly-backlog | Actions list: Stand from Prone, Draw/Swap Weapon, Skill Check (backlog: Missing actions)
+- 2026-12-14 10:07 | Nightly-backlog | Actions list: Improvised Weapon Attack, BP+1D6, through the attack card (backlog: Missing actions)
+- 2026-12-14 10:08 | Nightly-backlog | backlog: built Jump/Swim/Climb, Stand/Draw/Skill Check, Improvised Weapon Attack; report sweep-reports/2026-12-14-1000-backlog.md; 8 min, efficiency 70
 - 2026-12-14 10:08 | Nightly-backlog | backlog: built Jump/Swim/Climb, Stand/Draw/Skill Check, Improvised Weapon Attack; report sweep-reports/2026-12-14-1000-backlog.md; 8 min, efficiency 70
 - 2026-12-14 11:18 | Nightly-perf-etc | perf-etc: typing on a sheet writes only changed numbers, one duplicate helper removed; report sweep-reports/2026-12-14-1115-perf-etc.md; 4 min, efficiency 82
 - 2026-12-14 11:42 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 4 answers (Gh_stF_ssil)
@@ -173,3 +182,8 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 05:42 | Nightly-backlog | backlog: built Exhaustion (a), Overencumbered (a), Overspend AP on fail; report sweep-reports/2026-12-15-0500-backlog.md; 4 min, efficiency 70
 - 2026-12-15 06:15 | Nightly-perf-etc | perf-etc: nothing built (slice 6, backend.js first half); report sweep-reports/2026-12-15-0615-perf-etc.md; 0 min, efficiency 90
 - 2026-12-15 09:14 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 3 answers (Gh_stF_ssil)
+- 2026-12-14 11:18 | Nightly-perf-etc | perf-etc: typing on a sheet writes only changed numbers, one duplicate helper removed; report sweep-reports/2026-12-14-1115-perf-etc.md; 4 min, efficiency 82
+- 2026-12-15 05:12 | Nightly-backlog | Exhaustion (a): EP left at 75/50/25/0% of max cuts the other Aggregate Stats 20/40/50/50%, multiplied with the token cut; EXHAUSTION tag in the roster (tests/bleed.js)
+- 2026-12-15 05:25 | Nightly-backlog | Overencumbered (a): an item has a Weight (each) field (not weapons); not used yet (tests/chars.js)
+- 2026-12-15 05:35 | Nightly-backlog | Overspend check: a failed check spends the action's AP too (Ricky's answer) (tests/spend.js)
+- 2026-12-15 05:42 | Nightly-backlog | backlog: built Exhaustion (a), Overencumbered (a), Overspend AP on fail; report sweep-reports/2026-12-15-0500-backlog.md; 4 min, efficiency 70

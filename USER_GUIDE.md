@@ -49,7 +49,7 @@ Sheets save automatically. The sheet has nine tabs:
 
 **Tracking HP and other points.** HP remaining is editable right on the sheet. AP, SP and EP have "remaining" boxes on the STATS tab (leave blank for full). The **Damage/Healing** box with **ACCEPT** adds its number to HP remaining: positive heals, negative hurts.
 
-**Items.** Each item's line shows its name and, at the right, its quantity. Tap the item to open it: there you find its **Charges** (magic items only) and can change its quantity (**-1 / +1**), put it in your **LEFT HAND** or **RIGHT HAND** (one item per hand), or wear it on your **BODY** (only items ticked Wearable). **REMOVE** is at the end of that row. Tick **Weapon** to get weapon fields (Type, Size, Weight, CR, Load Cost, Ammo, Effect, **Two-handed**, **Loaded**) and its **Attacks** list, and **Magic** for magic fields (Type, Attunement, Max Charges, Effect, Spellbook). **GIVE** passes an item to another character in your campaign.
+**Items.** Each item's line shows its name and, at the right, its quantity. Tap the item to open it: there you find its **Weight (each)** (not for weapons, which have their own Weight), its **Charges** (magic items only) and can change its quantity (**-1 / +1**), put it in your **LEFT HAND** or **RIGHT HAND** (one item per hand), or wear it on your **BODY** (only items ticked Wearable). **REMOVE** is at the end of that row. Tick **Weapon** to get weapon fields (Type, Size, Weight, CR, Load Cost, Ammo, Effect, **Two-handed**, **Loaded**) and its **Attacks** list, and **Magic** for magic fields (Type, Attunement, Max Charges, Effect, Spellbook). **GIVE** passes an item to another character in your campaign.
 
 **SAVE and EDIT.** Items, abilities, attacks and custom actions each have a **SAVE** button. SAVE locks the entry's fields so a stray tap can't change them, and it can't be removed while locked. On a locked item you can still change its quantity and charges, equip it and give it away. **EDIT** unlocks it. The same works in compendiums, and a compendium mob has **SAVE MOB** / **EDIT MOB** on its INFO tab, which locks every tab of the mob.
 
@@ -99,7 +99,7 @@ A campaign is your group. Whoever creates it is its **QM** (the game master role
 
 ## 5. Encounters
 
-When the QM starts an encounter, a popup appears on everyone's device: **An Encounter Has Begun!** Roll initiative for each of your characters with **ROLL D12** (or type your own d12 roll). The result adds your Initiative Bonus.
+When the QM starts an encounter, a popup appears on everyone's device: **An Encounter Has Begun!** Roll initiative for each of your characters with **ROLL D12** (or type your own d12 roll). The result adds your Initiative Bonus. Beat everyone else by 5 or more and you have **Critical Initiative**: +3 AP for the first round.
 
 **Turn order.** The roster re-sorts by initiative, highest first. A **>** arrow and highlight mark whose turn it is. The **ROUND** counter goes up each time the turn passes from the last character back to the first. When you finish, tap **END TURN**. (The QM uses **ADVANCE TURN**, which also works for NPCs, or the **END TURN** button on an NPC's roster row.)
 
@@ -109,9 +109,9 @@ When the QM starts an encounter, a popup appears on everyone's device: **An Enco
 
 **Start of your turn.** You get back the AP you spent and gain some SP, automatically. The first turn of an encounter gets no recovery. When the encounter ends, your SP goes back to full. At 0 SP you are **Winded** (the roster shows WINDED): you get no SP back at the start of your turns until your third Winded turn is over (the turn you dropped to 0 counts as the first), then SP comes back as normal. Gaining SP any other way ends it.
 
-**Not enough SP.** If an action costs more SP than you have left, tapping its cost opens a check instead: pick Athletics, Fitness or Courage and roll (or type your d20). The CL is the SP cost x5. Pass and the action happens; fail and it fails. Your SP goes to 0 either way.
+**Not enough SP.** If an action costs more SP than you have left, tapping its cost opens a check instead: pick Athletics, Fitness or Courage and roll (or type your d20). The CL is the SP cost x5. Pass and the action happens (and its AP is spent); fail and it fails (its AP is spent too). Your SP goes to 0 either way. For an attack, a pass then opens the attack card as usual (its SP is already paid).
 
-**Spending points.** In an encounter, each action's cost box on the Actions card becomes a button. Tap it to spend the AP or SP. You can't spend more than you have.
+**Spending points.** In an encounter, each action's cost box on the Actions card becomes a button. Tap it to spend the AP or SP. Movement and Half Movement cost 2 SP as well as their AP. **Jump** costs 2 AP and 2 SP; **Swim** and **Climb** cost 2 AP and 4 SP. There are also **Stand from Prone** (3 AP), **Draw/Swap Weapon** (2 AP), **Skill Check** (3 AP) and **Improvised Weapon Attack** (3 AP, BP+1D6), which picks a target and rolls like any attack. You can't spend more AP than you have.
 
 **Attacking.**
 1. Tap the cost box on one of your attacks (such as **Unarmed Strike**) or a held weapon's attack (**Attack: &lt;weapon&gt;**, or **&lt;weapon&gt;: &lt;attack&gt;**).

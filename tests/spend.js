@@ -31,17 +31,24 @@ async function scenario(label, makeAs) {
   S.click(S.$('actionsClose'));
 
   // ---- encounter ----
-  await bR.startEncounter(G); await bS.setInitiative(G, sam.id, 12, 3); await bV.setInitiative(G, ava.id, 5, 0);
+  await bR.startEncounter(G); await bS.setInitiative(G, sam.id, 12, 3); await bR.setInitiative(G, ava.id, 11, 0);
   for (const A of [R, S, V]) await kick(A);
   const AP = total(sam)[4], SP = total(sam)[1];
   await until(() => row(S, 'Samwise') && btn(row(S, 'Samwise'), 'ACTIONS'));
   openActions(S, 'Samwise');
   ok(!!S.$('actionAp') && S.$('actionAp').textContent === String(AP) && S.$('actionSp').textContent === String(SP), P('AP / SP Remaining boxes at the top: ' + S.$('actionAp').textContent + ' / ' + S.$('actionSp').textContent));
   ok(costs(S).slice(0, 7).every((e) => e.tagName === 'BUTTON'), P('cost boxes are buttons for the owner'));
-  S.click(costs(S)[0]);   // Movement 3 AP
-  ok(await until(() => /Action Performed: Movement \(-3 AP\)/.test(S.$('actionFeedback').textContent)), P('feedback: ' + S.$('actionFeedback').textContent));
-  ok(S.$('actionAp').textContent === String(AP - 3), P('AP box drops by 3'));
-  ok(await until(async () => (await stored(bS, sam.id)).vitals.apRemaining === AP - 3), P('saved to the sheet'));
+  // Critical Initiative (Rules 0.3.1): 5 or more above the next highest gives +3 AP in round 1 (15 vs 11: none; 15 vs 10: yes)
+  S.click(S.$('actionsClose')); await bR.setInitiative(G, ava.id, 10, 0); await kick(S); openActions(S, 'Samwise');
+  ok(await until(() => S.$('actionAp') && S.$('actionAp').textContent === String(AP + 3)), P('Critical Initiative: AP box ' + AP + ' + 3 in round 1: ' + (S.$('actionAp') || {}).textContent));
+  S.click(S.$('actionsClose')); await bR.setInitiative(G, ava.id, 11, 0); await kick(S); openActions(S, 'Samwise');
+  ok(await until(() => S.$('actionAp') && S.$('actionAp').textContent === String(AP)), P('4 above the next: no Critical Initiative, AP ' + AP));
+  ok(costs(S)[0].textContent === '3 AP + 2 SP' && costs(S)[1].textContent === '2 AP + 2 SP', P('Movement and Half Movement cost 2 SP as well (Rules 0.3.1)'));
+  S.click(costs(S)[0]);   // Movement 3 AP + 2 SP
+  ok(await until(() => /Action Performed: Movement \(-3 AP, -2 SP\)/.test(S.$('actionFeedback').textContent)), P('feedback: ' + S.$('actionFeedback').textContent));
+  ok(S.$('actionAp').textContent === String(AP - 3) && S.$('actionSp').textContent === String(SP - 2), P('AP box drops by 3, SP box by 2'));
+  ok(await until(async () => { const v = (await stored(bS, sam.id)).vitals; return v.apRemaining === AP - 3 && v.spRemaining === SP - 2; }), P('saved to the sheet'));
+  await bS.setVital(sam.id, 'spRemaining', SP); await kick(S);
   S.click(costs(S)[0]); await wait(150); S.click(costs(S)[0]); await wait(150);
   ok(await until(() => /Not enough AP/.test(S.$('actionFeedback').textContent)), P('cannot spend AP you do not have: ' + S.$('actionFeedback').textContent));
   S.click(S.$('actionsClose'));
@@ -68,6 +75,9 @@ async function scenario(label, makeAs) {
   await bV.advanceTurn(G, ava.id);   // round 2, Sam up again
   await kick(S); await kick(R);
   ok(await until(async () => { const c = await stored(bS, sam.id); return c.vitals.apRemaining == null && c.vitals.spRemaining === Math.min(SPmax, 2 + gain); }), P('Samwise: AP full, SP 2 + ' + gain + ' = ' + Math.min(SPmax, 2 + gain)));
+  await bR.setInitiative(G, ava.id, 10, 0); await kick(S); openActions(S, 'Samwise');
+  ok(await until(() => S.$('actionAp') && S.$('actionAp').textContent === String(AP)), P('round 2: Critical Initiative gives no more AP: ' + (S.$('actionAp') || {}).textContent));
+  S.click(S.$('actionsClose')); await bR.setInitiative(G, ava.id, 11, 0);
   // no SP when AP was 0 going in
   await bS.setVital(sam.id, 'apRemaining', 0); await bS.setVital(sam.id, 'spRemaining', 3);
   await bS.advanceTurn(G, sam.id); await bV.advanceTurn(G, ava.id); await kick(S); await kick(R);
@@ -109,6 +119,56 @@ async function scenario(label, makeAs) {
   S.$('overSkill').value = S.$('overSkill').options[2].value; S.$('overDie').value = '1'; S.click(S.$('overSet'));
   ok(await until(() => /Action failed: Big Swing \(Courage d20 1 .* vs CL 15, failed; SP to 0\)/.test(S.$('actionFeedback').textContent)), P('a fail: ' + S.$('actionFeedback').textContent));
   ok(await until(async () => (await stored(bS, sam.id)).vitals.spRemaining === 0), P('SP to 0 after a fail too'));
+  // Jump, Swim, Climb spend their AP and SP; an Improvised Weapon Attack opens the attack card and costs 3 AP
+  const perform = (n) => costs(S).find((e) => (e.getAttribute('aria-label') || '').startsWith('Perform ' + n + ' for '));
+  // the AP differs each time: the card redraws when the numbers differ from the last ones it fetched
+  for (const [n, sp, ap] of [['Jump', 2, 6], ['Swim', 4, 7], ['Climb', 4, 8]]) {
+    await bS.setVital(sam.id, 'spRemaining', 5); await bS.setVital(sam.id, 'apRemaining', ap);
+    ok(await until(async () => { await kick(S); openActions(S, 'Samwise'); return S.$('actionSp') && S.$('actionSp').textContent === '5' && S.$('actionAp').textContent === String(ap) && !!perform(n); }), P(n + ': the card shows ' + ap + ' AP, 5 SP'));
+    S.click(perform(n));
+    ok(await until(async () => { const v = (await stored(bS, sam.id)).vitals; return v.apRemaining === ap - 2 && v.spRemaining === 5 - sp; }), P(n + ': -2 AP, -' + sp + ' SP: ' + S.$('actionFeedback').textContent));
+  }
+  await bS.setVital(sam.id, 'apRemaining', 9); await kick(S); openActions(S, 'Samwise');
+  ok(await until(() => S.$('actionAp').textContent === '9'), P('9 AP again'));
+  S.click(perform('Improvised Weapon Attack'));
+  ok(await until(() => !!S.$('atkTarget') && /Cost: 3 AP/.test(S.$('actionDesc').textContent)), P('Improvised Weapon Attack opens the attack card'));
+  S.$('atkDie').value = '1'; S.click([...S.$('actionDesc').querySelectorAll('button')].find((b) => /MY ROLL/.test(b.textContent)));
+  ok(await until(async () => (await stored(bS, sam.id)).vitals.apRemaining === 6), P('an Improvised Weapon Attack costs 3 AP: ' + S.$('atkOut').textContent));
+  S.click(S.$('actionsClose')); openActions(S, 'Samwise');
+  // Movement with 1 SP: the check (CL 10); a pass and a fail both spend its 3 AP too
+  await bS.setVital(sam.id, 'spRemaining', 1); await bS.setVital(sam.id, 'apRemaining', 6); await kick(S);
+  const mv = () => costs(S).find((e) => e.textContent === '3 AP + 2 SP');
+  ok(await until(() => mv() && mv().tagName === 'BUTTON'), P('Movement button')); S.click(mv());
+  ok(await until(() => !!S.$('overDie') && /CL 10 \(SP cost x5\)/.test(S.$('actionDesc').textContent)), P('Movement with 1 SP: the check card, CL 10'));
+  S.$('overDie').value = '20'; S.click(S.$('overSet'));
+  ok(await until(() => /Action Performed: Movement \(Athletics d20 20 .* passed; SP to 0, -3 AP\)/.test(S.$('actionFeedback').textContent)), P('a pass: ' + S.$('actionFeedback').textContent));
+  ok(await until(async () => { const v = (await stored(bS, sam.id)).vitals; return v.apRemaining === 3 && v.spRemaining === 0; }), P('a pass: AP 6 to 3, SP to 0'));
+  await bS.setVital(sam.id, 'spRemaining', 1); await kick(S);
+  ok(await until(() => mv() && mv().tagName === 'BUTTON'), P('Movement button again')); S.click(mv());
+  ok(await until(() => !!S.$('overDie')), P('the check card again')); S.$('overDie').value = '1'; S.click(S.$('overSet'));
+  ok(await until(() => /Action failed: Movement .* failed; SP to 0, -3 AP\)$/.test(S.$('actionFeedback').textContent)), P('a fail: ' + S.$('actionFeedback').textContent));
+  ok(await until(async () => { const v = (await stored(bS, sam.id)).vitals; return v.apRemaining === 0 && v.spRemaining === 0; }), P('a fail spends the 3 AP too (3 to 0), SP to 0'));
+  S.click(S.$('actionsClose'));
+  // Overspend on an attack with an SP cost: the check first; a pass goes on to the attack card (no more SP spent), a fail ends it
+  const sa = await stored(bS, sam.id); sa.attacks = [{ name: 'Zap', cost: '3 SP', dmg: '1', range: '1', damage: 'Shock', effect: '' }]; await bS.saveCharacter(sa);
+  await bS.setVital(sam.id, 'spRemaining', 2); await kick(S);
+  const zap = () => costs(S).find((e) => e.getAttribute('aria-label') === 'Perform Zap for 3 SP');
+  openActions(S, 'Samwise'); ok(await until(() => zap() && zap().tagName === 'BUTTON'), P('the 3 SP attack has a cost button'));
+  S.click(zap());
+  ok(await until(() => !!S.$('overDie') && /CL 15 \(SP cost x5\)/.test(S.$('actionDesc').textContent) && !S.$('atkTarget')), P('3 SP attack with 2 left: the check card first, CL 15'));
+  S.$('overDie').value = '20'; S.click(S.$('overSet'));
+  ok(await until(() => !!S.$('atkTarget') && /Check passed \(Athletics d20 20 .* vs CL 15\): your SP went to 0/.test(S.$('actionDesc').textContent)), P('a pass opens the attack card: ' + S.$('actionDesc').textContent.slice(0, 160)));
+  ok(await until(async () => (await stored(bS, sam.id)).vitals.spRemaining === 0), P('SP to 0 after the check'));
+  S.$('atkDie').value = '6'; S.click([...S.$('actionDesc').querySelectorAll('button')].find((b) => /MY ROLL/.test(b.textContent)));
+  ok(await until(() => /vs Avalon's DA/.test(S.$('atkOut').textContent)), P('the attack goes ahead at 0 SP: ' + S.$('atkOut').textContent));
+  ok(!/Not enough/.test(S.$('atkOut').textContent) && (await stored(bS, sam.id)).vitals.spRemaining === 0, P('no "Not enough SP" and SP stays 0'));
+  S.click(S.$('actionsClose'));
+  await bS.setVital(sam.id, 'spRemaining', 1); await kick(S);
+  openActions(S, 'Samwise'); ok(await until(() => zap()), P('Zap again at 1 SP'));
+  S.click(zap()); ok(await until(() => !!S.$('overDie')), P('the check card again'));
+  S.$('overDie').value = '1'; S.click(S.$('overSet'));
+  ok(await until(() => /Action failed: Zap \(Athletics d20 1 .* vs CL 15, failed; SP to 0\)/.test(S.$('actionFeedback').textContent)), P('a failed check: no attack: ' + S.$('actionFeedback').textContent));
+  ok(await until(async () => (await stored(bS, sam.id)).vitals.spRemaining === 0), P('SP to 0 after the failed check'));
   S.click(S.$('actionsClose'));
   // end of encounter: boxes go away
   await bR.endEncounter(G); await kick(R); await kick(S);

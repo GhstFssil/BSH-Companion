@@ -891,7 +891,15 @@
     const v = c.vitals || {};
     if (key === 'HP') return res.hpRemaining;
     const f = v[key.toLowerCase() + 'Remaining'];
-    return f == null || f === '' ? res.stat[VITALS.find((x) => x[0] === key)[1]] : Number(f);
+    return f == null || f === '' ? res.stat[VITALS.find((x) => x[0] === key)[1]] + (key === 'AP' && critInit(c) ? 3 : 0) : Number(f);
+  }
+  // Critical Initiative (Rules 0.3.1): an initiative total 5 or more above the next highest gives +3 AP for the first round,
+  // so in round 1 that character's full AP is its max + 3 (AP left blank, as after start_turn, reads as full).
+  function critInit(c) {
+    const g = c && c.campaignId && state.campaigns.find((x) => x.id === c.campaignId), e = g && g.encounter, ini = e && e.initiatives;
+    if (!ini || !ini[c.id] || (e.round || 1) !== 1) return false;
+    const ts = Object.values(ini).map((x) => Number(x && x.total)).filter(Number.isFinite).sort((x, y) => y - x);
+    return ts.length > 1 && Number(ini[c.id].total) === ts[0] && ts[0] - ts[1] >= 5;
   }
   // Roster values that changed: the old number stays for half a second, then the new one comes in highlighted
   const vitShown = new Map();
@@ -1196,18 +1204,28 @@
   /* ----- actions card: a list of actions, each opening a description card ----- */
   // Each action: a description, an AP cost, and optional reference lines worked out from the character (ref(stats) -> [label, value])
   const ACTIONS = [
-    { name: 'Movement', desc: 'Run up to your full RD.', cost: '3 AP', refs: (st) => [['RD', fmt(st[2])]] },
-    { name: 'Half Movement', desc: 'Run up to half your RD, rounded up.', cost: '2 AP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
+    { name: 'Movement', desc: 'Run up to your full RD.', cost: '3 AP + 2 SP', refs: (st) => [['RD', fmt(st[2])]] },
+    { name: 'Half Movement', desc: 'Run up to half your RD, rounded up.', cost: '2 AP + 2 SP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
     { name: 'Shift', desc: 'Move 1 m in a direction of your choice.', cost: '1 AP' },
+    { name: 'Jump', desc: 'Leap up to 1/4 of your RD horizontally or 1/8 vertically. To jump farther, make an Athletics check, CL 10, +5 for each additional meter; if you fail, you land short or fall.', cost: '2 AP + 2 SP',
+      refs: (st) => [['1/4 RD', fmt(st[2] / 4)], ['1/8 RD', fmt(st[2] / 8)]] },
+    { name: 'Swim', desc: 'Move through water, up to half your RD. In rough water the QM may call for an Athletics check.', cost: '2 AP + 4 SP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
+    { name: 'Climb', desc: 'Move along a climbable surface, up to half your RD. On a difficult surface the QM may call for an Athletics or Acrobatics check; if you fail, you fall.', cost: '2 AP + 4 SP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
+    { name: 'Stand from Prone', desc: 'End the Prone condition.', cost: '3 AP' },
+    { name: 'Improvised Weapon Attack', attack: true, power: 'BP+1D6', desc: 'Attack with an object that is not a weapon.', cost: '3 AP',
+      refs: (st, c) => [['Range', '1, or ' + Math.max(3, BSH.compute(c).skillMod[BSH.SKILLS.findIndex((x) => x.name === 'Athletics')]) + ' if thrown'], ['Attack Dmg', 'BP+1D6']] },
     { name: 'Combo Attack', combo: true, desc: 'Declare a Combo Attack with another character in the encounter (the Finisher) and roll a Skill Check from the Combo Check table. It then waits for the Finisher\'s turn and ends when your next turn begins.', cost: '3 AP' },
     { name: 'Block/Parry', desc: 'Attempt to stop an Attack with an Equipped Weapon or Shield that has a CR. Use only as a Reaction to being Attacked.', cost: '2 AP',
       refs: (st, c) => [['CR', highestCr(c)]] },
     { name: 'Equip', desc: 'Equip an ordinary Item you have at the ready.', cost: '2 AP' },
+    { name: 'Draw/Swap Weapon', desc: 'Draw a weapon, or swap one for another.', cost: '2 AP' },
     { name: 'Prepare Spellbook', desc: 'Equip a Spellbook and turn it to the Keyrune, enabling yourself to cast Spells from it.', cost: '3 AP' },
+    { name: 'Skill Check', desc: 'Attempt something creative (catch a thrown item, wrestle an opponent, search a crowd). Make a Skill Check against the CL your QM sets; the QM may ask for more AP or other costs.', cost: '3 AP' },
     { name: 'Reaction', desc: 'Use an Action to interrupt another Action. The Action must be Readied, or be useable as a Reaction.' },
     { name: 'Rest', card: true }
   ];
   let actionChar = null, actionMine = false;
+  const OWN_AT = ACTIONS.findIndex((a) => a.name === 'Improvised Weapon Attack');   // the character's own attacks are listed before it
   // Highest CR among items currently equipped (hands or body); CR is free text, so the number in it is what counts
   // The equipped item with the best Coverage Rating: { text, pp } where pp is the CR as a dice formula (e.g. "1+1D4"), picked by its average roll.
   function bestCr(c) {
@@ -1290,6 +1308,8 @@
     if (c.vitals && c.vitals.spRemaining !== null && c.vitals.spRemaining !== undefined && c.vitals.spRemaining !== '' && Number(c.vitals.spRemaining) <= 0) out.push('WINDED');   // 0 SP (SP is blank outside encounters)
     if (bt) out.push('BT ' + bt + (f.incapacitated ? ' · INCAPACITATED' : f.stunned ? ' · STUNNED' : f.spDouble ? ' · SP COST x2' : ''));
     if (wt) out.push('WT ' + wt + (wt >= 3 ? ' · SKILL DISADV.' : wt >= 2 ? ' · SKILL ' + BSH.TOKENS.skillMod(wt) : ''));
+    const ex = BSH.compute(c).exhaustion;
+    if (ex) out.push('EXHAUSTION ' + ex + (ex >= 4 ? ' · UNCONSCIOUS' : ''));
     return out;
   }
   function restCard() {
@@ -1622,13 +1642,16 @@
     $('defendTitle').focus({ preventScroll: true });
   }
 
-  function attackCard(a) {
+  // paid: the passed overspend check's text; the SP cost is settled (SP is 0), so the attack spends no SP
+  function attackCard(a, paid) {
     const g = actionEncounter(), me = actionCh();
+    const sm = /^(\d+(?:\.\d+)?)\s*SP$/.exec(a.cost || ''), spAmt = sm ? Number(sm[1]) * (BSH.TOKENS.flags(tokenOf(me, 'bt')).spDouble ? 2 : 1) : 0;   // 20+ BT doubles SP costs
+    if (sm && !paid && vitalNow(me, BSH.compute(me), 'SP') < spAmt) { overspendCard(a, spAmt, (how) => attackCard(a, how)); return; }
     const targets = state.campChars.filter((r) => !r.stub && r.ch.id !== me.id && g.encounter.initiatives && g.encounter.initiatives[r.ch.id]);
     const sel = h('select', { id: 'atkTarget', 'aria-label': 'Target' }, targets.map((r) => h('option', { value: r.ch.id, text: r.ch.info.name || 'Unnamed character' })));
     const die = h('input', { id: 'atkDie', type: 'number', inputmode: 'numeric', min: '1', max: '12', step: '1', placeholder: 'd12', 'aria-label': 'Your d12' });
     const out = h('p', { class: 'skill-out', id: 'atkOut', role: 'status' });
-    const hint = h('span', { class: 'dline dim', text: targets.length ? 'Cost: ' + a.cost + ' (spent when you attack).' : 'No one else is in this encounter to attack.' });
+    const hint = h('span', { class: 'dline dim', text: targets.length ? (paid ? 'Check passed (' + paid + '): your SP went to 0 and pays for this attack.' : 'Cost: ' + a.cost + ' (spent when you attack).') : 'No one else is in this encounter to attack.' });
     // a Combo Attack a Leader has set up with me as the Finisher: tick the box to make this attack the combo
     const myCombos = Object.values((g.encounter && g.encounter.combos) || {}).filter((c) => c.finisher === me.id);
     const comboBox = h('input', { type: 'checkbox', id: 'atkCombo', 'aria-label': 'Make this a Combo Attack' });
@@ -1644,7 +1667,7 @@
       if (!tr || !actionEncounter()) { out.textContent = 'Pick a target.'; return; }
       const m = /^(\d+(?:\.\d+)?)\s*(AP|SP)$/.exec(a.cost || ''), res = BSH.compute(mc);
       if (a.weaponUid) { const w = (mc.items || []).find((x) => x && x.uid === a.weaponUid); if (!w || !w.loaded) { out.textContent = 'Load ' + ((w && w.name) || 'the weapon') + ' first.'; return; } }
-      if (m && vitalNow(mc, res, m[2]) < Number(m[1])) { out.textContent = 'Not enough ' + m[2] + ' for ' + a.name + ' (' + fmt(vitalNow(mc, res, m[2])) + ' left).'; return; }
+      if (m && !(paid && sm) && vitalNow(mc, res, m[2]) < (sm ? spAmt : Number(m[1]))) { out.textContent = 'Not enough ' + m[2] + ' for ' + a.name + ' (' + fmt(vitalNow(mc, res, m[2])) + ' left).'; return; }
       const st = res.stat, tres = BSH.compute(tr.ch), ts = tres.stat, ix = (k) => BSH.STATS.findIndex((x) => x.key === k);
       const sa = st[ix('SA')], da = ts[ix('DA')], ac = ts[ix('AC')];
       const tn = tr.ch.info.name || 'Unnamed character';
@@ -1663,7 +1686,7 @@
         await undoMark(mc, a.name + ' on ' + tn, [tr.ch.id].concat(combo ? [combo.leader] : []));
         if ((canDef || combo) && pw) {
           // the target can block or parry (or this is a Combo Attack): their device answers, then the result comes back here
-          if (m) await performAction({ name: a.name, cost: a.cost }, true);
+          if (m && !(paid && sm)) await performAction({ name: a.name, cost: a.cost }, true);
           if (a.weaponUid) await fireWeapon(mc, a.weaponUid);
           const id = await backend.startAttack(mc.id, tr.ch.id, total, pw.total, mine, combo ? combo.leader : null);
           out.textContent = mine + '. ' + (combo ? 'Waiting for the Leader to roll their attack, then ' + tn + ' answers...' : 'Waiting for ' + tn + ' to block, parry or take it (the QM can skip the block)...');
@@ -1671,7 +1694,7 @@
           atkWatch = { campaignId: mc.campaignId, attackId: id, out, rollBtn, goBtn, die, sel };
           return;
         }
-        if (m) await performAction({ name: a.name, cost: a.cost }, true);
+        if (m && !(paid && sm)) await performAction({ name: a.name, cost: a.cost }, true);
         if (a.weaponUid) await fireWeapon(mc, a.weaponUid);
         const kind = BSH.COMBAT.classify(total, da);
         if (kind === 'critfail') { showRoll(out, 'CRITICAL MISS', line + 'CRITICAL MISS. You recover 2 less AP at the start of your next turn.'); const own = findChar(mc.id); if (own) { own.vitals = Object.assign({}, own.vitals, { apPenalty: 2 }); queueSave(own); } return; }
@@ -1863,26 +1886,35 @@
       } catch (e) { setCampaignMsgs('Could not undo: ' + e.message); }
     });
   }
-  // Spending: cost strings look like "3 AP" / "2 SP"; the matching "remaining" box on the sheet goes down by that amount
-  async function performAction(a, marked) {
-    const c = actionCh(), m = /^(\d+(?:\.\d+)?)\s*(AP|SP)$/.exec(a.cost || '');
-    if (!m || !actionEncounter()) return;
-    const key = m[2], res = BSH.compute(c), now = vitalNow(c, res, key), amount = Number(m[1]) * (key === 'SP' && BSH.TOKENS.flags(tokenOf(c, 'bt')).spDouble ? 2 : 1);   // 20+ BT doubles SP costs
-    if (key === 'SP' && now < amount && !marked) { overspendCard(a, amount); return; }
-    if (now < amount) { actionFeedback = 'Not enough ' + key + ' for ' + a.name + ' (' + fmt(now) + ' left).'; renderActionList(); return; }
+  // Spending: cost strings look like "3 AP" / "2 SP" / "3 AP + 2 SP"; each matching "remaining" box on the sheet goes down by its amount
+  const costParts = (s) => { const ps = String(s || '').split('+').map((x) => /^\s*(\d+(?:\.\d+)?)\s*(AP|SP)\s*$/.exec(x)); return ps.every(Boolean) ? ps.map((m) => ({ key: m[2], n: Number(m[1]) })) : null; };
+  // marked: the undo step is already taken; spPaid: an overspend check settled the SP part (SP is 0). Returns true once spent.
+  async function performAction(a, marked, spPaid) {
+    const c = actionCh(), parts = costParts(a.cost);
+    if (!parts || !actionEncounter()) return false;
+    const res = BSH.compute(c), dbl = BSH.TOKENS.flags(tokenOf(c, 'bt')).spDouble ? 2 : 1;   // 20+ BT doubles SP costs
+    const spend = parts.filter((p) => !(spPaid && p.key === 'SP')).map((p) => ({ key: p.key, amount: p.n * (p.key === 'SP' ? dbl : 1), now: vitalNow(c, res, p.key) }));
+    const shortAp = spend.find((x) => x.key === 'AP' && x.now < x.amount), sp = spend.find((x) => x.key === 'SP');
+    if (shortAp) { actionFeedback = 'Not enough AP for ' + a.name + ' (' + fmt(shortAp.now) + ' left).'; renderActionList(); return false; }
+    if (sp && sp.now < sp.amount && !marked) { overspendCard(a, sp.amount); return false; }
+    if (sp && sp.now < sp.amount) { actionFeedback = 'Not enough SP for ' + a.name + ' (' + fmt(sp.now) + ' left).'; renderActionList(); return false; }
     if (!marked) await undoMark(c, a.name, []);
-    const next = r2(now - amount), field = key.toLowerCase() + 'Remaining';
     try {
-      await backend.setVital(c.id, field, next);
-    } catch (e) { actionFeedback = e.message; renderActionList(); return; }
-    [c, findChar(c.id), actionChar].forEach((x) => { if (x) { x.vitals = x.vitals || {}; x.vitals[field] = next; } });
-    actionFeedback = 'Action Performed: ' + a.name + ' (-' + fmt(amount) + ' ' + key + ')';
+      for (const x of spend) {
+        const next = r2(x.now - x.amount), field = x.key.toLowerCase() + 'Remaining';
+        await backend.setVital(c.id, field, next);
+        [c, findChar(c.id), actionChar].forEach((y) => { if (y) { y.vitals = y.vitals || {}; y.vitals[field] = next; } });
+      }
+    } catch (e) { actionFeedback = e.message; renderActionList(); return false; }
+    actionFeedback = 'Action Performed: ' + a.name + ' (' + spend.map((x) => '-' + fmt(x.amount) + ' ' + x.key).join(', ') + ')';
     renderActionList();
     try { renderCampaignPage(); } catch (e) { /* page not open */ }
+    return true;
   }
   // Overspend (Rules 0.3.1): an action costing more SP than is left needs an Athletics, Fitness or Courage check, CL = SP cost x5,
   // or the action fails; SP goes to 0 either way. The cost is the one charged (doubled at 20+ BT).
-  function overspendCard(a, amount) {
+  // onPass (attacks): a pass goes on to the action's own card instead of ending here.
+  function overspendCard(a, amount, onPass) {
     const c = actionCh(), cl = amount * 5, res = BSH.compute(c), wtMod = BSH.TOKENS.skillMod(tokenOf(c, 'wt'));
     const idx = ['Athletics', 'Fitness', 'Courage'].map((n) => BSH.SKILLS.findIndex((x) => x.name === n));
     const skill = h('select', { id: 'overSkill', 'aria-label': 'Skill' }, ...idx.map((i) => h('option', { value: String(i), text: BSH.SKILLS[i].name + '  ' + signed(res.skillMod[i] + wtMod) })));
@@ -1904,8 +1936,12 @@
         await undoMark(mc, a.name, []);
         await backend.setVital(mc.id, 'spRemaining', 0);
         [mc, findChar(mc.id), actionChar].forEach((x) => { if (x) { x.vitals = x.vitals || {}; x.vitals.spRemaining = 0; } });
-        actionFeedback = (pass ? 'Action Performed: ' : 'Action failed: ') + a.name + ' (' + BSH.SKILLS[i].name + (advNote ? ' (' + advNote + ')' : '') + ' ' + g.text
-          + (mod < 0 ? ' - ' : ' + ') + fmt(Math.abs(mod)) + (nat ? (nat < 0 ? ' - 5' : ' + 5') : '') + ' = ' + fmt(total) + ' vs CL ' + fmt(cl) + (pass ? ', passed' : ', failed') + '; SP to 0)';
+        // the action's AP part (e.g. Movement, 3 AP + 2 SP) is spent on a pass and on a fail (Ricky, 2026-12-14)
+        const apPart = !onPass ? (costParts(a.cost) || []).find((p) => p.key === 'AP') : null;
+        if (apPart && !(await performAction(a, true, true))) { showActionList(); return; }
+        const how = BSH.SKILLS[i].name + (advNote ? ' (' + advNote + ')' : '') + ' ' + g.text + (mod < 0 ? ' - ' : ' + ') + fmt(Math.abs(mod)) + (nat ? (nat < 0 ? ' - 5' : ' + 5') : '') + ' = ' + fmt(total) + ' vs CL ' + fmt(cl);
+        if (pass && onPass) { onPass(how); try { renderCampaignPage(); } catch (e) { /* page not open */ } return; }
+        actionFeedback = (pass ? 'Action Performed: ' : 'Action failed: ') + a.name + ' (' + how + (pass ? ', passed' : ', failed') + '; SP to 0' + (apPart ? ', -' + fmt(apPart.n) + ' AP' : '') + ')';
         showActionList(); renderActionList();
         try { renderCampaignPage(); } catch (e) { /* page not open */ }
       } catch (e) { out.textContent = e.message; } finally { busy = false; }
@@ -1977,7 +2013,7 @@
       const ct = String(it.cost || '').trim(), m = /^(\d+(?:\.\d+)?)\s*(AP|SP)$/i.exec(ct);   // "2 AP" or "1 SP" gets a button that spends it; anything else is shown as text
       return { name: it.name, desc: it.desc || 'A custom action.', cost: m ? m[1] + ' ' + m[2].toUpperCase() : null, note: m ? null : ct || null, custom: true };
     });
-    ACTIONS.slice(0, 3).concat(atkActs.filter((a) => a.own), ACTIONS.slice(3, -1), atkActs.filter((a) => !a.own), customActs, ACTIONS.slice(-1)).forEach((a) => kids.push(h('div', { class: 'arow' },
+    ACTIONS.slice(0, OWN_AT).concat(atkActs.filter((a) => a.own), ACTIONS.slice(OWN_AT, -1), atkActs.filter((a) => !a.own), customActs, ACTIONS.slice(-1)).forEach((a) => kids.push(h('div', { class: 'arow' },
       h('button', { class: 'btn', type: 'button', text: a.name, onclick: () => {
         if (a.card) { restCard(); return; }
         const st = BSH.compute(actionCh()).stat;
@@ -3190,6 +3226,7 @@
     const o = { name: str(it.name, 100), qty: num(it.qty) === null ? 1 : num(it.qty), charges: null, desc: str(it.desc, 2000),
       wearable: !!it.wearable, weapon: !!it.weapon, magic: !!it.magic, buffs: cleanBuffs(it.buffs),
       weaponProps: it.weapon ? cleanWeapon(it.weaponProps) : {}, magicProps: cleanMagic(it.magic ? it.magicProps : {}) };
+    if (!it.weapon && num(it.weight) !== null) o.weight = Math.min(Math.max(num(it.weight), 0), 99999);   // what one weighs (a weapon's weight is in its properties)
     o.eqL = !!it.eqL; o.eqR = !!it.eqR; o.eqB = !!it.eqB;
     if (o.eqB) { o.eqL = false; o.eqR = false; }
     o.charges = o.magic && num(it.charges) !== null ? num(it.charges) : null; o.charges = clampCharges(Object.assign({}, o, { charges: o.charges }));
@@ -3635,7 +3672,7 @@
         : [h('option', { value: '', text: 'Nothing of that kind in it yet' })]));
       qtyFld.hidden = kindSel.value !== 'items'; syncQty();
     };
-    const syncQty = () => { const p = pick(), e = p && p.list.find((x) => x.cid === entSel.value); qty.value = '1'; };   // a compendium item has no quantity: a copy starts at 1 unless you say otherwise
+    const syncQty = () => { qty.value = '1'; };   // a compendium item has no quantity: a copy starts at 1 unless you say otherwise
     bookSel.addEventListener('change', fill); kindSel.addEventListener('change', fill); entSel.addEventListener('change', syncQty);
     const add = h('button', { class: 'btn', type: 'button', id: 'cpAdd', text: 'ADD', onclick: () => {
       const p = pick(), e = p && p.list.find((x) => x.cid === entSel.value), kind = kindSel.value;
@@ -3935,7 +3972,7 @@
       const toSel = h('select', { id: 'ccTo', 'aria-label': 'Give to which character' }, h('option', { value: '', text: people.length ? 'Give to...' : 'No characters here yet' }),
         ...people.map((r) => h('option', { value: r.ch.id, text: (r.ch.info.name || 'Unnamed character') + (r.ch.isNpc ? ' (NPC)' : ' (' + r.owner + ')') })));
       const iq = h('input', { type: 'number', id: 'ccQty', class: 'num', min: '1', max: '9999', step: '1', 'aria-label': 'How many' });
-      const syncQ = () => { const it = d.items.find((x) => x.cid === itemSel.value); iq.value = '1'; };   // compendium items have no quantity
+      const syncQ = () => { iq.value = '1'; };   // compendium items have no quantity
       itemSel.addEventListener('change', syncQ); syncQ();
       const giveGo = h('button', { class: 'btn', type: 'button', id: 'ccGive', text: 'GIVE ITEM', disabled: !d.items.length, onclick: async () => {
         const it = d.items.find((x) => x.cid === itemSel.value), to = people.find((r) => r.ch.id === toSel.value), n = Math.floor(Number(iq.value));
@@ -4483,7 +4520,6 @@
     && Number.isInteger(b.idx) && b.idx >= 0 && b.idx < (b.kind === 'talent' ? 9 : 36) && Number.isFinite(Number(b.amt)))
     .map((b) => ({ kind: b.kind, idx: b.idx, amt: Number(b.amt), hold: !!b.hold, wear: !!b.wear }));
   const buffName = (b) => (b.kind === 'talent' ? BSH.TALENTS[b.idx].name : BSH.SKILLS[b.idx].name);
-  const signedAmt = (n) => (n > 0 ? '+' + n : String(n));
 
   // Add a gift to a character (once only: giftLog remembers which gifts were already added). Same-name items stack.
   function receiveItem(ch, gift) {
@@ -4584,7 +4620,7 @@
       cb.addEventListener('change', () => { it[k] = cb.checked; if (k === 'wearable' && !cb.checked) it.eqB = false; if (k === 'weapon') fixWeapon(it); touch(); rebuild('items'); });
       return h('label', { class: 'chk' }, cb, h('span', { text: label }));
     }));
-    const desc = h('div', { class: 'idesc' }, flags, wp, mg, acts, bf, give.el, field('Description', growArea('items.' + i + '.desc', 'Item description')));
+    const desc = h('div', { class: 'idesc' }, flags, wp, mg, acts, bf, give.el, it.weapon ? null : field('Weight', numIn('items.' + i + '.weight', 'Item weight (each)', '0')), field('Description', growArea('items.' + i + '.desc', 'Item description')));
     const setOpen = (open) => {
       if (open) cur.itemOpen.add(it); else cur.itemOpen.delete(it);
       card.classList.toggle('open', open); desc.hidden = !open;
@@ -4603,7 +4639,6 @@
     return card;
   }
 
-  // Weapon properties card (shown while the item's Weapon box is ticked)
   function magicCard(i, getCharges) {
     const it = cur.ch.items[i];
     const maxIn = numIn('items.' + i + '.magicProps.maxCharges', 'Max Charges', '0');
@@ -4635,6 +4670,7 @@
     if (onPick) ['change', 'input'].forEach((ev) => sel.addEventListener(ev, () => onPick(sel.value)));
     return sel;
   }
+  // Weapon properties card (shown while the item's Weapon box is ticked)
   function weaponCard(i) {
     const it = cur.ch.items[i];
     if (!it.weaponProps || typeof it.weaponProps !== 'object') it.weaponProps = {};
@@ -4693,7 +4729,7 @@
         hb.cb.addEventListener('change', change); wb.cb.addEventListener('change', change);
         const on = BSH.itemBuffs({ items: [it] }).list.some((x) => x.kind === b.kind && x.idx === b.idx);
         return h('div', { class: 'ibrow' },
-          h('b', { text: buffName(b) + ' ' + signedAmt(b.amt) }), h('span', { class: 'tag', text: on ? 'ACTIVE' : 'OFF' }),
+          h('b', { text: buffName(b) + ' ' + signed(b.amt) }), h('span', { class: 'tag', text: on ? 'ACTIVE' : 'OFF' }),
           hb.el, wb.el,
           h('button', { class: 'btn small', type: 'button', text: 'REMOVE', onclick: () => { it.buffs.splice(k, 1); touch(); rebuild('items'); } }));
       }));
@@ -4774,7 +4810,7 @@
       bk ? h('p', { class: 'hint', text: 'Items kept in this compendium. Charges are what a copy starts with; how many is chosen when you add or give a copy.' }) : null,
       note ? h('p', { class: 'msg', role: 'status', text: note }) : null,
       bk ? null : h('p', { class: 'note hands', id: 'handsLine', text: 'Left hand: ' + inHand(HANDS[0]) + '  ·  Right hand: ' + inHand(HANDS[1]) + '  ·  Body: ' + (cur.ch.items.filter((t) => t.eqB).map(itemLabel).join(', ') || 'nothing') }),
-      bk ? null : (() => { const l = BSH.itemBuffs(cur.ch).list; return l.length ? h('p', { class: 'note hands', id: 'itemBuffLine', text: 'Item buffs: ' + l.map((b) => buffName(b) + ' ' + signedAmt(b.amt)).join(', ') }) : null; })(),
+      bk ? null : (() => { const l = BSH.itemBuffs(cur.ch).list; return l.length ? h('p', { class: 'note hands', id: 'itemBuffLine', text: 'Item buffs: ' + l.map((b) => buffName(b) + ' ' + signed(b.amt)).join(', ') }) : null; })(),
       cur.ch.items.length ? h('div', { class: 'iline ihead' }, h('span'), h('span', { text: 'Item' }), h('span'), h('span', { text: bk ? '' : 'Qty' })) : null,
       list,
       h('button', { class: 'btn small', type: 'button', text: 'ADD ITEM', onclick: () => {
@@ -4890,7 +4926,7 @@
   function refresh() {
     if (!cur) return;
     const ch = cur.ch, r = BSH.compute(ch), o = cur.outs;
-    const set = (k, t) => { if (o[k]) o[k].textContent = t; };
+    const set = (k, t) => { if (o[k] && o[k].textContent !== t) o[k].textContent = t; };   // most don't change on a keystroke
 
     $('sheetTitle').textContent = cur.book ? (cur.book.mob ? (ch.info.name || 'Unnamed mob') + (cur.book.mob.kind === 'boss' ? ' (boss)' : ' (mob)') : ch.info.name || cur.book.comp.name)
       : ch.info.name || 'New character';
