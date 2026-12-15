@@ -1936,8 +1936,8 @@
         await undoMark(mc, a.name, []);
         await backend.setVital(mc.id, 'spRemaining', 0);
         [mc, findChar(mc.id), actionChar].forEach((x) => { if (x) { x.vitals = x.vitals || {}; x.vitals.spRemaining = 0; } });
-        // a pass also spends the action's AP part (e.g. Movement, 3 AP + 2 SP); a fail spends no AP
-        const apPart = pass && !onPass ? (costParts(a.cost) || []).find((p) => p.key === 'AP') : null;
+        // the action's AP part (e.g. Movement, 3 AP + 2 SP) is spent on a pass and on a fail (Ricky, 2026-12-14)
+        const apPart = !onPass ? (costParts(a.cost) || []).find((p) => p.key === 'AP') : null;
         if (apPart && !(await performAction(a, true, true))) { showActionList(); return; }
         const how = BSH.SKILLS[i].name + (advNote ? ' (' + advNote + ')' : '') + ' ' + g.text + (mod < 0 ? ' - ' : ' + ') + fmt(Math.abs(mod)) + (nat ? (nat < 0 ? ' - 5' : ' + 5') : '') + ' = ' + fmt(total) + ' vs CL ' + fmt(cl);
         if (pass && onPass) { onPass(how); try { renderCampaignPage(); } catch (e) { /* page not open */ } return; }

@@ -135,7 +135,7 @@ async function scenario(label, makeAs) {
   S.$('atkDie').value = '1'; S.click([...S.$('actionDesc').querySelectorAll('button')].find((b) => /MY ROLL/.test(b.textContent)));
   ok(await until(async () => (await stored(bS, sam.id)).vitals.apRemaining === 6), P('an Improvised Weapon Attack costs 3 AP: ' + S.$('atkOut').textContent));
   S.click(S.$('actionsClose')); openActions(S, 'Samwise');
-  // Movement with 1 SP: the check (CL 10); a pass spends its 3 AP too, a fail spends no AP
+  // Movement with 1 SP: the check (CL 10); a pass and a fail both spend its 3 AP too
   await bS.setVital(sam.id, 'spRemaining', 1); await bS.setVital(sam.id, 'apRemaining', 6); await kick(S);
   const mv = () => costs(S).find((e) => e.textContent === '3 AP + 2 SP');
   ok(await until(() => mv() && mv().tagName === 'BUTTON'), P('Movement button')); S.click(mv());
@@ -146,8 +146,8 @@ async function scenario(label, makeAs) {
   await bS.setVital(sam.id, 'spRemaining', 1); await kick(S);
   ok(await until(() => mv() && mv().tagName === 'BUTTON'), P('Movement button again')); S.click(mv());
   ok(await until(() => !!S.$('overDie')), P('the check card again')); S.$('overDie').value = '1'; S.click(S.$('overSet'));
-  ok(await until(() => /Action failed: Movement .* failed; SP to 0\)$/.test(S.$('actionFeedback').textContent)), P('a fail: ' + S.$('actionFeedback').textContent));
-  ok(await until(async () => { const v = (await stored(bS, sam.id)).vitals; return v.apRemaining === 3 && v.spRemaining === 0; }), P('a fail spends no AP, SP to 0'));
+  ok(await until(() => /Action failed: Movement .* failed; SP to 0, -3 AP\)$/.test(S.$('actionFeedback').textContent)), P('a fail: ' + S.$('actionFeedback').textContent));
+  ok(await until(async () => { const v = (await stored(bS, sam.id)).vitals; return v.apRemaining === 0 && v.spRemaining === 0; }), P('a fail spends the 3 AP too (3 to 0), SP to 0'));
   S.click(S.$('actionsClose'));
   // Overspend on an attack with an SP cost: the check first; a pass goes on to the attack card (no more SP spent), a fail ends it
   const sa = await stored(bS, sam.id); sa.attacks = [{ name: 'Zap', cost: '3 SP', dmg: '1', range: '1', damage: 'Shock', effect: '' }]; await bS.saveCharacter(sa);
