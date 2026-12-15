@@ -153,7 +153,12 @@
     const mob = !!(ch.info && (ch.info.kind === 'mob' || ch.info.kind === 'boss'));   // a mob's or boss's stats (variation, % changes) round to whole numbers
     // Rules 0.3.1: multiple percentage changes to the same stat stack by multiplying (-20% and -10% leave 72%): the stat's own %,
     // the overall %, and the token cut. One change alone gives the same as the sheet's h + h * pct.
-    const stat = statHelper.map((h, i) => { const x = statAdj[i] + h * (1 + statPct[i]) * (1 + overall) * (1 - tokenCut); return mob ? round(x) : x; });
+    const statAt = (i, cut) => { const x = statAdj[i] + statHelper[i] * (1 + statPct[i]) * (1 + overall) * (1 - cut); return mob ? round(x) : x; };
+    // Exhaustion (Rules 0.3.1): EP left at 75/50/25/0% of max EP cuts every Aggregate Stat 20/40/50/50%, multiplying with the token cut.
+    // Max EP is the stat without that cut, and EP itself is not cut (the levels are measured against it).
+    const maxEp = statAt(5, tokenCut);
+    const exhaustion = EXHAUSTION.level(v.epRemaining == null ? maxEp : num(v.epRemaining), maxEp);
+    const stat = statHelper.map((h, i) => i === 5 ? maxEp : statAt(i, 1 - (1 - tokenCut) * (1 - EXHAUSTION.cut(exhaustion))));
 
     const subLevels = [];
     const classLevels = CLASSES.map((c) => {
@@ -172,10 +177,16 @@
       talentLevel: talents.reduce((t, x) => t + x, 0),
       profLevel: prof.reduce((t, x) => t + x, 0),
       skillLevel: helper.reduce((t, x) => t + x, 0),
-      hpRemaining, capacityAvailable, itemBuffs: ib, tokenCut
+      hpRemaining, capacityAvailable, itemBuffs: ib, tokenCut, exhaustion
     };
   }
 
+
+  // ---- Exhaustion (rulebook: Conditions): the level from the EP left against max EP ----
+  const EXHAUSTION = {
+    level(ep, max) { return !(max > 0) ? 0 : ep <= 0 ? 4 : ep <= max * 0.25 ? 3 : ep <= max * 0.5 ? 2 : ep <= max * 0.75 ? 1 : 0; },
+    cut(level) { return [0, 0.2, 0.4, 0.5, 0.5][level] || 0; }
+  };
 
   // ---- Bleed Tokens (BT) and Wound Tokens (WT) (rulebook: Conditions) ----
   // Every 20 BT and every WT cuts each Aggregate Stat by 10%. 20+ BT doubles SP costs, 50+ stuns, 100+ incapacitates; each BT beyond 100 costs 1 HP instead.
@@ -337,5 +348,5 @@
   const diedFromHp = (c) => !!c && !(c.info && c.info.alive === false) && num(c.vitals && c.vitals.damage) > 0 && compute(c).hpRemaining <= 0;
   const isDead = (c) => !!c && ((c.info && c.info.alive === false) || diedFromHp(c));
 
-  return { TALENTS, SKILLS, STATS, CLASSES, DEFAULT_TALENT, blankCharacter, compute, itemBuffs, round, ET, COMBAT, COMBO, ADV, TOKENS, diedFromHp, isDead };
+  return { TALENTS, SKILLS, STATS, CLASSES, DEFAULT_TALENT, blankCharacter, compute, itemBuffs, round, ET, COMBAT, COMBO, ADV, TOKENS, EXHAUSTION, diedFromHp, isDead };
 });

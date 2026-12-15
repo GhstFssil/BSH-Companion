@@ -171,6 +171,7 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-14 10:07 | Nightly-backlog | Actions list: Stand from Prone, Draw/Swap Weapon, Skill Check (backlog: Missing actions)
 - 2026-12-14 10:07 | Nightly-backlog | Actions list: Improvised Weapon Attack, BP+1D6, through the attack card (backlog: Missing actions)
 - 2026-12-14 10:08 | Nightly-backlog | backlog: built Jump/Swim/Climb, Stand/Draw/Skill Check, Improvised Weapon Attack; report sweep-reports/2026-12-14-1000-backlog.md; 8 min, efficiency 70
+- 2026-12-14 10:08 | Nightly-backlog | backlog: built Jump/Swim/Climb, Stand/Draw/Skill Check, Improvised Weapon Attack; report sweep-reports/2026-12-14-1000-backlog.md; 8 min, efficiency 70
 - 2026-12-14 11:18 | Nightly-perf-etc | perf-etc: typing on a sheet writes only changed numbers, one duplicate helper removed; report sweep-reports/2026-12-14-1115-perf-etc.md; 4 min, efficiency 82
 - 2026-12-14 11:42 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 4 answers (Gh_stF_ssil)
 - 2026-12-14 12:00 | main (docs) | SWEEPS.md: every sweep but the backlog tags its BACKLOG.md entries and completes its own and assigned ones before its own work (Ricky)
@@ -178,4 +179,8 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-14 12:02 | main (docs) | sweep types on untagged BACKLOG.md entries (Ricky); SWEEPS.md, own entries first: the search finds split entries, Watch sections left alone
 - 2026-12-14 12:06 | main (docs) | backlog sweep: unassigned entries first, then its own oldest first; other sweeps' entries left to them (Ricky)
 - 2026-12-14 23:49 | main (docs) | docs: 1 docs question(s) added to BACKLOG.md (2026-12-14 23:45 run)
+- 2026-12-14 11:18 | Nightly-perf-etc | perf-etc: typing on a sheet writes only changed numbers, one duplicate helper removed; report sweep-reports/2026-12-14-1115-perf-etc.md; 4 min, efficiency 82
+- 2026-12-15 05:12 | Nightly-backlog | Exhaustion (a): EP left at 75/50/25/0% of max cuts the other Aggregate Stats 20/40/50/50%, multiplied with the token cut; EXHAUSTION tag in the roster (tests/bleed.js)
+- 2026-12-15 05:25 | Nightly-backlog | Overencumbered (a): an item has a Weight (each) field (not weapons); not used yet (tests/chars.js)
+- 2026-12-15 05:35 | Nightly-backlog | Overspend check: a failed check spends the action's AP too (Ricky's answer) (tests/spend.js)
 - 2026-12-15 05:42 | Nightly-backlog | backlog: built Exhaustion (a), Overencumbered (a), Overspend AP on fail; report sweep-reports/2026-12-15-0500-backlog.md; 4 min, efficiency 70

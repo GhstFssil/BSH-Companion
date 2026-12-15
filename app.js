@@ -1308,6 +1308,8 @@
     if (c.vitals && c.vitals.spRemaining !== null && c.vitals.spRemaining !== undefined && c.vitals.spRemaining !== '' && Number(c.vitals.spRemaining) <= 0) out.push('WINDED');   // 0 SP (SP is blank outside encounters)
     if (bt) out.push('BT ' + bt + (f.incapacitated ? ' · INCAPACITATED' : f.stunned ? ' · STUNNED' : f.spDouble ? ' · SP COST x2' : ''));
     if (wt) out.push('WT ' + wt + (wt >= 3 ? ' · SKILL DISADV.' : wt >= 2 ? ' · SKILL ' + BSH.TOKENS.skillMod(wt) : ''));
+    const ex = BSH.compute(c).exhaustion;
+    if (ex) out.push('EXHAUSTION ' + ex + (ex >= 4 ? ' · UNCONSCIOUS' : ''));
     return out;
   }
   function restCard() {
@@ -1934,8 +1936,8 @@
         await undoMark(mc, a.name, []);
         await backend.setVital(mc.id, 'spRemaining', 0);
         [mc, findChar(mc.id), actionChar].forEach((x) => { if (x) { x.vitals = x.vitals || {}; x.vitals.spRemaining = 0; } });
-        // a pass also spends the action's AP part (e.g. Movement, 3 AP + 2 SP); a fail spends no AP
-        const apPart = pass && !onPass ? (costParts(a.cost) || []).find((p) => p.key === 'AP') : null;
+        // the action's AP part (e.g. Movement, 3 AP + 2 SP) is spent on a pass and on a fail (Ricky, 2026-12-14)
+        const apPart = !onPass ? (costParts(a.cost) || []).find((p) => p.key === 'AP') : null;
         if (apPart && !(await performAction(a, true, true))) { showActionList(); return; }
         const how = BSH.SKILLS[i].name + (advNote ? ' (' + advNote + ')' : '') + ' ' + g.text + (mod < 0 ? ' - ' : ' + ') + fmt(Math.abs(mod)) + (nat ? (nat < 0 ? ' - 5' : ' + 5') : '') + ' = ' + fmt(total) + ' vs CL ' + fmt(cl);
         if (pass && onPass) { onPass(how); try { renderCampaignPage(); } catch (e) { /* page not open */ } return; }
@@ -3224,6 +3226,7 @@
     const o = { name: str(it.name, 100), qty: num(it.qty) === null ? 1 : num(it.qty), charges: null, desc: str(it.desc, 2000),
       wearable: !!it.wearable, weapon: !!it.weapon, magic: !!it.magic, buffs: cleanBuffs(it.buffs),
       weaponProps: it.weapon ? cleanWeapon(it.weaponProps) : {}, magicProps: cleanMagic(it.magic ? it.magicProps : {}) };
+    if (!it.weapon && num(it.weight) !== null) o.weight = Math.min(Math.max(num(it.weight), 0), 99999);   // what one weighs (a weapon's weight is in its properties)
     o.eqL = !!it.eqL; o.eqR = !!it.eqR; o.eqB = !!it.eqB;
     if (o.eqB) { o.eqL = false; o.eqR = false; }
     o.charges = o.magic && num(it.charges) !== null ? num(it.charges) : null; o.charges = clampCharges(Object.assign({}, o, { charges: o.charges }));
@@ -4617,7 +4620,7 @@
       cb.addEventListener('change', () => { it[k] = cb.checked; if (k === 'wearable' && !cb.checked) it.eqB = false; if (k === 'weapon') fixWeapon(it); touch(); rebuild('items'); });
       return h('label', { class: 'chk' }, cb, h('span', { text: label }));
     }));
-    const desc = h('div', { class: 'idesc' }, flags, wp, mg, acts, bf, give.el, field('Description', growArea('items.' + i + '.desc', 'Item description')));
+    const desc = h('div', { class: 'idesc' }, flags, wp, mg, acts, bf, give.el, it.weapon ? null : field('Weight', numIn('items.' + i + '.weight', 'Item weight (each)', '0')), field('Description', growArea('items.' + i + '.desc', 'Item description')));
     const setOpen = (open) => {
       if (open) cur.itemOpen.add(it); else cur.itemOpen.delete(it);
       card.classList.toggle('open', open); desc.hidden = !open;
