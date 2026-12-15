@@ -1308,6 +1308,8 @@
     if (c.vitals && c.vitals.spRemaining !== null && c.vitals.spRemaining !== undefined && c.vitals.spRemaining !== '' && Number(c.vitals.spRemaining) <= 0) out.push('WINDED');   // 0 SP (SP is blank outside encounters)
     if (bt) out.push('BT ' + bt + (f.incapacitated ? ' · INCAPACITATED' : f.stunned ? ' · STUNNED' : f.spDouble ? ' · SP COST x2' : ''));
     if (wt) out.push('WT ' + wt + (wt >= 3 ? ' · SKILL DISADV.' : wt >= 2 ? ' · SKILL ' + BSH.TOKENS.skillMod(wt) : ''));
+    const ex = BSH.compute(c).exhaustion;
+    if (ex) out.push('EXHAUSTION ' + ex + (ex >= 4 ? ' · UNCONSCIOUS' : ''));
     return out;
   }
   function restCard() {
