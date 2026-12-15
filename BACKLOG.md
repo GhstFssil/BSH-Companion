@@ -57,6 +57,7 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
   - A (Ricky, 2026-12-14): Yes
 - [ ] (C261214) perf-etc: Reloading on the characters page or a sheet fetches the campaign lists twice (and the characters page fetches characters twice), side by side; Q: stop the second fetch?; Rec: no (60%); `app.js` start up (bshReady) and route
   - A (Ricky, 2026-12-14): Yes
+- [ ] (C261214) docs: [fact] The Dials tab moved from the Docs page to Sweeps/Trends (Tavern landing v14.1): "Docs page, Dials tab" -> "Sweeps/Trends page, Dials tab" (SWEEPS.md, Dials; SWEEP-DIALS.md, intro); Q: make it?; Rec: yes (90%); SWEEPS.md, SWEEP-DIALS.md
 
 ## Watch (untested)
 _none_
