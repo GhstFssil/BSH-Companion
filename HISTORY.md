@@ -179,3 +179,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-14 12:02 | main (docs) | sweep types on untagged BACKLOG.md entries (Ricky); SWEEPS.md, own entries first: the search finds split entries, Watch sections left alone
 - 2026-12-14 12:06 | main (docs) | backlog sweep: unassigned entries first, then its own oldest first; other sweeps' entries left to them (Ricky)
 - 2026-12-14 23:49 | main (docs) | docs: 1 docs question(s) added to BACKLOG.md (2026-12-14 23:45 run)
+- 2026-12-14 11:18 | Nightly-perf-etc | perf-etc: typing on a sheet writes only changed numbers, one duplicate helper removed; report sweep-reports/2026-12-14-1115-perf-etc.md; 4 min, efficiency 82

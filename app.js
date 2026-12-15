@@ -4517,7 +4517,6 @@
     && Number.isInteger(b.idx) && b.idx >= 0 && b.idx < (b.kind === 'talent' ? 9 : 36) && Number.isFinite(Number(b.amt)))
     .map((b) => ({ kind: b.kind, idx: b.idx, amt: Number(b.amt), hold: !!b.hold, wear: !!b.wear }));
   const buffName = (b) => (b.kind === 'talent' ? BSH.TALENTS[b.idx].name : BSH.SKILLS[b.idx].name);
-  const signedAmt = (n) => (n > 0 ? '+' + n : String(n));
 
   // Add a gift to a character (once only: giftLog remembers which gifts were already added). Same-name items stack.
   function receiveItem(ch, gift) {
@@ -4637,7 +4636,6 @@
     return card;
   }
 
-  // Weapon properties card (shown while the item's Weapon box is ticked)
   function magicCard(i, getCharges) {
     const it = cur.ch.items[i];
     const maxIn = numIn('items.' + i + '.magicProps.maxCharges', 'Max Charges', '0');
@@ -4669,6 +4667,7 @@
     if (onPick) ['change', 'input'].forEach((ev) => sel.addEventListener(ev, () => onPick(sel.value)));
     return sel;
   }
+  // Weapon properties card (shown while the item's Weapon box is ticked)
   function weaponCard(i) {
     const it = cur.ch.items[i];
     if (!it.weaponProps || typeof it.weaponProps !== 'object') it.weaponProps = {};
@@ -4727,7 +4726,7 @@
         hb.cb.addEventListener('change', change); wb.cb.addEventListener('change', change);
         const on = BSH.itemBuffs({ items: [it] }).list.some((x) => x.kind === b.kind && x.idx === b.idx);
         return h('div', { class: 'ibrow' },
-          h('b', { text: buffName(b) + ' ' + signedAmt(b.amt) }), h('span', { class: 'tag', text: on ? 'ACTIVE' : 'OFF' }),
+          h('b', { text: buffName(b) + ' ' + signed(b.amt) }), h('span', { class: 'tag', text: on ? 'ACTIVE' : 'OFF' }),
           hb.el, wb.el,
           h('button', { class: 'btn small', type: 'button', text: 'REMOVE', onclick: () => { it.buffs.splice(k, 1); touch(); rebuild('items'); } }));
       }));
@@ -4808,7 +4807,7 @@
       bk ? h('p', { class: 'hint', text: 'Items kept in this compendium. Charges are what a copy starts with; how many is chosen when you add or give a copy.' }) : null,
       note ? h('p', { class: 'msg', role: 'status', text: note }) : null,
       bk ? null : h('p', { class: 'note hands', id: 'handsLine', text: 'Left hand: ' + inHand(HANDS[0]) + '  ·  Right hand: ' + inHand(HANDS[1]) + '  ·  Body: ' + (cur.ch.items.filter((t) => t.eqB).map(itemLabel).join(', ') || 'nothing') }),
-      bk ? null : (() => { const l = BSH.itemBuffs(cur.ch).list; return l.length ? h('p', { class: 'note hands', id: 'itemBuffLine', text: 'Item buffs: ' + l.map((b) => buffName(b) + ' ' + signedAmt(b.amt)).join(', ') }) : null; })(),
+      bk ? null : (() => { const l = BSH.itemBuffs(cur.ch).list; return l.length ? h('p', { class: 'note hands', id: 'itemBuffLine', text: 'Item buffs: ' + l.map((b) => buffName(b) + ' ' + signed(b.amt)).join(', ') }) : null; })(),
       cur.ch.items.length ? h('div', { class: 'iline ihead' }, h('span'), h('span', { text: 'Item' }), h('span'), h('span', { text: bk ? '' : 'Qty' })) : null,
       list,
       h('button', { class: 'btn small', type: 'button', text: 'ADD ITEM', onclick: () => {
@@ -4924,7 +4923,7 @@
   function refresh() {
     if (!cur) return;
     const ch = cur.ch, r = BSH.compute(ch), o = cur.outs;
-    const set = (k, t) => { if (o[k]) o[k].textContent = t; };
+    const set = (k, t) => { if (o[k] && o[k].textContent !== t) o[k].textContent = t; };   // most don't change on a keystroke
 
     $('sheetTitle').textContent = cur.book ? (cur.book.mob ? (ch.info.name || 'Unnamed mob') + (cur.book.mob.kind === 'boss' ? ' (boss)' : ' (mob)') : ch.info.name || cur.book.comp.name)
       : ch.info.name || 'New character';
