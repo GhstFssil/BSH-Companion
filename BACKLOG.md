@@ -5,6 +5,11 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 ## Bugs
 
 ## Ideas
+- [ ] (C261204, split 2026-12-15-0500-backlog) backlog: Exhaustion (b): Exhaustion 1/2/3 give a -2/-3/-5 penalty to the modifier of Skill Checks (all the places that add the WT -3).
+- [ ] (C261204, split 2026-12-15-0500-backlog) backlog: Exhaustion (c): Exhaustion 2 gives disadvantage on Skill Checks; 3 also on rolls to hit or defend.
+- [ ] (C261204, split 2026-12-15-0500-backlog) backlog: Exhaustion (d): Exhaustion 4 (0 EP) renders the character Unconscious (sleeps for a while; see the rules text).
+- [ ] (C261204, split 2026-12-15-0500-backlog) backlog: Overencumbered (b): an item given or copied from a compendium keeps its Weight (each) (gift SQL/backend field list; a database change if gifts store fields).
+- [ ] (C261204, split 2026-12-15-0500-backlog) backlog: Overencumbered (c): weight x quantity of carried items (not loot) plus weapon weights vs CC: RD halved, 10% at double CC, no Jump/Dodge; shown on the sheet.
 - [ ] (C261211, split 2026-12-12-backlog) backlog: Winded (b): while Winded every action costs +1 AP.
 - [ ] (C261211, split 2026-12-12-backlog) backlog: Winded (c): while Winded an action that normally costs SP costs no SP but double its AP +1, plus the Ath/Fit/Cou check (CL SP cost x5).
 - [ ] (C261204, split 2026-12-14-1000-backlog) backlog: Missing actions (d): Push (an Unarmed Attack that moves the target (your WC) - (target's WC) + 10% of your BP metres instead of damage).
@@ -25,8 +30,13 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [x] (C261214) backlog: SP costs (d): Jump (2 AP + 2 SP), Swim and Climb (2 AP + 4 SP) in the Actions list; tests/spend.js, tests/roster.js
 - [x] (C261214) backlog: Missing actions: Stand from Prone (3 AP), Draw/Swap Weapon (2 AP), Skill Check (3 AP); tests/roster.js
 - [x] (C261214) backlog: Missing actions: Improvised Weapon Attack (3 AP, BP+1D6); tests/spend.js, tests/roster.js
+- [x] (C261204) backlog: Exhaustion (a): EP left cuts the other Aggregate Stats 20/40/50%, multiplied with the token cut, EXHAUSTION roster tag; tests/bleed.js
+- [x] (C261204) backlog: Overencumbered (a): a Weight (each) field on items; tests/chars.js
+- [x] (C261213) backlog: Overspend check: a failed check spends the action's AP too; tests/spend.js
 
 ## Nightly Sweep Questions
+- [ ] (R261201) backlog: Dev requests page on the main menu (Ricky 2026-12-13: the account name is the author; a type menu Bug Fix / Quality / Feature / Other; a text field; any account sees the list and deletes its own entries; devs delete any, mark queued or complete); the app has no dev accounts; Q: how does the app know who is a dev?; Rec: a `is_dev` flag on profiles that you set in the Supabase SQL editor (a database change, campaigns.sql re-run) (65%); app.js main menu, supabase/schema.sql profiles; asked 2026-12-15
+- [ ] (C261215) backlog: Exhaustion cuts every Aggregate Stat, but the levels are measured against max EP, itself a stat; built so EP is not cut (max EP stays the reference, no feedback loop); Q: is that right?; Rec: yes, leave EP uncut (70%); engine.js compute; asked 2026-12-15
 - [ ] (C261212) backlog: Efficiency: install Node 22 on the server (the tests' jsdom/undici need it; Node 20 crashes every browser test); the tests/README.md note is built on Nightly-backlog, the server install and Tavern-Manager SERVER.md are outside this repo, so a sweep can't build them; Q: make it?; Rec: yes (90%); Tavern-Manager SERVER.md; asked 2026-12-12
   - A (Ricky, 2026-12-12): yes
   - Needs a session (2026-12-13): the Node 22 install and Tavern-Manager SERVER.md are on the server / another repo
@@ -35,14 +45,6 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
   - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) perf-etc: Efficiency: add a small reusable perf helper in tests/ (two devices, a campaign with N characters, counts requests and page nodes per poll) so the perf sweep stops rewriting its measuring setup each night; Q: make it?; Rec: yes (60%); tests/ and SWEEP-PERF-ETC.md, The work
   - A (Ricky, 2026-12-13): yes
-- [ ] (R261201) backlog: Dev requests page on the main menu; Q: what should it be (the entry gives no more)?; Rec: a main-menu page where any signed-in player writes a request, saved for Ricky to read (a new database table) (50%); app.js main menu; asked 2026-12-13
-  - A (Ricky, 2026-12-13): Yes. The name on the account is recorded as the author, there's a menu to select the request type (Bug Fix, Quality, Feature, or Other), and a field to write the request. Any account can view the list and delete their own entries; devs can delete any entry, mark them as queued, or mark them as complete.
-- [ ] (C261204) backlog: Exhaustion from EP left (75/50/25/0% of max: stats -20/-40/-50%, skill -2/-3/-5, disadvantage, Exhaustion 4 Unconscious); Q: does its stat cut add into the one BT/WT cut, or multiply with it?; Rec: add into the same cut, like BT and WT (60%); engine.js compute (tokenCut); asked 2026-12-13
-  - A (Ricky, 2026-12-13): Multiply
-- [ ] (C261204) backlog: Overencumbered (carried weight vs CC: RD halved, 10% at double CC, no Jump/Dodge); items have no weight, only weapons do; Q: add a Weight field to every item and count weight x quantity of carried items?; Rec: yes (75%); app.js sanitizeItem, ITEMS tab; asked 2026-12-13
-  - A (Ricky, 2026-12-13): yes
-- [ ] (C261213) backlog: Overspend check failed: SP goes to 0, built so the action's AP is not spent (Movement, attacks); Q: is the AP spent on a fail too?; Rec: no, a failed action spends only SP (60%); app.js overspendCard; asked 2026-12-13
-  - A (Ricky, 2026-12-13): Yes, AP is spent too.
 - [ ] (C261213) backlog: Efficiency: install the Python markdown module on the server (tools/build_guide.py needs it; the sweep made a throwaway venv to rebuild guide.js); Q: make it?; Rec: yes (80%); Tavern-Manager SERVER.md, Sweeps; asked 2026-12-13
   - A (Ricky, 2026-12-13): yes
   - Needs a session (2026-12-13): it is a server install
