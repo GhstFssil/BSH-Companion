@@ -187,3 +187,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 05:25 | Nightly-backlog | Overencumbered (a): an item has a Weight (each) field (not weapons); not used yet (tests/chars.js)
 - 2026-12-15 05:35 | Nightly-backlog | Overspend check: a failed check spends the action's AP too (Ricky's answer) (tests/spend.js)
 - 2026-12-15 05:42 | Nightly-backlog | backlog: built Exhaustion (a), Overencumbered (a), Overspend AP on fail; report sweep-reports/2026-12-15-0500-backlog.md; 4 min, efficiency 70
+- 2026-12-15 06:15 | Nightly-perf-etc | perf-etc: nothing built (slice 6, backend.js first half); report sweep-reports/2026-12-15-0615-perf-etc.md; 0 min, efficiency 90
