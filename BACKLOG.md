@@ -36,7 +36,9 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 
 ## Nightly Sweep Questions
 - [ ] (R261201) backlog: Dev requests page on the main menu (Ricky 2026-12-13: the account name is the author; a type menu Bug Fix / Quality / Feature / Other; a text field; any account sees the list and deletes its own entries; devs delete any, mark queued or complete); the app has no dev accounts; Q: how does the app know who is a dev?; Rec: a `is_dev` flag on profiles that you set in the Supabase SQL editor (a database change, campaigns.sql re-run) (65%); app.js main menu, supabase/schema.sql profiles; asked 2026-12-15
+  - A (Ricky, 2026-12-15): This is referring to the tavern dev accounts. It's the same value across all apps.
 - [ ] (C261215) backlog: Exhaustion cuts every Aggregate Stat, but the levels are measured against max EP, itself a stat; built so EP is not cut (max EP stays the reference, no feedback loop); Q: is that right?; Rec: yes, leave EP uncut (70%); engine.js compute; asked 2026-12-15
+  - A (Ricky, 2026-12-15): yes, leave EP uncut
 - [ ] (C261212) backlog: Efficiency: install Node 22 on the server (the tests' jsdom/undici need it; Node 20 crashes every browser test); the tests/README.md note is built on Nightly-backlog, the server install and Tavern-Manager SERVER.md are outside this repo, so a sweep can't build them; Q: make it?; Rec: yes (90%); Tavern-Manager SERVER.md; asked 2026-12-12
   - A (Ricky, 2026-12-12): yes
   - Needs a session (2026-12-13): the Node 22 install and Tavern-Manager SERVER.md are on the server / another repo
@@ -60,6 +62,7 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (C261214) perf-etc: Reloading on the characters page or a sheet fetches the campaign lists twice (and the characters page fetches characters twice), side by side; Q: stop the second fetch?; Rec: no (60%); `app.js` start up (bshReady) and route
   - A (Ricky, 2026-12-14): Yes
 - [ ] (C261214) docs: [fact] The Dials tab moved from the Docs page to Sweeps/Trends (Tavern landing v14.1): "Docs page, Dials tab" -> "Sweeps/Trends page, Dials tab" (SWEEPS.md, Dials; SWEEP-DIALS.md, intro); Q: make it?; Rec: yes (90%); SWEEPS.md, SWEEP-DIALS.md
+  - A (Ricky, 2026-12-15): yes
 
 ## Watch (untested)
 _none_
