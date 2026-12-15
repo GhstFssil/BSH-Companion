@@ -3226,6 +3226,7 @@
     const o = { name: str(it.name, 100), qty: num(it.qty) === null ? 1 : num(it.qty), charges: null, desc: str(it.desc, 2000),
       wearable: !!it.wearable, weapon: !!it.weapon, magic: !!it.magic, buffs: cleanBuffs(it.buffs),
       weaponProps: it.weapon ? cleanWeapon(it.weaponProps) : {}, magicProps: cleanMagic(it.magic ? it.magicProps : {}) };
+    if (!it.weapon && num(it.weight) !== null) o.weight = Math.min(Math.max(num(it.weight), 0), 99999);   // what one weighs (a weapon's weight is in its properties)
     o.eqL = !!it.eqL; o.eqR = !!it.eqR; o.eqB = !!it.eqB;
     if (o.eqB) { o.eqL = false; o.eqR = false; }
     o.charges = o.magic && num(it.charges) !== null ? num(it.charges) : null; o.charges = clampCharges(Object.assign({}, o, { charges: o.charges }));
@@ -4619,7 +4620,7 @@
       cb.addEventListener('change', () => { it[k] = cb.checked; if (k === 'wearable' && !cb.checked) it.eqB = false; if (k === 'weapon') fixWeapon(it); touch(); rebuild('items'); });
       return h('label', { class: 'chk' }, cb, h('span', { text: label }));
     }));
-    const desc = h('div', { class: 'idesc' }, flags, wp, mg, acts, bf, give.el, field('Description', growArea('items.' + i + '.desc', 'Item description')));
+    const desc = h('div', { class: 'idesc' }, flags, wp, mg, acts, bf, give.el, it.weapon ? null : field('Weight', numIn('items.' + i + '.weight', 'Item weight (each)', '0')), field('Description', growArea('items.' + i + '.desc', 'Item description')));
     const setOpen = (open) => {
       if (open) cur.itemOpen.add(it); else cur.itemOpen.delete(it);
       card.classList.toggle('open', open); desc.hidden = !open;
