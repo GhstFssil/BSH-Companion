@@ -24,15 +24,6 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (C261204) backlog: Parked by Ricky 2026-11-29, listed for when they come back: ability and fighting-style automation (Keen +7 crit threshold, Defender D10, Scrapper/Janitor, Mobile, Lazy rest doubling, No Sell, Bat Out of Hell, Survivor), wound conditions and the Bodily Harm/Disaster rollers.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261213) backlog: SP costs (b2): an attack with an SP cost and too little SP gets the overspend check first, a pass goes on to the attack; tests/spend.js
-- [x] (C261213) backlog: SP costs (c): Movement and Half Movement cost 2 SP as well (with the overspend check); tests/spend.js, tests/roster.js
-- [x] (C261213) backlog: Critical Initiative: 5+ above the next highest gives +3 AP in round 1; tests/spend.js
-- [x] (C261214) backlog: SP costs (d): Jump (2 AP + 2 SP), Swim and Climb (2 AP + 4 SP) in the Actions list; tests/spend.js, tests/roster.js
-- [x] (C261214) backlog: Missing actions: Stand from Prone (3 AP), Draw/Swap Weapon (2 AP), Skill Check (3 AP); tests/roster.js
-- [x] (C261214) backlog: Missing actions: Improvised Weapon Attack (3 AP, BP+1D6); tests/spend.js, tests/roster.js
-- [x] (C261204) backlog: Exhaustion (a): EP left cuts the other Aggregate Stats 20/40/50%, multiplied with the token cut, EXHAUSTION roster tag; tests/bleed.js
-- [x] (C261204) backlog: Overencumbered (a): a Weight (each) field on items; tests/chars.js
-- [x] (C261213) backlog: Overspend check: a failed check spends the action's AP too; tests/spend.js
 
 ## Nightly Sweep Questions
 - [ ] (R261201) backlog: Dev requests page on the main menu (Ricky 2026-12-13: the account name is the author; a type menu Bug Fix / Quality / Feature / Other; a text field; any account sees the list and deletes its own entries; devs delete any, mark queued or complete); the app has no dev accounts; Q: how does the app know who is a dev?; Rec: a `is_dev` flag on profiles that you set in the Supabase SQL editor (a database change, campaigns.sql re-run) (65%); app.js main menu, supabase/schema.sql profiles; asked 2026-12-15
