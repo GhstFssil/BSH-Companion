@@ -1,11 +1,11 @@
 # Handoff
-Last updated 2026-12-13 23:45 (docs: Ricky's answers to the docs benchmark applied).
+Last updated 2026-12-14 12:06 (docs: the backlog sweep's new order; other sweeps' entries left to them).
 
 ## Goal
 BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Served from `main` by the home server through the Cloudflare Tunnel (https://bsh-companion.theunassumingtavern.dev).
 
 ## Done
-- Version 8.3 published 2026-12-13 (cache `bloodsoup-v70`) and 8.1 2026-12-12: `Nightly-backlog` and `Nightly-perf-etc` merged. Version 8 published 2026-12-12 (cache `bloodsoup-v68`): the service worker revalidates with the server so Safari shows new deploys. Version 7.3 published 2026-12-12 (cache `bloodsoup-v67`): `Nightly-backlog` and `Nightly-perf-etc` merged; `campaigns.sql` must be re-run (SP back to full at encounter end).
+- Version 8.3 published 2026-12-13 (cache `bloodsoup-v70`) and 8.1 2026-12-12: `Nightly-backlog` and `Nightly-perf-etc` merged. Version 8 published 2026-12-12 (cache `bloodsoup-v68`): the service worker revalidates with the server so Safari shows new deploys. Version 7.3 published 2026-12-12 (cache `bloodsoup-v67`): `Nightly-backlog` and `Nightly-perf-etc` merged; `campaigns.sql` must be re-run (SP back to full at encounter end). 2026-12-14 (Ricky): every sweep but the backlog tags its BACKLOG.md entries and completes its own and assigned ones first (SWEEPS.md, Your own entries first).
 - Version 7 published 2026-12-08 (cache `bloodsoup-v64`): Tavern server A4, "Tavern account" wording on log-in, create-account and forgot-password screens and in the guide; README note. BSH's project is now the Tavern project (Ricky ran `tavern-account.sql` and Lifebrained's tables there). No BSH database change: `campaigns.sql` need not be re-run for this.
 - Version 6.1 published 2026-12-08 (cache `bloodsoup-v63`): `Nightly-backlog` merged (nights 12-05 to 12-08; incl. d12 initiative per 0.3.1 in `campaigns.sql`). Ricky must re-run `campaigns.sql`.
 - Version 6 published 2026-12-04 (cache `bloodsoup-v62`; no database change, `campaigns.sql` need not be re-run). Only the rulebook changed.
