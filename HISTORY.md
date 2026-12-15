@@ -183,3 +183,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 05:12 | Nightly-backlog | Exhaustion (a): EP left at 75/50/25/0% of max cuts the other Aggregate Stats 20/40/50/50%, multiplied with the token cut; EXHAUSTION tag in the roster (tests/bleed.js)
 - 2026-12-15 05:25 | Nightly-backlog | Overencumbered (a): an item has a Weight (each) field (not weapons); not used yet (tests/chars.js)
 - 2026-12-15 05:35 | Nightly-backlog | Overspend check: a failed check spends the action's AP too (Ricky's answer) (tests/spend.js)
+- 2026-12-15 05:42 | Nightly-backlog | backlog: built Exhaustion (a), Overencumbered (a), Overspend AP on fail; report sweep-reports/2026-12-15-0500-backlog.md; 4 min, efficiency 70
