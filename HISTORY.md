@@ -212,3 +212,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 10:04 | Nightly-perf-etc | map viewer redraws tokens and panel only when tokens, characters or campaign changed (nodes per 20 s with 20 tokens: player 431 to 11, QM 990 to 0)
 - 2026-12-16 10:04 | Nightly-perf-etc | tests/perf.js: perf helper (two devices, N characters, counts requests and page nodes), named in SWEEP-PERF-ETC.md
 - 2026-12-16 10:04 | Nightly-perf-etc | Notes: typing is saved once a minute and when the app is hidden or closed, not per keystroke; guide updated
+- 2026-12-16 10:05 | Nightly-perf-etc | perf-etc: map redraw, perf test helper, notes saving (3 of your entries); slice 7 read; report sweep-reports/2026-12-16-1000-perf-etc.md; 6 min, efficiency 80
