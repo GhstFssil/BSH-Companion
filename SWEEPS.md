@@ -9,7 +9,7 @@ Each sweep takes a small, fixed share of the work every night, unattended, and s
 | The test suite | `tests` | `Nightly-tests` | `SWEEP-TESTS.md` | not scheduled: a backlog night with nothing to build becomes one; one test area, at most the `edits:tests` dial of tests changed |
 
 ## Dials
-`SWEEP-DIALS.md` holds the night's numbers (Ricky sets them on the Tavern landing's Docs page, Dials tab): read it from `main` with this file. Where these rules or a sweep file say "the `<name>` dial", use its value there. If the file or a value is missing, say so in the report and use the starting value in brackets.
+`SWEEP-DIALS.md` holds the night's numbers (Ricky sets them on the Tavern landing's Sweeps/Trends page, Dials tab): read it from `main` with this file. Where these rules or a sweep file say "the `<name>` dial", use its value there. If the file or a value is missing, say so in the report and use the starting value in brackets.
 - `backlog` (2): BACKLOG.md items a backlog night builds, at most.
 - `efficiency` (2): efficiency improvements each sweep proposes a night, at most (Time and efficiency).
 - `questions` (5): about how many questions for Ricky each sweep writes a night. A guide, not a limit (Ricky, 2026-12-12): under it, turn into questions more of the items you would otherwise skip or leave unclear, where his answer would move them on; over it is fine when each one is needed. Never invent one to reach the number.

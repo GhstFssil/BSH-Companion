@@ -1,6 +1,6 @@
 # Sweep dials
 
-The numbers the nightly sweeps work to (SWEEPS.md, Dials). Ricky sets them on the Tavern landing's Docs page, Dials tab (dev accounts), which saves this file on `main`. Editing it by hand works too: keep each line's form, `` - `name`: value: what it sets ``, with a whole number (`any` for an edits dial: no cap).
+The numbers the nightly sweeps work to (SWEEPS.md, Dials). Ricky sets them on the Tavern landing's Sweeps/Trends page, Dials tab (dev accounts), which saves this file on `main`. Editing it by hand works too: keep each line's form, `` - `name`: value: what it sets ``, with a whole number (`any` for an edits dial: no cap).
 
 - `backlog`: 3: BACKLOG.md items a backlog night builds, at most
 - `efficiency`: 1: efficiency improvements each sweep proposes a night, at most
