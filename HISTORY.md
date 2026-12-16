@@ -210,3 +210,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 08:57 | Nightly-backlog | correction: the 2026-12-16 08:45 backlog run took 12 min, not 14
 - 2026-12-16 09:15 | v8.5 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog; version 8.4 to 8.5; 4 parked BACKLOG entries deleted; SQL changed, re-run: supabase/campaigns.sql
 - 2026-12-16 10:04 | Nightly-perf-etc | map viewer redraws tokens and panel only when tokens, characters or campaign changed (nodes per 20 s with 20 tokens: player 431 to 11, QM 990 to 0)
+- 2026-12-16 10:04 | Nightly-perf-etc | tests/perf.js: perf helper (two devices, N characters, counts requests and page nodes), named in SWEEP-PERF-ETC.md
