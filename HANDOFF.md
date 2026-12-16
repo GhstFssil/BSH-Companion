@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-15 21:33 (server: Node 22 and Python markdown installed).
+Last updated 2026-12-15 22:00 (sweep rules: answered questions become Planned tasks).
 
 ## Goal
 BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Served from `main` by the home server through the Cloudflare Tunnel (https://bsh-companion.theunassumingtavern.dev).
