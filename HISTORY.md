@@ -201,3 +201,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 22:11 | main (docs) | CLAUDE.md: delete stale information when updating HANDOFF.md (Ricky)
 - 2026-12-15 22:17 | main (Docs page) | Dials: edits:perf-etc any to 3, questions 3 to 2 (Gh_stF_ssil)
 - 2026-12-15 22:17 | main (Docs page) | Dials: backlog 3 to 4 (Gh_stF_ssil)
+- 2026-12-16 08:57 | Nightly-backlog | backlog: roster.js checks, dev requests (database half), Exhaustion skill penalty and disadvantage; report sweep-reports/2026-12-16-0845-backlog.md; 14 min, efficiency 75

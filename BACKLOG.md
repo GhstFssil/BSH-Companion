@@ -3,11 +3,8 @@ Either of us adds items here (bugs, ideas, questions). Newest at the top of each
 Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C Claude, R Ricky), e.g. `(C261206)`.
 
 ## Bugs
-- [ ] (C261215) `tests/roster.js` fails 2 local checks since v8.4 (passes on v8.3): "HP edit sets damage so HP remaining = 5" (damage 9) and "sheet edit appears on the roster". Likely the new Exhaustion stat cut: the test then sets EP to 4, which lowers max HP. Not yet confirmed whether the test or the app is wrong.
 
 ## Ideas
-- [ ] (C261204, split 2026-12-15-0500-backlog) backlog: Exhaustion (b): Exhaustion 1/2/3 give a -2/-3/-5 penalty to the modifier of Skill Checks (all the places that add the WT -3).
-- [ ] (C261204, split 2026-12-15-0500-backlog) backlog: Exhaustion (c): Exhaustion 2 gives disadvantage on Skill Checks; 3 also on rolls to hit or defend.
 - [ ] (C261204, split 2026-12-15-0500-backlog) backlog: Exhaustion (d): Exhaustion 4 (0 EP) renders the character Unconscious (sleeps for a while; see the rules text).
 - [ ] (C261204, split 2026-12-15-0500-backlog) backlog: Overencumbered (b): an item given or copied from a compendium keeps its Weight (each) (gift SQL/backend field list; a database change if gifts store fields).
 - [ ] (C261204, split 2026-12-15-0500-backlog) backlog: Overencumbered (c): weight x quantity of carried items (not loot) plus weapon weights vs CC: RD halved, 10% at double CC, no Jump/Dodge; shown on the sheet.
@@ -24,30 +21,29 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (C261204) backlog: Out of combat: travel calculator (slowest RD x10 miles, 1 EP per RD-mile, double when overencumbered); ET rewards split evenly, rounded up; Spiritual Guidance buttons; reincarnation flow carrying Totem (with inherited) and Legacy bonuses.
 - [ ] (C261204) backlog: Parked by Ricky 2026-11-29, listed for when they come back: ability and fighting-style automation (Keen +7 crit threshold, Defender D10, Scrapper/Janitor, Mobile, Lazy rest doubling, No Sell, Bat Out of Hell, Survivor), wound conditions and the Bodily Harm/Disaster rollers.
 
+## Planned
+- [ ] (R261201, split 2026-12-16-0845-backlog) backlog: Dev requests (b): a page on the main menu for every account: the list, a type menu (Bug Fix / Quality / Feature / Other), a text field, delete your own; app.js (the data calls are built); answered 2026-12-15
+- [ ] (R261201, split 2026-12-16-0845-backlog) backlog: Dev requests (c): devs (the Tavern's is_dev) delete any entry and mark it queued or complete; app.js; answered 2026-12-15
+- [ ] (C261213) perf-etc: Map viewer: redraw tokens and the token panel only when the refetched characters or the campaign actually changed; app.js refreshMapTokens; answered 2026-12-13
+- [ ] (C261213) perf-etc: Efficiency: add a small reusable perf helper in tests/ (two devices, a campaign with N characters, counts requests and page nodes per poll); tests/ and SWEEP-PERF-ETC.md, The work; answered 2026-12-13
+- [ ] (C261213) perf-etc: Notes: save only once a minute, when the app is hidden, or when the tab is closed (not on every keystroke); app.js paintNotes / saveNotes; answered 2026-12-13
+- [ ] (C261214) backlog: Ambusher reroll (1 AP, round 1: another character rerolls initiative, the lower result stands): the app rolls their d12 plus Initiative Bonus, button only for characters with the Ambusher fighting style; app.js Actions list, needs a new database call; answered 2026-12-14
+- [ ] (C261214) backlog: Efficiency: tests/roster.js picks Actions buttons by name, not by position; tests/roster.js, the actions card checks; answered 2026-12-14
+- [ ] (C261214) perf-etc: Sheet: build an item's buttons and boxes only when the item is opened; app.js itemCard; answered 2026-12-14
+- [ ] (C261214) perf-etc: Reloading on the characters page or a sheet: stop the second fetch of the campaign lists (and of characters); app.js start up (bshReady) and route; answered 2026-12-14
+
 ## Built on Nightly-backlog (not yet published)
+- [x] (C261215) backlog: the two failing tests/roster.js checks (the test was wrong); tests/roster.js
+- [x] (R261201, split 2026-12-16-0845-backlog) backlog: Dev requests (a): table, access rules and backend calls (campaigns.sql re-run); tests/requests.js, tests/sql.mjs
+- [x] (C261204, split 2026-12-15-0500-backlog) backlog: Exhaustion (b): -2/-3/-5 on Skill Checks; tests/batch4.js
+- [x] (C261204, split 2026-12-15-0500-backlog) backlog: Exhaustion (c): disadvantage reminders on Skill Checks (2+) and on hit or defend rolls (3+); tests/batch4.js, tests/wa.js
 
 ## Nightly Sweep Questions
-- [ ] (R261201) backlog: Dev requests page on the main menu (Ricky 2026-12-13: the account name is the author; a type menu Bug Fix / Quality / Feature / Other; a text field; any account sees the list and deletes its own entries; devs delete any, mark queued or complete); Q: how does the app know who is a dev?; Rec: the Tavern's existing `rpc('is_dev')`, as the other apps use it (no new dev flag); only the requests table and its access rules are new (a database change, campaigns.sql re-run) (90%); app.js main menu, backend.js, supabase/campaigns.sql; asked 2026-12-15
-  - A (Ricky, 2026-12-15): This is referring to the tavern dev accounts. It's the same value across all apps.
-  - Clarified (Ricky, 2026-12-15): dev is already marked in Supabase (`tavern_roles`, read with `is_dev()`; BSH shares that project). Identify devs the same way the Tavern does; don't add a flag to profiles. No session needed.
-- [ ] (C261215) backlog: Exhaustion cuts every Aggregate Stat, but the levels are measured against max EP, itself a stat; built so EP is not cut (max EP stays the reference, no feedback loop); Q: is that right?; Rec: yes, leave EP uncut (70%); engine.js compute; asked 2026-12-15
-  - A (Ricky, 2026-12-15): yes, leave EP uncut
-- [ ] (C261213) perf-etc: Map viewer redraws every token and the token panel every ~6 s even when nothing changed (pictures set again, panel buttons lose focus); Q: redraw only when the refetched characters or the campaign actually changed?; Rec: yes (75%); app.js refreshMapTokens
-  - A (Ricky, 2026-12-13): yes
-- [ ] (C261213) perf-etc: Efficiency: add a small reusable perf helper in tests/ (two devices, a campaign with N characters, counts requests and page nodes per poll) so the perf sweep stops rewriting its measuring setup each night; Q: make it?; Rec: yes (60%); tests/ and SWEEP-PERF-ETC.md, The work
-  - A (Ricky, 2026-12-13): yes
-- [ ] (C261213) perf-etc: Notes save the whole notebook on every keystroke (~35 ms a key with 200 pages of 20 KB; nothing with a normal notebook); Q: save after a short pause instead (with a save when the app is hidden)? A tab closed in that pause could lose the last letters; Rec: no, leave it until a notebook gets that big (65%); app.js paintNotes / saveNotes
-  - A (Ricky, 2026-12-13): Only save once per minute, when the app is hidden, or when the tab is closed.
-- [ ] (C261214) backlog: Ambusher reroll (1 AP, round 1: another character rerolls initiative, the lower result stands); Q: should the app roll the other character's d12 itself (plus their Initiative Bonus), with the button shown only to characters who have the Ambusher fighting style?; Rec: yes, both (65%); app.js Actions list, needs a new database call; asked 2026-12-14
-  - A (Ricky, 2026-12-14): yes, both
-- [ ] (C261214) backlog: Efficiency: have tests/roster.js pick Actions buttons by name, not by position, so adding an action does not break unrelated checks; Q: make it?; Rec: yes (80%); tests/roster.js, the actions card checks; asked 2026-12-14
-  - A (Ricky, 2026-12-14): yes
-- [ ] (C261214) perf-etc: A sheet builds every item's buttons and boxes while the item is closed (2.2 s to open with 150 items in the test setup, ~0.6 s with 30; a real browser is faster); Q: build an item's details only when it is opened?; Rec: no, until a sheet feels slow (65%); `app.js` itemCard
-  - A (Ricky, 2026-12-14): Yes
-- [ ] (C261214) perf-etc: Reloading on the characters page or a sheet fetches the campaign lists twice (and the characters page fetches characters twice), side by side; Q: stop the second fetch?; Rec: no (60%); `app.js` start up (bshReady) and route
-  - A (Ricky, 2026-12-14): Yes
 - [ ] (C261215) docs: [fact] HANDOFF.md misses version 8.4: at the end of the first Done bullet add "2026-12-15 11:36: version 8.4 published (cache `bloodsoup-v71`): `next`, `Nightly-backlog`, `Nightly-perf-etc` merged."; Next step 2 "cache `bloodsoup-v71`" -> "cache `bloodsoup-v72`" (v71 is live); keep it under 40 lines; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done, Next steps
   - A (Ricky, 2026-12-15): yes
+- [ ] (C261216) backlog: Exhaustion cuts max HP while damage stays, so a wounded character can drop to 0 HP and be marked dead just by losing EP; Q: is that right?; Rec: yes, keep it (55%); engine.js compute, diedFromHp; asked 2026-12-16
+- [ ] (C261216) backlog: Disadvantage from Exhaustion or Wound Tokens is only a "tap DIS" reminder; Q: should the app set DIS itself on those rolls?; Rec: no, keep the reminder (60%); app.js disLine, advStepper; asked 2026-12-16
+- [ ] (C261216) backlog: Efficiency: note in tests/README.md that a low EP is Exhaustion (it cuts max HP and can kill the test character), so tests keep EP full unless testing it; Q: make it?; Rec: yes (70%); tests/README.md, Notes; asked 2026-12-16
 
 ## Watch (untested)
 _none_
