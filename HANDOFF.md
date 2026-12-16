@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-15 18:48 (docs: sweep reports give weekly and five-hour usage).
+Last updated 2026-12-15 21:33 (server: Node 22 and Python markdown installed).
 
 ## Goal
 BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Served from `main` by the home server through the Cloudflare Tunnel (https://bsh-companion.theunassumingtavern.dev).
@@ -31,6 +31,7 @@ BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supaba
 2. Next whole publish is version 9, cache `bloodsoup-v71` (a `Nightly-*` merge to `main` alone adds one decimal).
 
 ## Gotchas
+- The server has Node 22 and Python `markdown` (2026-12-15), so tests and `build_guide.py` run directly. `roster.js` fails since v8.4 (BACKLOG, Bugs).
 - Edit `rules.js` with a script that json-decodes the `html` string, replaces exact text (assert each match count), and re-encodes with `json.dumps(ensure_ascii=True)`. Watch for inline tags (`<em>`) inside sentences. tests/rulesui.js checks the title.
 - `waitFor` in tests/h.js does not await async predicates (a Promise counts as true): use an `until` helper for server checks.
 - Under jsdom `FX_DELAY` is 0, so roster values change at once in tests.

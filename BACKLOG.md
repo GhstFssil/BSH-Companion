@@ -3,6 +3,7 @@ Either of us adds items here (bugs, ideas, questions). Newest at the top of each
 Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C Claude, R Ricky), e.g. `(C261206)`.
 
 ## Bugs
+- [ ] (C261215) `tests/roster.js` fails 2 local checks since v8.4 (passes on v8.3): "HP edit sets damage so HP remaining = 5" (damage 9) and "sheet edit appears on the roster". Likely the new Exhaustion stat cut: the test then sets EP to 4, which lowers max HP. Not yet confirmed whether the test or the app is wrong.
 
 ## Ideas
 - [ ] (C261204, split 2026-12-15-0500-backlog) backlog: Exhaustion (b): Exhaustion 1/2/3 give a -2/-3/-5 penalty to the modifier of Skill Checks (all the places that add the WT -3).
@@ -31,18 +32,10 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
   - Clarified (Ricky, 2026-12-15): dev is already marked in Supabase (`tavern_roles`, read with `is_dev()`; BSH shares that project). Identify devs the same way the Tavern does; don't add a flag to profiles. No session needed.
 - [ ] (C261215) backlog: Exhaustion cuts every Aggregate Stat, but the levels are measured against max EP, itself a stat; built so EP is not cut (max EP stays the reference, no feedback loop); Q: is that right?; Rec: yes, leave EP uncut (70%); engine.js compute; asked 2026-12-15
   - A (Ricky, 2026-12-15): yes, leave EP uncut
-- [ ] (C261212) backlog: Efficiency: install Node 22 on the server (the tests' jsdom/undici need it; Node 20 crashes every browser test); the tests/README.md note is built on Nightly-backlog, the server install and Tavern-Manager SERVER.md are outside this repo, so a sweep can't build them; Q: make it?; Rec: yes (90%); Tavern-Manager SERVER.md; asked 2026-12-12
-  - A (Ricky, 2026-12-12): yes
-  - Needs a session (2026-12-13): the Node 22 install and Tavern-Manager SERVER.md are on the server / another repo
-  - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
 - [ ] (C261213) perf-etc: Map viewer redraws every token and the token panel every ~6 s even when nothing changed (pictures set again, panel buttons lose focus); Q: redraw only when the refetched characters or the campaign actually changed?; Rec: yes (75%); app.js refreshMapTokens
   - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) perf-etc: Efficiency: add a small reusable perf helper in tests/ (two devices, a campaign with N characters, counts requests and page nodes per poll) so the perf sweep stops rewriting its measuring setup each night; Q: make it?; Rec: yes (60%); tests/ and SWEEP-PERF-ETC.md, The work
   - A (Ricky, 2026-12-13): yes
-- [ ] (C261213) backlog: Efficiency: install the Python markdown module on the server (tools/build_guide.py needs it; the sweep made a throwaway venv to rebuild guide.js); Q: make it?; Rec: yes (80%); Tavern-Manager SERVER.md, Sweeps; asked 2026-12-13
-  - A (Ricky, 2026-12-13): yes
-  - Needs a session (2026-12-13): it is a server install
-  - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
 - [ ] (C261213) perf-etc: Notes save the whole notebook on every keystroke (~35 ms a key with 200 pages of 20 KB; nothing with a normal notebook); Q: save after a short pause instead (with a save when the app is hidden)? A tab closed in that pause could lose the last letters; Rec: no, leave it until a notebook gets that big (65%); app.js paintNotes / saveNotes
   - A (Ricky, 2026-12-13): Only save once per minute, when the app is hidden, or when the tab is closed.
 - [ ] (C261214) backlog: Ambusher reroll (1 AP, round 1: another character rerolls initiative, the lower result stands); Q: should the app roll the other character's d12 itself (plus their Initiative Bonus), with the button shown only to characters who have the Ambusher fighting style?; Rec: yes, both (65%); app.js Actions list, needs a new database call; asked 2026-12-14
