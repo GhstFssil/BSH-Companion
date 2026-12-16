@@ -192,3 +192,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 18:48 | main (docs) | SWEEPS.md: every sweep report and message gives both usage readings, weekly and five-hour / 12 (Ricky)
 - 2026-12-15 20:00 | main (docs) | docs: applied Ricky's answers (2026-12-15 20:00): SWEEPS.md and SWEEP-DIALS.md say the Dials tab is on Sweeps/Trends
 - 2026-12-15 20:03 | main (docs) | docs: 1 question for Ricky in BACKLOG.md (HANDOFF.md behind a publish); benchmark 2026-12-15 20:00
+- 2026-12-15 21:03 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 1 answer (Gh_stF_ssil)
