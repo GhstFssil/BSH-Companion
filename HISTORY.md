@@ -193,3 +193,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 20:00 | main (docs) | docs: applied Ricky's answers (2026-12-15 20:00): SWEEPS.md and SWEEP-DIALS.md say the Dials tab is on Sweeps/Trends
 - 2026-12-15 20:03 | main (docs) | docs: 1 question for Ricky in BACKLOG.md (HANDOFF.md behind a publish); benchmark 2026-12-15 20:00
 - 2026-12-15 21:03 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 1 answer (Gh_stF_ssil)
+- 2026-12-15 21:23 | main (docs) | BACKLOG: Dev requests page entry says to use the Tavern's existing is_dev(), no new dev flag (Ricky).
