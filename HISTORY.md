@@ -179,9 +179,33 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-14 12:02 | main (docs) | sweep types on untagged BACKLOG.md entries (Ricky); SWEEPS.md, own entries first: the search finds split entries, Watch sections left alone
 - 2026-12-14 12:06 | main (docs) | backlog sweep: unassigned entries first, then its own oldest first; other sweeps' entries left to them (Ricky)
 - 2026-12-14 23:49 | main (docs) | docs: 1 docs question(s) added to BACKLOG.md (2026-12-14 23:45 run)
+- 2026-12-15 05:42 | Nightly-backlog | backlog: built Exhaustion (a), Overencumbered (a), Overspend AP on fail; report sweep-reports/2026-12-15-0500-backlog.md; 4 min, efficiency 70
+- 2026-12-15 06:15 | Nightly-perf-etc | perf-etc: nothing built (slice 6, backend.js first half); report sweep-reports/2026-12-15-0615-perf-etc.md; 0 min, efficiency 90
+- 2026-12-15 09:14 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 3 answers (Gh_stF_ssil)
 - 2026-12-14 11:18 | Nightly-perf-etc | perf-etc: typing on a sheet writes only changed numbers, one duplicate helper removed; report sweep-reports/2026-12-14-1115-perf-etc.md; 4 min, efficiency 82
 - 2026-12-15 05:12 | Nightly-backlog | Exhaustion (a): EP left at 75/50/25/0% of max cuts the other Aggregate Stats 20/40/50/50%, multiplied with the token cut; EXHAUSTION tag in the roster (tests/bleed.js)
 - 2026-12-15 05:25 | Nightly-backlog | Overencumbered (a): an item has a Weight (each) field (not weapons); not used yet (tests/chars.js)
 - 2026-12-15 05:35 | Nightly-backlog | Overspend check: a failed check spends the action's AP too (Ricky's answer) (tests/spend.js)
 - 2026-12-15 05:42 | Nightly-backlog | backlog: built Exhaustion (a), Overencumbered (a), Overspend AP on fail; report sweep-reports/2026-12-15-0500-backlog.md; 4 min, efficiency 70
 - 2026-12-15 06:15 | Nightly-perf-etc | perf-etc: nothing built (slice 6, backend.js first half); report sweep-reports/2026-12-15-0615-perf-etc.md; 0 min, efficiency 90
+- 2026-12-15 11:36 | v8.4 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 8.3 to 8.4; 9 parked BACKLOG entries deleted; no SQL change
+- 2026-12-15 18:48 | main (docs) | SWEEPS.md: every sweep report and message gives both usage readings, weekly and five-hour / 12 (Ricky)
+- 2026-12-15 20:00 | main (docs) | docs: applied Ricky's answers (2026-12-15 20:00): SWEEPS.md and SWEEP-DIALS.md say the Dials tab is on Sweeps/Trends
+- 2026-12-15 20:03 | main (docs) | docs: 1 question for Ricky in BACKLOG.md (HANDOFF.md behind a publish); benchmark 2026-12-15 20:00
+- 2026-12-15 21:03 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 1 answer (Gh_stF_ssil)
+- 2026-12-15 21:23 | main (docs) | BACKLOG: Dev requests page entry says to use the Tavern's existing is_dev(), no new dev flag (Ricky).
+- 2026-12-15 21:33 | main (docs) | Node 22 and python3-markdown installed on the server; their BACKLOG entries removed; logged the roster.js failure since v8.4.
+- 2026-12-15 21:33 | main (docs) | HANDOFF back under 40 lines.
+- 2026-12-15 22:00 | main (docs) | sweep rules: the backlog sweep turns each answered question into an open task and moves it from the questions section to Planned (Ricky)
+- 2026-12-15 22:07 | main (docs) | rules (Ricky): sweeps also check Planned and Built before asking; the other-session check no longer goes by file age; docs benchmark applies recommended answers and no-branch questions go to BACKLOG.md where those rules apply
+- 2026-12-15 22:11 | main (docs) | CLAUDE.md: delete stale information when updating HANDOFF.md (Ricky)
+- 2026-12-15 22:17 | main (Docs page) | Dials: edits:perf-etc any to 3, questions 3 to 2 (Gh_stF_ssil)
+- 2026-12-15 22:17 | main (Docs page) | Dials: backlog 3 to 4 (Gh_stF_ssil)
+- 2026-12-16 08:57 | Nightly-backlog | backlog: roster.js checks, dev requests (database half), Exhaustion skill penalty and disadvantage; report sweep-reports/2026-12-16-0845-backlog.md; 14 min, efficiency 75
+- 2026-12-16 08:47 | Nightly-backlog | tests/roster.js: two checks failing since 8.4 fixed (the test left its character Exhausted, which cuts max HP); the app was not changed
+- 2026-12-16 08:49 | Nightly-backlog | Dev requests, database half: dev_requests table and backend calls (R261201, split: the screen comes later); campaigns.sql must be re-run when published
+- 2026-12-16 08:52 | Nightly-backlog | Exhaustion 1/2/3 take -2/-3/-5 off Skill Checks (BACKLOG, Exhaustion b)
+- 2026-12-16 08:56 | Nightly-backlog | Exhaustion 2 and 3: disadvantage reminders on Skill Checks and on rolls to hit or defend (BACKLOG, Exhaustion c)
+- 2026-12-16 08:57 | Nightly-backlog | backlog: roster.js checks, dev requests (database half), Exhaustion skill penalty and disadvantage; report sweep-reports/2026-12-16-0845-backlog.md; 14 min, efficiency 75
+- 2026-12-16 08:57 | Nightly-backlog | correction: the 2026-12-16 08:45 backlog run took 12 min, not 14
+- 2026-12-16 09:15 | v8.5 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog; version 8.4 to 8.5; 4 parked BACKLOG entries deleted; SQL changed, re-run: supabase/campaigns.sql

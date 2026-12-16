@@ -33,6 +33,10 @@
 - tests/bleed.js, Exhaustion levels at 75/50/25/0% of max EP, stat cut 20/40/50%, EP itself not cut, multiplies with the token cut (2026-12-15-0500-backlog)
 - tests/chars.js, an item has a Weight (each) field saved with the item (2026-12-15-0500-backlog)
 - tests/spend.js, a failed overspend check on Movement spends its 3 AP too (2026-12-15-0500-backlog)
+- tests/requests.js, dev requests data layer on both backends (2026-12-16-0845-backlog)
+- tests/sql.mjs, dev_requests access rules; the Tavern's is_dev() is kept (2026-12-16-0845-backlog)
+- tests/batch4.js, Exhaustion 1: -2 with the Wound Token -3; Exhaustion 2: disadvantage note and tag (2026-12-16-0845-backlog)
+- tests/wa.js, Exhaustion 3: disadvantage note on the attack card and the block prompt (2026-12-16-0845-backlog)
 
 ## Time and efficiency by nights
 - 2026-12-12-backlog: 33 min, efficiency 60
@@ -41,3 +45,4 @@
 - 2026-12-13-1615-backlog: 10 min, efficiency 80
 - 2026-12-14-1000-backlog: 8 min, efficiency 70
 - 2026-12-15-0500-backlog: 4 min, efficiency 70
+- 2026-12-16-0845-backlog: 12 min, efficiency 75

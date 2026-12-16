@@ -1991,3 +1991,36 @@ end;
 $$;
 revoke execute on function public.push_undo(uuid, uuid, text, uuid[]), public.undo_action(uuid, uuid), public.can_act_for(uuid, uuid) from public, anon;
 grant execute on function public.push_undo(uuid, uuid, text, uuid[]), public.undo_action(uuid, uuid), public.can_act_for(uuid, uuid) to authenticated;
+
+-- ================= Dev requests =================
+-- Any signed-in account sends requests and sees them all; it deletes its own. Devs delete any and mark them.
+-- Who is a dev is the Tavern's business (is_dev() and tavern_roles, from the Tavern's account script).
+-- On a project without it nobody is a dev. This never replaces the Tavern's own function.
+do $do$
+begin
+  if to_regprocedure('public.is_dev()') is null then
+    create function public.is_dev() returns boolean language sql stable as 'select false';
+  end if;
+end;
+$do$;
+
+create table if not exists public.dev_requests (
+  id         uuid primary key default gen_random_uuid(),
+  author     uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  kind       text not null check (kind in ('bug', 'quality', 'feature', 'other')),
+  body       text not null check (char_length(btrim(body)) between 1 and 2000),
+  status     text not null default 'open' check (status in ('open', 'queued', 'complete')),
+  created_at timestamptz not null default now()
+);
+alter table public.dev_requests enable row level security;
+drop policy if exists "requests readable" on public.dev_requests;
+create policy "requests readable" on public.dev_requests for select to authenticated using (true);
+drop policy if exists "requests sendable" on public.dev_requests;
+create policy "requests sendable" on public.dev_requests for insert to authenticated with check (author = auth.uid());
+drop policy if exists "requests deletable" on public.dev_requests;
+create policy "requests deletable" on public.dev_requests for delete to authenticated using (author = auth.uid() or public.is_dev());
+drop policy if exists "devs mark requests" on public.dev_requests;
+create policy "devs mark requests" on public.dev_requests for update to authenticated using (public.is_dev()) with check (public.is_dev());
+revoke all on public.dev_requests from anon, authenticated;
+grant select, delete on public.dev_requests to authenticated;
+grant insert (kind, body), update (status) on public.dev_requests to authenticated;

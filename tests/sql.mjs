@@ -16,6 +16,11 @@ await db.exec(`
   alter default privileges in schema public grant all on tables to postgres;
 `);
 const run = async (f) => { await db.exec(fs.readFileSync(dir + f, 'utf8')); };
+// the Tavern's is_dev() (its tavern_roles lives in another repo): campaigns.sql must keep it
+await db.exec(`
+  create table public.test_devs (id uuid primary key);
+  create function public.is_dev() returns boolean language sql stable security definer set search_path = public as 'select exists (select 1 from test_devs where id = auth.uid())';
+`);
 await run('schema.sql');
 await run('campaigns.sql');
 await run('campaigns.sql');    // must be safe to run twice
@@ -829,5 +834,22 @@ ok((await as('sam', `select count(*)::int c from campaign_members where campaign
   ok(err(await as('sam', `select undo_action($1,$2)`, [K, s1]), /Nothing to undo/), 'undo: nothing left after END TURN');
   await as('kim', `select end_encounter($1)`, [K]);
   ok((await db.query(`select count(*)::int n from encounter_undo where campaign_id=$1`, [K])).rows[0].n === 0, 'undo: ending the encounter clears every snapshot');
+}
+// ---- dev requests ----
+{
+  await db.query(`insert into test_devs values ($1)`, [ids.ricky]);
+  const send = (who, kind, body) => as(who, `insert into dev_requests (kind, body) values ($1, $2)`, [kind, body]);
+  const count = async () => (await db.query(`select count(*)::int c from dev_requests`)).rows[0].c;
+  ok(!(await send('sam', 'bug', 'It broke')).error && !(await send('sam', 'feature', 'A thing')).error, 'requests: an account can send them');
+  const rows = (await as('ava', `select id, author, status from dev_requests order by kind`)).rows;
+  ok(rows.length === 2 && rows.every((r) => r.author === ids.sam && r.status === 'open'), 'requests: any account sees them, author and open filled in');
+  ok(err(await send('ava', 'nope', 'x'), /check constraint/) && err(await send('ava', 'bug', '   '), /check constraint/), 'requests: a bad type or blank text is refused');
+  ok(err(await as('ava', `insert into dev_requests (author, kind, body) values ($1, 'bug', 'x')`, [ids.sam]), /permission denied/), 'requests: cannot send as someone else');
+  ok((await as('ava', `delete from dev_requests returning 1`)).rows.length === 0 && (await count()) === 2, 'requests: cannot delete another account\'s');
+  ok((await as('sam', `update dev_requests set status = 'complete' returning 1`)).rows.length === 0, 'requests: only a dev marks them');
+  ok((await as('ricky', `update dev_requests set status = 'queued' where id = $1 returning 1`, [rows[0].id])).rows.length === 1, 'requests: a dev marks one queued');
+  ok(err(await as('ricky', `update dev_requests set body = 'x'`), /permission denied/), 'requests: a dev cannot reword one');
+  ok((await as('sam', `delete from dev_requests where id = $1 returning 1`, [rows[1].id])).rows.length === 1, 'requests: the author deletes their own');
+  ok((await as('ricky', `delete from dev_requests where id = $1 returning 1`, [rows[0].id])).rows.length === 1 && (await count()) === 0, 'requests: a dev deletes any');
 }
 console.log(fails ? `${fails} FAILED of ${n}` : `ALL ${n} PASSED`); process.exit(fails ? 1 : 0);

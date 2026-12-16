@@ -183,7 +183,7 @@
   const authInputs = [loginUser, loginPass, createName, createUser, createEmail, createPass, forgotWho, resetPass, resetPass2];
 
   // The app's version. Changed only when Ricky says so (not automatically).
-  const APP_VERSION = '8.3';
+  const APP_VERSION = '8.5';
   $('appVersion').textContent = 'v' + APP_VERSION;
   let lastRoute = 'start', sheetBack = null;
 
@@ -1167,15 +1167,26 @@
   let skillChar = null;
   const skillAdv = advStepper();
   function skillRes() { return BSH.compute(skillChar); }
+  // What Wound Tokens and Exhaustion take off a Skill Check's modifier.
+  function checkPenalty(c) { return BSH.TOKENS.skillMod(tokenOf(c, 'wt')) + BSH.EXHAUSTION.skillMod(BSH.compute(c).exhaustion); }
+  // Disadvantage is the player's to apply (DIS): these say why. Exhaustion 2+ or 3+ Wound Tokens on Skill Checks, Exhaustion 3+ on hit and defend rolls.
+  function skillDisText(c) {
+    const wt = tokenOf(c, 'wt'), ex = BSH.compute(c).exhaustion;
+    const why = [BSH.TOKENS.skillDisadvantage(wt) ? wt + ' Wound Tokens' : '', BSH.EXHAUSTION.skillDisadvantage(ex) ? 'Exhaustion ' + ex : ''].filter(Boolean);
+    return why.length ? 'You have disadvantage on Skill Checks (' + why.join(' and ') + '): tap DIS before you roll.' : '';
+  }
+  const fightDisText = (c) => { const ex = BSH.compute(c).exhaustion; return BSH.EXHAUSTION.fightDisadvantage(ex) ? 'You have disadvantage on rolls to hit or defend (Exhaustion ' + ex + '): tap DIS before you roll.' : ''; };
+  const disLine = (text) => (text ? h('p', { class: 'note dis-note', text }) : null);
   function skillSync() {
-    const i = +$('skillSel').value, wt = tokenOf(skillChar, 'wt'), m = skillRes().skillMod[i] + BSH.TOKENS.skillMod(wt);
-    $('skillModText').textContent = BSH.SKILLS[i].name + ' modifier ' + signed(m) + (wt >= 2 ? ' (includes ' + BSH.TOKENS.skillMod(wt) + ' from ' + wt + ' Wound Tokens)' : '') + (BSH.TOKENS.skillDisadvantage(wt) ? '. You have disadvantage on Skill Checks (' + wt + ' Wound Tokens): tap DIS before you roll.' : '');
+    const i = +$('skillSel').value, wt = tokenOf(skillChar, 'wt'), res = skillRes(), m = res.skillMod[i] + checkPenalty(skillChar), ex = res.exhaustion;
+    const why = [wt >= 2 ? BSH.TOKENS.skillMod(wt) + ' from ' + wt + ' Wound Tokens' : '', ex ? BSH.EXHAUSTION.skillMod(ex) + ' from Exhaustion ' + ex : ''].filter(Boolean);
+    $('skillModText').textContent = BSH.SKILLS[i].name + ' modifier ' + signed(m) + (why.length ? ' (includes ' + why.join(' and ') + ')' : '') + (skillDisText(skillChar) ? '. ' + skillDisText(skillChar) : '');
     $('skillOut').textContent = ''; $('skillMsg').textContent = '';
   }
   async function skillRoll(die) {
     const advNote = skillAdv.take();
     if (die == null) { $('skillMsg').textContent = 'Enter the number on your d20 (1 to 20).'; return; }
-    const ch = skillChar, i = +$('skillSel').value, m = skillRes().skillMod[i] + BSH.TOKENS.skillMod(tokenOf(skillChar, 'wt'));
+    const ch = skillChar, i = +$('skillSel').value, m = skillRes().skillMod[i] + checkPenalty(ch);
     const r = await etRoll({ ch, title: BSH.SKILLS[i].name + ' check', sides: [20], typed: [die], labels: ['d20'], defensive: true });
     if (!r || skillChar !== ch) return;
     const g = r.groups[0], adj = g.natural === 1 ? -5 : g.natural === 20 ? 5 : 0, total = m + adj + g.total;
@@ -1185,7 +1196,7 @@
   function openSkillCheck(c) {
     skillChar = c;
     $('skillWho').textContent = c.info.name || 'Unnamed character';
-    const wtMod = BSH.TOKENS.skillMod(tokenOf(c, 'wt')), mods = skillRes().skillMod.map((x) => x + wtMod);
+    const off = checkPenalty(c), mods = skillRes().skillMod.map((x) => x + off);
     $('skillSel').replaceChildren(...BSH.SKILLS.map((s, i) => h('option', { value: String(i), text: s.name + '  ' + signed(mods[i]) })));
     $('skillDie').value = '';
     skillAdv.reset();
@@ -1309,7 +1320,7 @@
     if (bt) out.push('BT ' + bt + (f.incapacitated ? ' · INCAPACITATED' : f.stunned ? ' · STUNNED' : f.spDouble ? ' · SP COST x2' : ''));
     if (wt) out.push('WT ' + wt + (wt >= 3 ? ' · SKILL DISADV.' : wt >= 2 ? ' · SKILL ' + BSH.TOKENS.skillMod(wt) : ''));
     const ex = BSH.compute(c).exhaustion;
-    if (ex) out.push('EXHAUSTION ' + ex + (ex >= 4 ? ' · UNCONSCIOUS' : ''));
+    if (ex) out.push('EXHAUSTION ' + ex + (ex >= 4 ? ' · UNCONSCIOUS' : ' · SKILL ' + BSH.EXHAUSTION.skillMod(ex) + (BSH.EXHAUSTION.fightDisadvantage(ex) ? ' · DISADV.' : BSH.EXHAUSTION.skillDisadvantage(ex) ? ' · SKILL DISADV.' : '')));
     return out;
   }
   function restCard() {
@@ -1633,6 +1644,7 @@
         const inc = powerFrom(cr.pp, res.stat, rr.groups.map((x) => x.total)).total;
         finish(' + block (' + (advNote ? advNote + '; ' : '') + 'CR ' + cr.text + ': ' + rr.groups.map((x) => x.text).join(', ') + ' = ' + fmt(inc) + ', spent 2 AP) = DA ' + fmt(da + inc), da + inc);
       };
+      if (fightDisText(tc)) nodes.push(disLine(fightDisText(tc)));
       nodes.push(etStepper(tc), advB.el, h('button', { class: 'btn small', type: 'button', text: 'BLOCK / PARRY (ROLL CR)', onclick: () => { const n = advB.roll(sd); die.value = n; blk(n); } }), die,
         h('button', { class: 'btn small', type: 'button', text: 'BLOCK WITH MY ROLL', onclick: () => blk(die.value === '' ? NaN : Number(die.value)) }));
     }
@@ -1710,7 +1722,7 @@
     }
     const rollBtn = h('button', { class: 'btn small', type: 'button', text: 'ROLL D12', onclick: () => { const n = adv.roll(12); die.value = n; go(n); } });
     const goBtn = h('button', { class: 'btn small', type: 'button', text: 'ATTACK WITH MY ROLL', onclick: () => go(die.value === '' ? NaN : Number(die.value)) });
-    showActionCard(a.name, [h('span', { class: 'dline', text: 'Target' }), sel, hint, comboRow, etStepper(me), adv.el, rollBtn, die, goBtn, out].filter(Boolean), renderAndBack);
+    showActionCard(a.name, [h('span', { class: 'dline', text: 'Target' }), sel, hint, comboRow, disLine(fightDisText(me)), etStepper(me), adv.el, rollBtn, die, goBtn, out].filter(Boolean), renderAndBack);
   }
   // ----- Combo Attacks -----
   // The Leader declares a Finisher, picks a skill and rolls the Combo Check (d20 + that skill's modifier, ET allowed); that costs 3 AP.
@@ -1719,7 +1731,7 @@
     const g = actionEncounter(), me = actionCh();
     const others = state.campChars.filter((r) => !r.stub && r.ch.id !== me.id && g.encounter.initiatives && g.encounter.initiatives[r.ch.id]);
     const fin = h('select', { id: 'comboFinisher', 'aria-label': 'Finisher' }, others.map((r) => h('option', { value: r.ch.id, text: r.ch.info.name || 'Unnamed character' })));
-    const skill = h('select', { id: 'comboSkill', 'aria-label': 'Skill' }, BSH.COMBO.skills().map((n) => h('option', { value: n, text: n + '  ' + signed(BSH.compute(me).skillMod[BSH.SKILLS.findIndex((x) => x.name === n)]) })));
+    const skill = h('select', { id: 'comboSkill', 'aria-label': 'Skill' }, BSH.COMBO.skills().map((n) => h('option', { value: n, text: n + '  ' + signed(BSH.compute(me).skillMod[BSH.SKILLS.findIndex((x) => x.name === n)] + checkPenalty(me)) })));
     const die = h('input', { id: 'comboDie', type: 'number', inputmode: 'numeric', min: '1', max: '20', step: '1', placeholder: 'd20', 'aria-label': 'Your d20' });
     const out = h('p', { class: 'skill-out', id: 'comboOut', role: 'status' });
     const dream = hasAb(me, /^Making the Dream Work$/i);
@@ -1733,7 +1745,7 @@
       if (!(n >= 1 && n <= 20) || Math.floor(n) !== n) { out.textContent = 'Enter the number on your d20 (1 to 20).'; return; }
       const mc = actionCh(), f = others.find((r) => r.ch.id === fin.value);
       if (!f || !actionEncounter()) { out.textContent = 'Pick a Finisher.'; return; }
-      const res = BSH.compute(mc), i = BSH.SKILLS.findIndex((x) => x.name === skill.value), mod = res.skillMod[i] + BSH.TOKENS.skillMod(tokenOf(me, 'wt'));
+      const res = BSH.compute(mc), i = BSH.SKILLS.findIndex((x) => x.name === skill.value), mod = res.skillMod[i] + checkPenalty(me);
       const wantDream = !!(dreamBox && dreamBox.checked);
       let cost = BSH.COMBO.COST;
       if (wantDream && etHeld(mc) < 1) { out.textContent = 'You have no Explode Token to spend.'; return; }
@@ -1762,7 +1774,7 @@
       h('span', { class: 'dline', text: 'Skill (any of these)' }), skill,
       existing ? h('span', { class: 'dline dim', text: 'You already have a combo waiting; this replaces it.' }) : null,
       dream ? h('label', { class: 'dline' }, dreamBox, ' Making the Dream Work: spend 1 ET to cut the cost to 2 AP.') : null,
-      h('span', { class: 'dline dim', text: 'Cost: 3 AP (spent when you roll).' }), etStepper(me), rollBtn, die, goBtn, out].filter(Boolean), renderAndBack);
+      h('span', { class: 'dline dim', text: 'Cost: 3 AP (spent when you roll).' }), disLine(skillDisText(me)), etStepper(me), rollBtn, die, goBtn, out].filter(Boolean), renderAndBack);
   }
 
   // The Leader's half: the Finisher has started the combo; the Leader (their player, or the QM for an NPC) picks an attack and rolls.
@@ -1822,14 +1834,14 @@
       } catch (e) { out.textContent = e.message; } finally { busy = false; }
     }
     $('comboTitle').textContent = (lc.info.name || 'Your character') + ': roll your half of the combo';
-    $('comboBody').replaceChildren(
+    $('comboBody').replaceChildren(...[
       h('p', { class: 'enc-sub', text: fname + ' has started the Combo Attack (' + at.combo.skill + (at.combo.level ? ' CL ' + at.combo.level : '') + ') on ' + tname + '. Pick your attack and roll.' }),
-      sel, etStepper(lc), adv.el,
+      disLine(fightDisText(lc)), sel, etStepper(lc), adv.el,
       h('button', { class: 'btn small', type: 'button', text: 'ROLL D12', onclick: () => { const n = adv.roll(12); die.value = n; go(n); } }), die,
       h('button', { class: 'btn small', type: 'button', text: 'ATTACK WITH MY ROLL', onclick: () => go(die.value === '' ? NaN : Number(die.value)) }),
       h('button', { class: 'btn small', type: 'button', text: 'CALL OFF THE COMBO ATTACK', onclick: async () => {
         try { await backend.cancelComboAttack(g.id, at.id); closeComboLeader(); try { renderCampaignPage(); } catch (e) { /* page not open */ } } catch (e) { out.textContent = e.message; } } }),
-      out);
+      out].filter(Boolean));
     $('comboModal').hidden = false;
   }
   // Campaign page: combos waiting for their Finisher, and a combo attack stuck waiting for its Leader
@@ -1915,9 +1927,9 @@
   // or the action fails; SP goes to 0 either way. The cost is the one charged (doubled at 20+ BT).
   // onPass (attacks): a pass goes on to the action's own card instead of ending here.
   function overspendCard(a, amount, onPass) {
-    const c = actionCh(), cl = amount * 5, res = BSH.compute(c), wtMod = BSH.TOKENS.skillMod(tokenOf(c, 'wt'));
+    const c = actionCh(), cl = amount * 5, res = BSH.compute(c), off = checkPenalty(c);
     const idx = ['Athletics', 'Fitness', 'Courage'].map((n) => BSH.SKILLS.findIndex((x) => x.name === n));
-    const skill = h('select', { id: 'overSkill', 'aria-label': 'Skill' }, ...idx.map((i) => h('option', { value: String(i), text: BSH.SKILLS[i].name + '  ' + signed(res.skillMod[i] + wtMod) })));
+    const skill = h('select', { id: 'overSkill', 'aria-label': 'Skill' }, ...idx.map((i) => h('option', { value: String(i), text: BSH.SKILLS[i].name + '  ' + signed(res.skillMod[i] + off) })));
     const die = h('input', { id: 'overDie', type: 'number', inputmode: 'numeric', min: '1', max: '20', step: '1', placeholder: 'd20', 'aria-label': 'Your d20' });
     const out = h('p', { class: 'skill-out', id: 'overOut', role: 'status' }), adv = advStepper();
     let busy = false;
@@ -1929,7 +1941,7 @@
       if (!actionEncounter()) return;
       busy = true;
       try {
-        const i = +skill.value, mod = BSH.compute(mc).skillMod[i] + BSH.TOKENS.skillMod(tokenOf(mc, 'wt'));
+        const i = +skill.value, mod = BSH.compute(mc).skillMod[i] + checkPenalty(mc);
         const r = await etRoll({ ch: mc, title: BSH.SKILLS[i].name + ' check', sides: [20], typed: [n], labels: ['d20'], defensive: true });
         if (!r) return;
         const g = r.groups[0], nat = g.natural === 1 ? -5 : g.natural === 20 ? 5 : 0, total = mod + nat + g.total, pass = total >= cl;
@@ -1951,7 +1963,7 @@
     showActionCard(a.name, [
       h('span', { class: 'dline', text: 'Not enough SP: this costs ' + fmt(amount) + ' SP and you have ' + fmt(vitalNow(c, res, 'SP')) + ' left.' }),
       h('span', { class: 'dline', text: 'Make an Athletics, Fitness or Courage check, CL ' + fmt(cl) + ' (SP cost x5), or the action fails. Either way your SP goes to 0.' }),
-      skill, etStepper(c), adv.el, rollBtn, die, goBtn, out], showActionList);
+      disLine(skillDisText(c)), skill, etStepper(c), adv.el, rollBtn, die, goBtn, out].filter(Boolean), showActionList);
   }
   // Attack actions: the character's own attacks, then the attacks of weapons in hand, then a Load for each held weapon with a Load Cost.
   // An attack that needs loading shows LOAD FIRST (no button) until its weapon is loaded.

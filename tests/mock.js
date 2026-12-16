@@ -7,7 +7,7 @@ const isMobRow = (c) => !!(c && c.is_npc && c.data && c.data.info && (c.data.inf
 
 function createMock() {
   var mockOrder;
-  const db = { users: [], profiles: [], characters: [], compendiums: [], campaigns: [], members: [], gifts: [], events: [], maps: [], tokens: [], undo: {}, log: [], failSaves: false };
+  const db = { users: [], profiles: [], characters: [], compendiums: [], campaigns: [], members: [], gifts: [], requests: [], devs: new Set(), events: [], maps: [], tokens: [], undo: {}, log: [], failSaves: false };
   const dropUndo = (gid, actor) => { Object.keys(db.undo).forEach((k) => { if (k.startsWith(gid + ':') && (actor == null || k === gid + ':' + actor)) delete db.undo[k]; }); };   // END TURN / encounter end
   mockOrder = (g, rnd) => {
     const I = g.encounter.initiatives, R = rnd || g.encounter.round || 1, slots = {};
@@ -89,6 +89,26 @@ function createMock() {
           return send(204);
         }
         return send(403, { code: '42501', message: 'permission denied for table item_gifts' });
+      }
+      if (p === '/rest/v1/rpc/is_dev') return send(200, db.devs.has(me));
+      if (p === '/rest/v1/dev_requests') {   // RLS: all read; own rows deletable; devs delete any and set the status
+        if (!me) return send(401, { message: 'JWT required' });
+        const id = (url.searchParams.get('id') || '').replace(/^eq\./, ''), dev = db.devs.has(me);
+        if (req.method === 'GET') return send(200, db.requests.slice().reverse());
+        if (req.method === 'POST') {
+          db.requests.push({ id: crypto.randomUUID(), author: me, kind: body.kind, body: body.body, status: 'open', created_at: new Date().toISOString() });
+          return send(201);
+        }
+        if (req.method === 'DELETE') {
+          const hit = db.requests.filter((r) => r.id === id && (r.author === me || dev));
+          db.requests = db.requests.filter((r) => !hit.includes(r));
+          return send(200, hit.map((r) => ({ id: r.id })));
+        }
+        if (req.method === 'PATCH') {
+          const hit = db.requests.filter((r) => r.id === id && dev);
+          hit.forEach((r) => { r.status = body.status; });
+          return send(200, hit.map((r) => ({ id: r.id })));
+        }
       }
       if (/\/rest\/v1\/rpc\/(start_attack|resolve_attack|cancel_attack|set_combo|cancel_combo|combo_leader_attack|cancel_combo_attack)$/.test(p)) {
         if (!me) return send(401, { message: 'JWT required' });
@@ -632,7 +652,8 @@ function createMock() {
       if (p === '/rest/v1/profiles' && req.method === 'GET') {
         if (!me) return send(401, { message: 'JWT required' });
         const idp = url.searchParams.get('id');   // no id filter = all profiles (readable by every signed-in player)
-        const rows = db.profiles.filter((x) => !idp || x.id === idp.replace('eq.', '')).map(({ id, username, name }) => ({ id, username, name }));
+        const inList = idp && /^in\.\((.*)\)$/.exec(idp);
+        const rows = db.profiles.filter((x) => !idp || (inList ? inList[1].split(',').includes(x.id) : x.id === idp.replace('eq.', ''))).map(({ id, username, name }) => ({ id, username, name }));
         return (req.headers.accept || '').includes('pgrst.object') ? (rows[0] ? send(200, rows[0]) : send(406, { message: 'no rows' })) : send(200, rows);
       }
       if (p === '/rest/v1/compendiums') {   // RLS: owner, or a QM of a campaign using it, reads; only the owner writes
