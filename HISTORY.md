@@ -206,3 +206,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 08:52 | Nightly-backlog | Exhaustion 1/2/3 take -2/-3/-5 off Skill Checks (BACKLOG, Exhaustion b)
 - 2026-12-16 08:56 | Nightly-backlog | Exhaustion 2 and 3: disadvantage reminders on Skill Checks and on rolls to hit or defend (BACKLOG, Exhaustion c)
 - 2026-12-16 08:57 | Nightly-backlog | backlog: roster.js checks, dev requests (database half), Exhaustion skill penalty and disadvantage; report sweep-reports/2026-12-16-0845-backlog.md; 14 min, efficiency 75
+- 2026-12-16 08:57 | Nightly-backlog | correction: the 2026-12-16 08:45 backlog run took 12 min, not 14
