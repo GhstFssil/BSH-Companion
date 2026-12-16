@@ -52,6 +52,7 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
   - A (Ricky, 2026-12-14): Yes
 - [ ] (C261214) perf-etc: Reloading on the characters page or a sheet fetches the campaign lists twice (and the characters page fetches characters twice), side by side; Q: stop the second fetch?; Rec: no (60%); `app.js` start up (bshReady) and route
   - A (Ricky, 2026-12-14): Yes
+- [ ] (C261215) docs: [fact] HANDOFF.md misses version 8.4: at the end of the first Done bullet add "2026-12-15 11:36: version 8.4 published (cache `bloodsoup-v71`): `next`, `Nightly-backlog`, `Nightly-perf-etc` merged."; Next step 2 "cache `bloodsoup-v71`" -> "cache `bloodsoup-v72`" (v71 is live); keep it under 40 lines; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done, Next steps
 
 ## Watch (untested)
 _none_
