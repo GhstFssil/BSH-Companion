@@ -24,15 +24,15 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 ## Planned
 - [ ] (R261201, split 2026-12-16-0845-backlog) backlog: Dev requests (b): a page on the main menu for every account: the list, a type menu (Bug Fix / Quality / Feature / Other), a text field, delete your own; app.js (the data calls are built); answered 2026-12-15
 - [ ] (R261201, split 2026-12-16-0845-backlog) backlog: Dev requests (c): devs (the Tavern's is_dev) delete any entry and mark it queued or complete; app.js; answered 2026-12-15
-- [ ] (C261213) perf-etc: Map viewer: redraw tokens and the token panel only when the refetched characters or the campaign actually changed; app.js refreshMapTokens; answered 2026-12-13
-- [ ] (C261213) perf-etc: Efficiency: add a small reusable perf helper in tests/ (two devices, a campaign with N characters, counts requests and page nodes per poll); tests/ and SWEEP-PERF-ETC.md, The work; answered 2026-12-13
-- [ ] (C261213) perf-etc: Notes: save only once a minute, when the app is hidden, or when the tab is closed (not on every keystroke); app.js paintNotes / saveNotes; answered 2026-12-13
 - [ ] (C261214) backlog: Ambusher reroll (1 AP, round 1: another character rerolls initiative, the lower result stands): the app rolls their d12 plus Initiative Bonus, button only for characters with the Ambusher fighting style; app.js Actions list, needs a new database call; answered 2026-12-14
 - [ ] (C261214) backlog: Efficiency: tests/roster.js picks Actions buttons by name, not by position; tests/roster.js, the actions card checks; answered 2026-12-14
 - [ ] (C261214) perf-etc: Sheet: build an item's buttons and boxes only when the item is opened; app.js itemCard; answered 2026-12-14
 - [ ] (C261214) perf-etc: Reloading on the characters page or a sheet: stop the second fetch of the campaign lists (and of characters); app.js start up (bshReady) and route; answered 2026-12-14
 
 ## Built on Nightly-backlog (not yet published)
+- [x] (C261213) perf-etc: Map viewer: redraw tokens and the token panel only when the refetched characters or the campaign actually changed; app.js refreshMapTokens; answered 2026-12-13; on Nightly-perf-etc
+- [x] (C261213) perf-etc: Efficiency: add a small reusable perf helper in tests/ (two devices, a campaign with N characters, counts requests and page nodes per poll); tests/ and SWEEP-PERF-ETC.md, The work; answered 2026-12-13; on Nightly-perf-etc
+- [x] (C261213) perf-etc: Notes: save only once a minute, when the app is hidden, or when the tab is closed (not on every keystroke); app.js paintNotes / saveNotes; answered 2026-12-13; on Nightly-perf-etc
 
 ## Nightly Sweep Questions
 - [ ] (C261215) docs: [fact] HANDOFF.md misses version 8.4: at the end of the first Done bullet add "2026-12-15 11:36: version 8.4 published (cache `bloodsoup-v71`): `next`, `Nightly-backlog`, `Nightly-perf-etc` merged."; Next step 2 "cache `bloodsoup-v71`" -> "cache `bloodsoup-v72`" (v71 is live); keep it under 40 lines; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done, Next steps
@@ -40,6 +40,7 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (C261216) backlog: Exhaustion cuts max HP while damage stays, so a wounded character can drop to 0 HP and be marked dead just by losing EP; Q: is that right?; Rec: yes, keep it (55%); engine.js compute, diedFromHp; asked 2026-12-16
 - [ ] (C261216) backlog: Disadvantage from Exhaustion or Wound Tokens is only a "tap DIS" reminder; Q: should the app set DIS itself on those rolls?; Rec: no, keep the reminder (60%); app.js disLine, advStepper; asked 2026-12-16
 - [ ] (C261216) backlog: Efficiency: note in tests/README.md that a low EP is Exhaustion (it cuts max HP and can kill the test character), so tests keep EP full unless testing it; Q: make it?; Rec: yes (70%); tests/README.md, Notes; asked 2026-12-16
+- [ ] (C261216) perf-etc: Efficiency: when answered entries already use up the night's change limit, skip reading the slice and keep "Next slice" where it is; Q: make it?; Rec: yes (70%); SWEEP-PERF-ETC.md, State
 
 ## Watch (untested)
 _none_
