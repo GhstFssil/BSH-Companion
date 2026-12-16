@@ -118,6 +118,16 @@ async function scenario(label, makeAs) {
   ok(/\(no block\)/.test(S.$('atkOut').textContent) && /HIT/.test(S.$('atkOut').textContent) && ((await stored(bV, ava.id)).vitals.damage || 0) > dN, P('no block: damage lands: ' + S.$('atkOut').textContent));
   await kick(V); await kick(R); await wait(200);
   ok(V.$('defendModal').hidden && !R.$('noBlock'), P('prompt and banner gone'));
+  // Exhaustion 3: the attack card and the block prompt both say to roll with disadvantage
+  { const av = await stored(bV, ava.id), hurt = av.vitals.damage; av.vitals.damage = 0; av.vitals.epRemaining = 1; await bV.saveCharacter(av);
+    const tired = await stored(bS, sam.id); tired.vitals.epRemaining = 1; await bS.saveCharacter(tired); for (const A of [R, S, V]) await kick(A);
+    await startAtk(12);
+    ok(/disadvantage on rolls to hit or defend \(Exhaustion 3\): tap DIS/.test(S.$('actionDesc').textContent), P('attack card: Exhaustion 3 disadvantage'));
+    await kick(V); await until(() => !V.$('defendModal').hidden);
+    ok(/disadvantage on rolls to hit or defend \(Exhaustion 3\): tap DIS/.test(V.$('defendBody').textContent), P('block prompt: Exhaustion 3 disadvantage'));
+    V.click([...V.$('defendBody').querySelectorAll('button')].find((b) => /TAKE IT/.test(b.textContent))); await wait(500);
+    const back = await stored(bV, ava.id); back.vitals.damage = hurt; back.vitals.epRemaining = null; await bV.saveCharacter(back);
+    const me = await stored(bS, sam.id); me.vitals.epRemaining = null; await bS.saveCharacter(me); await bS.setVital(sam.id, 'apRemaining', 10); for (const A of [R, S, V]) await kick(A); }
   // a flat CR: no roll, the CR is added as it is (Rules 0.3.1)
   { const c = await stored(bV, ava.id); c.items = [{ name: 'Shield', qty: 1, eqL: true, weapon: true, weaponProps: { cr: '15' } }]; await bV.saveCharacter(c); }
   await bV.setVital(ava.id, 'apRemaining', 10);

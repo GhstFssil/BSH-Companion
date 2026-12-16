@@ -186,7 +186,9 @@
   const EXHAUSTION = {
     level(ep, max) { return !(max > 0) ? 0 : ep <= 0 ? 4 : ep <= max * 0.25 ? 3 : ep <= max * 0.5 ? 2 : ep <= max * 0.75 ? 1 : 0; },
     cut(level) { return [0, 0.2, 0.4, 0.5, 0.5][level] || 0; },
-    skillMod(level) { return [0, -2, -3, -5, -5][level] || 0; }
+    skillMod(level) { return [0, -2, -3, -5, -5][level] || 0; },
+    skillDisadvantage(level) { return level >= 2; },
+    fightDisadvantage(level) { return level >= 3; }
   };
 
   // ---- Bleed Tokens (BT) and Wound Tokens (WT) (rulebook: Conditions) ----
