@@ -197,3 +197,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 21:33 | main (docs) | Node 22 and python3-markdown installed on the server; their BACKLOG entries removed; logged the roster.js failure since v8.4.
 - 2026-12-15 21:33 | main (docs) | HANDOFF back under 40 lines.
 - 2026-12-15 22:00 | main (docs) | sweep rules: the backlog sweep turns each answered question into an open task and moves it from the questions section to Planned (Ricky)
+- 2026-12-15 22:07 | main (docs) | rules (Ricky): sweeps also check Planned and Built before asking; the other-session check no longer goes by file age; docs benchmark applies recommended answers and no-branch questions go to BACKLOG.md where those rules apply
