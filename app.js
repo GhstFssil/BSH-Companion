@@ -466,8 +466,8 @@
       if (pending && !saveTimer) saveTimer = setTimeout(flushSave, 300);
     }
   }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
-  window.addEventListener('pagehide', () => { flushSave(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { flushSave(); flushNotes(); } });
+  window.addEventListener('pagehide', () => { flushSave(); flushNotes(); });
   window.addEventListener('online', () => { flushSave(); });
 
   /* ================= Campaigns ================= */
@@ -3334,9 +3334,21 @@
     text: String(n.text == null ? '' : n.text).slice(0, 20000), campaign: typeof n.campaign === 'string' ? n.campaign.slice(0, 64) : '',
     campaignName: String(n.campaignName == null ? '' : n.campaignName).slice(0, 60), updated: Number(n.updated) || Date.now() } : null;
   function loadNotes() {
+    flushNotes();
     try { const v = JSON.parse(localStorage.getItem(notesKey()) || '[]'); notes = Array.isArray(v) ? v.map(cleanNote).filter(Boolean).slice(0, 300) : []; } catch (e) { notes = []; }
   }
-  const saveNotes = () => { try { localStorage.setItem(notesKey(), JSON.stringify(notes)); return true; } catch (e) { return false; } };
+  // Typing is written once a minute, or as the app is hidden or closed, not on every keystroke. Anything else is written at once.
+  let notesDirty = null, notesTimer = 0;   // the storage key waiting to be written (kept, so a log out cannot redirect it)
+  function writeNotes(key) {
+    clearTimeout(notesTimer); notesTimer = 0;
+    try { localStorage.setItem(key, JSON.stringify(notes)); notesDirty = null; return true; } catch (e) { return false; }
+  }
+  const saveNotes = () => writeNotes(notesKey());
+  const savedText = (ok) => ok ? 'Saved on this device.' : 'Could not save: this browser is not allowing storage.';
+  function flushNotes() {
+    if (!notesDirty) return;
+    const ok = writeNotes(notesDirty), s = $('notesMsg'); if (s) s.textContent = savedText(ok);
+  }
   function renderNotes() {
     loadNotes();
     if (!notes.some((n) => n.id === noteId)) noteId = notes.length ? notes.slice().sort((a, b) => b.updated - a.updated)[0].id : null;
@@ -3374,15 +3386,16 @@
     $('notesFile').addEventListener('change', onNotesFile);
     if (!n) { $('notesDoc').append(h('p', { class: 'note', text: 'No pages yet. Tap NEW PAGE to start one.' })); return; }
     const camps = state.campaigns.filter((g) => myMembership(g));
-    const save = () => { n.updated = Date.now(); status.textContent = saveNotes() ? 'Saved on this device.' : 'Could not save: this browser is not allowing storage.'; };
+    const save = () => { n.updated = Date.now(); status.textContent = savedText(saveNotes()); };
+    const saveSoon = () => { n.updated = Date.now(); notesDirty = notesKey(); status.textContent = 'Not saved yet: saves within a minute.'; if (!notesTimer) notesTimer = setTimeout(flushNotes, 60000); };
     const title = h('input', { type: 'text', id: 'notesTitle', maxlength: '60', 'aria-label': 'Page title', placeholder: 'Page title' }); title.value = n.title;
-    title.addEventListener('input', () => { n.title = title.value; const o = sel.options[sel.selectedIndex]; if (o) o.textContent = (n.title || 'Untitled page') + (n.campaignName ? '  (' + n.campaignName + ')' : ''); save(); });
+    title.addEventListener('input', () => { n.title = title.value; const o = sel.options[sel.selectedIndex]; if (o) o.textContent = (n.title || 'Untitled page') + (n.campaignName ? '  (' + n.campaignName + ')' : ''); saveSoon(); });
     const camp = h('select', { id: 'notesCamp', 'aria-label': 'Campaign for this page' }, [h('option', { value: '', text: '(no campaign)' })]
       .concat(camps.map((g) => h('option', { value: g.id, text: g.name })), n.campaign && !camps.some((g) => g.id === n.campaign) ? [h('option', { value: n.campaign, text: n.campaignName || 'Another campaign' })] : []));
     camp.value = n.campaign;
     camp.addEventListener('change', () => { n.campaign = camp.value; const g = camps.find((x) => x.id === camp.value); n.campaignName = g ? g.name : (camp.value ? n.campaignName : ''); save(); paintNotes('Saved on this device.'); });
     const text = h('textarea', { id: 'notesText', 'aria-label': 'Notes', maxlength: '20000', placeholder: 'Write here...' }); text.value = n.text;
-    text.addEventListener('input', () => { n.text = text.value; save(); });
+    text.addEventListener('input', () => { n.text = text.value; saveSoon(); });
     $('notesDoc').append(h('label', { class: 'fld' }, h('span', { class: 'lbl', text: 'Title' }), title), h('label', { class: 'fld' }, h('span', { class: 'lbl', text: 'Campaign (optional)' }), camp),
       h('label', { class: 'fld' }, h('span', { class: 'lbl', text: 'Notes' }), text),
       confirmButton('DELETE PAGE', 'TAP AGAIN TO DELETE', () => { notes = notes.filter((x) => x.id !== n.id); noteId = null; saveNotes(); renderNotes(); $('notesMsg').textContent = 'Page deleted.'; }));
