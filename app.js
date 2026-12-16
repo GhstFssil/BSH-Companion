@@ -2918,7 +2918,7 @@
   /* ----- tokens on the encounter map ----- */
   // A token is a coloured circle with the character's initiative number, or the character's own token picture. It sits on one grid
   // square. Players move their own characters' tokens, the QM moves anyone's. Tap a token to see its name for 3 seconds.
-  let mapTokens = [], mapChars = [], mapSel = null, mapNameShown = null, mapTokSig = '', mapCharsAt = 0, mapCur = null, mapStageEl = null, mapDrag = null, mapTokBusy = false;
+  let mapTokens = [], mapChars = [], mapSel = null, mapNameShown = null, mapTokSig = '', mapCharsSig = '', mapCharsAt = 0, mapCur = null, mapStageEl = null, mapDrag = null, mapTokBusy = false;
   const tokHue = (id) => { let x = 0; for (let i = 0; i < id.length; i++) x = (x * 31 + id.charCodeAt(i)) % 360; return x; };
   const tokChar = (id) => mapChars.find((r) => r.ch.id === id) || null;
   const tokName = (id) => { const r = tokChar(id); return r ? (r.ch.info.name || 'Unnamed character') : 'Someone'; };
@@ -2959,6 +2959,7 @@
     const t = mapTokens.find((x) => x.characterId === id);
     if (t && t.col === col && t.row === row) return;
     if (t) { t.col = col; t.row = row; } else mapTokens.push({ characterId: id, col, row });
+    mapTokSig = '';   // the screen now differs from what the server last sent: redraw from the next fetch, even an unchanged one
     renderTokens(g);
     try { await backend.setToken(id, col, row); } catch (e) { $('mapViewMsg').textContent = e.message; }
     await refreshMapTokens(true);
@@ -2978,7 +2979,7 @@
       el.addEventListener('click', () => {
         if (el.dataset.dragged) { delete el.dataset.dragged; return; }
         mapSel = id; mapNameShown = { id, until: Date.now() + 3000 };
-        setTimeout(() => { if (mapNameShown && mapNameShown.id === id && Date.now() >= mapNameShown.until) { mapNameShown = null; renderTokens(g); } }, 3050);
+        setTimeout(() => { if (mapNameShown && mapNameShown.id === id && Date.now() >= mapNameShown.until) { mapNameShown = null; renderTokens(state.campaigns.find((x) => x.id === mapCid) || g); } }, 3050);
         renderTokens(g); renderTokenPanel(g);
       });
       if (movable) {
@@ -3025,7 +3026,7 @@
                 await backend.setToken(id, c, rr); mapTokens.push({ characterId: id, col: c, row: rr }); mapSel = id;
               }
             } catch (e) { $('mapViewMsg').textContent = e.message; }
-            renderTokens(g); renderTokenPanel(g); refreshMapTokens(true);
+            mapTokSig = ''; renderTokens(g); renderTokenPanel(g); refreshMapTokens(true);
           } }));
       })) : h('p', { class: 'note', text: 'You have no characters in this campaign to place.' }),
       sel ? h('div', { class: 'token-pad', id: 'tokenPad' }, h('span', { class: 'lbl', text: 'Move ' + tokName(sel.characterId) }),
@@ -3043,15 +3044,14 @@
     try {
       const cid = mapCid;
       const toks = await backend.listTokens(cid);
-      let rebuilt = false;
       if (force === 'chars' || Date.now() - mapCharsAt > 5000 || !mapChars.length) {
-        const rows = await backend.listCampaignCharacters(cid); rows.forEach((r) => { r.ch = normalizeChar(r.ch); });
-        mapChars = rows; mapCharsAt = Date.now(); rebuilt = true;
+        const rows = await backend.listCampaignCharacters(cid); mapCharsSig = JSON.stringify(rows); rows.forEach((r) => { r.ch = normalizeChar(r.ch); });
+        mapChars = rows; mapCharsAt = Date.now();
       }
       if ($('screen-mapview').hidden || mapCid !== cid || mapDrag) return;
-      const sig = JSON.stringify(toks) + (rebuilt ? 'c' + mapCharsAt : '');
-      mapTokens = toks;
-      if (sig !== mapTokSig || rebuilt) { mapTokSig = sig; renderTokens(g); renderTokenPanel(g); }
+      // redraw only when the tokens, the characters or the campaign differ from what is on screen (the buttons hold the drawn objects)
+      const sig = JSON.stringify(toks) + mapCharsSig + JSON.stringify(g);
+      if (sig !== mapTokSig) { mapTokSig = sig; mapTokens = toks; renderTokens(g); renderTokenPanel(g); }
     } catch (e) { /* try again next tick */ } finally { mapTokBusy = false; }
   }
   setInterval(() => { if (document.visibilityState === 'visible') refreshMapTokens(); }, 2000);
