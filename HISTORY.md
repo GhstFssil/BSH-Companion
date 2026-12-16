@@ -200,3 +200,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 22:07 | main (docs) | rules (Ricky): sweeps also check Planned and Built before asking; the other-session check no longer goes by file age; docs benchmark applies recommended answers and no-branch questions go to BACKLOG.md where those rules apply
 - 2026-12-15 22:11 | main (docs) | CLAUDE.md: delete stale information when updating HANDOFF.md (Ricky)
 - 2026-12-15 22:17 | main (Docs page) | Dials: edits:perf-etc any to 3, questions 3 to 2 (Gh_stF_ssil)
+- 2026-12-15 22:17 | main (Docs page) | Dials: backlog 3 to 4 (Gh_stF_ssil)
