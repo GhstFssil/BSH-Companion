@@ -4,6 +4,6 @@ The numbers the nightly sweeps work to (SWEEPS.md, Dials). Ricky sets them on th
 
 - `backlog`: 3: BACKLOG.md items a backlog night builds, at most
 - `efficiency`: 1: efficiency improvements each sweep proposes a night, at most
-- `questions`: 3: questions for Ricky each sweep writes a night, about (a guide, not a limit)
-- `edits:perf-etc`: any: changes the performance & etc. sweep makes a night, at most
+- `questions`: 2: questions for Ricky each sweep writes a night, about (a guide, not a limit)
+- `edits:perf-etc`: 3: changes the performance & etc. sweep makes a night, at most
 - `edits:tests`: 3: tests the test sweep changes a night, at most
