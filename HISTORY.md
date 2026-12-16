@@ -196,3 +196,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 21:23 | main (docs) | BACKLOG: Dev requests page entry says to use the Tavern's existing is_dev(), no new dev flag (Ricky).
 - 2026-12-15 21:33 | main (docs) | Node 22 and python3-markdown installed on the server; their BACKLOG entries removed; logged the roster.js failure since v8.4.
 - 2026-12-15 21:33 | main (docs) | HANDOFF back under 40 lines.
+- 2026-12-15 22:00 | main (docs) | sweep rules: the backlog sweep turns each answered question into an open task and moves it from the questions section to Planned (Ricky)
