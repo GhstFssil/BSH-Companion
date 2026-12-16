@@ -105,6 +105,16 @@ Ricky answers on the Tavern landing's Nightly Sweep Questions page (dev accounts
 ## The report and the message
 - The report (`sweep-reports/<night>.md`): the share, what you looked at, what you built (with its tests), what you removed or moved in BACKLOG.md and why, what you left for Ricky, any limit you hit, and any setup oddity (a merge that was skipped, a clone that was already there).
 - The message: your final message, and the same text through SendUserMessage if this session has it. Plain language for Ricky, no code or jargon, about 15 lines at most: which sweep, the date and branch, what you built (one line each, and whether a SQL file must be re-run when published), what you removed or moved and why, anything you could not finish or merge, then how long the night took, its efficiency score with the biggest waste, and the improvements it proposed ("Time and efficiency"). It asks Ricky nothing. The sweep file says how it ends.
+- **Usage** (Ricky, 2026-12-15): the report and the message each give both readings of what this session has used so far, on the line before Counts: the weekly limit's rise, and the five-hour window's rise with that divided by 12 (its share of the week). Print the line with this, using this run's own `.log` in `/srv/sweeps/logs/` (reading it and the script is allowed), and copy it exactly:
+  ```
+  python3 -B - /srv/sweeps/logs/<this run's log>.log <<'EOF'
+  import importlib.util, math, sys
+  s = importlib.util.spec_from_file_location('s', '/srv/www/tavern-manager/tools/sweep-stats.py'); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
+  w, f = m.week_readings(sys.argv[1]), m.week_readings(sys.argv[1], 'five_hour')
+  if w and f: print('Usage: weekly +%d%%, five-hour +%d%% (/12 = %.1f%% of the week)' % (m.rise(w), m.rise(f), math.ceil(m.rise(f) * 10 / m.FIVE_HOUR_PER_WEEK - 1e-9) / 10))
+  else: print('Usage: no reading in the session')
+  EOF
+  ```
 - **Counts** (Ricky, 2026-12-12; the docs benchmark reads them for the Trends page): the report and the message each end with one line, exactly `Counts: built N, added N, asked N, resolved N, own N` (0 where none). built: BACKLOG.md items built tonight (a part of a split counts as one). added: new BACKLOG.md entries that are not questions (a split adds its parts minus the entry it replaced). asked: new questions for Ricky in BACKLOG.md. resolved: entries closed with neither a build nor Ricky's answer: already done, a duplicate or out of date (the report says why), or a question the sweep settled itself and never added (a Rec taken as the answer after two asks is built, so it counts under built). own: changes made on the sweep's own that were never a BACKLOG.md entry (a test added or fixed, a speed-up, a doc fix), one per change the report lists.
 
 ## Merging (Ricky, or a session he asks)
