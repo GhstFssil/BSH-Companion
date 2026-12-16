@@ -111,7 +111,9 @@ Ricky answers on the Tavern landing's Nightly Sweep Questions page (dev accounts
   import importlib.util, math, sys
   s = importlib.util.spec_from_file_location('s', '/srv/www/tavern-manager/tools/sweep-stats.py'); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
   w, f = m.week_readings(sys.argv[1]), m.week_readings(sys.argv[1], 'five_hour')
-  if w and f: print('Usage: weekly +%d%%, five-hour +%d%% (/12 = %.1f%% of the week)' % (m.rise(w), m.rise(f), math.ceil(m.rise(f) * 10 / m.FIVE_HOUR_PER_WEEK - 1e-9) / 10))
+  c = getattr(m, 'run_credits', None) and m.run_credits(sys.argv[1])
+  if c: print("Usage: on credits; the cost is added at the top of this run's log message when it ends")
+  elif w and f: print('Usage: weekly +%d%%, five-hour +%d%% (/12 = %.1f%% of the week)' % (m.rise(w), m.rise(f), math.ceil(m.rise(f) * 10 / m.FIVE_HOUR_PER_WEEK - 1e-9) / 10))
   else: print('Usage: no reading in the session')
   EOF
   ```
