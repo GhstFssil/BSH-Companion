@@ -202,3 +202,9 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 22:17 | main (Docs page) | Dials: edits:perf-etc any to 3, questions 3 to 2 (Gh_stF_ssil)
 - 2026-12-15 22:17 | main (Docs page) | Dials: backlog 3 to 4 (Gh_stF_ssil)
 - 2026-12-16 08:57 | Nightly-backlog | backlog: roster.js checks, dev requests (database half), Exhaustion skill penalty and disadvantage; report sweep-reports/2026-12-16-0845-backlog.md; 14 min, efficiency 75
+- 2026-12-16 08:47 | Nightly-backlog | tests/roster.js: two checks failing since 8.4 fixed (the test left its character Exhausted, which cuts max HP); the app was not changed
+- 2026-12-16 08:49 | Nightly-backlog | Dev requests, database half: dev_requests table and backend calls (R261201, split: the screen comes later); campaigns.sql must be re-run when published
+- 2026-12-16 08:52 | Nightly-backlog | Exhaustion 1/2/3 take -2/-3/-5 off Skill Checks (BACKLOG, Exhaustion b)
+- 2026-12-16 08:56 | Nightly-backlog | Exhaustion 2 and 3: disadvantage reminders on Skill Checks and on rolls to hit or defend (BACKLOG, Exhaustion c)
+- 2026-12-16 08:57 | Nightly-backlog | backlog: roster.js checks, dev requests (database half), Exhaustion skill penalty and disadvantage; report sweep-reports/2026-12-16-0845-backlog.md; 14 min, efficiency 75
+- 2026-12-16 08:57 | Nightly-backlog | correction: the 2026-12-16 08:45 backlog run took 12 min, not 14

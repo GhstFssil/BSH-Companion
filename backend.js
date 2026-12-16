@@ -10,6 +10,7 @@
  *             removeMember(campaignId, userId), setQm(campaignId, userId, isQm), becomePlayer(campaignId), deleteCampaign(id)
  *             listCampaignCharacters(campaignId) -> [{ch, ownerId, owner, mine}], createNpc(campaignId, ch), setNpcVisible(charId, bool), setNpcSheetHidden(charId, bool), giveCharacter(charId, playerId), makeNpc(charId), unlinkNpc(charId), addNpcToCampaign(charId, campaignId), moveNpc(charId, campaignId), giveNpc(charId, playerId),
  *             giveItem(fromCharId|null, toCharId, {name,qty,charges,desc}), pendingGifts() -> [{id, characterId, fromName, item}], ackGifts(ids)
+ *             isDev(), listRequests() -> [{id, kind, text, status, author, mine, created}] (newest first), addRequest(kind, text), deleteRequest(id), setRequestStatus(id, status)
  *             startEncounter(campaignId), endEncounter(campaignId), setInitiative(campaignId, charId, die, ib),
  *             advanceTurn(campaignId, fromCharId), assignTurn(campaignId, charId),
  *             addEvent(campaignId, {name, total, oneTime, round}), setEventVisible(campaignId, eventId, visible), removeEvent(campaignId, eventId)
@@ -335,6 +336,39 @@
         if (error) throw friendly(error, 'Could not confirm the gifts.');
       },
 
+      /* ----- dev requests ----- */
+      // who is a dev is the Tavern's call (is_dev)
+      async isDev() {
+        const { data, error } = await sb.rpc('is_dev');
+        return !error && data === true;
+      },
+      async listRequests() {
+        const { data, error } = await sb.from('dev_requests').select('id,author,kind,body,status,created_at').order('created_at', { ascending: false });
+        if (error) throw friendly(error, 'Could not load the requests.');
+        const ids = [...new Set((data || []).map((r) => r.author))];
+        const who = {};
+        if (ids.length) {
+          const p = await sb.from('profiles').select('id,username').in('id', ids);
+          if (p.error) throw friendly(p.error, 'Could not load the requests.');
+          p.data.forEach((u) => { who[u.id] = u.username; });
+        }
+        return (data || []).map((r) => ({ id: r.id, kind: r.kind, text: r.body, status: r.status, author: who[r.author] || '?', mine: r.author === uid, created: r.created_at }));
+      },
+      async addRequest(kind, text) {
+        const { error } = await sb.from('dev_requests').insert(cleanRequest(kind, text));
+        if (error) throw friendly(error, 'Could not send the request.');
+      },
+      async deleteRequest(id) {
+        const { data, error } = await sb.from('dev_requests').delete().eq('id', id).select('id');
+        if (error) throw friendly(error, 'Could not delete the request.');
+        if (!data || !data.length) throw fail('You can only delete your own requests.');
+      },
+      async setRequestStatus(id, status) {
+        const { data, error } = await sb.from('dev_requests').update({ status: cleanRequestStatus(status) }).eq('id', id).select('id');
+        if (error) throw friendly(error, 'Could not mark the request.');
+        if (!data || !data.length) throw fail('Only a dev can mark a request.');
+      },
+
       async setNpcSheetHidden(characterId, hidden) {
         const { error } = await sb.rpc('set_npc_sheet_hidden', { p_character: characterId, p_hidden: !!hidden });
         if (error) throw friendly(error, 'Could not change the sheet visibility.');
@@ -609,6 +643,19 @@
     if (clean.length > 40) throw fail('Campaign names can be up to 40 characters.');
     return clean;
   }
+  // Dev requests: the types and states the database allows
+  const REQUEST_KINDS = ['bug', 'quality', 'feature', 'other'], REQUEST_STATES = ['open', 'queued', 'complete'];
+  function cleanRequest(kind, text) {
+    const t = String(text == null ? '' : text).trim();
+    if (REQUEST_KINDS.indexOf(kind) < 0) throw fail('Choose a type for the request.');
+    if (!t) throw fail('Write what the request is.');
+    if (t.length > 2000) throw fail('That request is too long (2000 letters at most).');
+    return { kind, body: t };
+  }
+  function cleanRequestStatus(status) {
+    if (REQUEST_STATES.indexOf(status) < 0) throw fail('That is not a request status.');
+    return status;
+  }
   // QMs first, then by username
   function sortMembers(list) {
     return list.slice().sort((a, b) =>
@@ -637,7 +684,7 @@
     }
 
     let uid = null;
-    const ACC = 'bsh.accounts', SES = 'bsh.session', UNDO = 'bsh.undo', GR = 'bsh.campaigns', COMP = 'bsh.compendiums', GIFTS = 'bsh.gifts', MAPS = 'bsh.maps', CH = (u) => 'bsh.chars.' + u;
+    const ACC = 'bsh.accounts', SES = 'bsh.session', UNDO = 'bsh.undo', GR = 'bsh.campaigns', COMP = 'bsh.compendiums', GIFTS = 'bsh.gifts', MAPS = 'bsh.maps', REQ = 'bsh.requests', CH = (u) => 'bsh.chars.' + u;
     const pub = (a) => ({ id: a.email, email: a.email, name: a.name, username: a.username });
 
     return {
@@ -899,6 +946,29 @@
       async ackGifts(ids) {
         const drop = new Set(ids || []), mine = new Set(rd(CH(uid), []).map((c) => c.id));
         wr(GIFTS, rd(GIFTS, []).filter((x) => !(drop.has(x.id) && mine.has(x.characterId))));
+      },
+
+      /* ----- dev requests ----- */
+      // preview accounts have no Tavern: an account is a dev only if marked so in this device's storage
+      async isDev() { return !!(rd(ACC, {})[uid] || {}).dev; },
+      async listRequests() {
+        const accounts = rd(ACC, {});
+        return rd(REQ, []).map((r) => ({ id: r.id, kind: r.kind, text: r.body, status: r.status, author: (accounts[r.author] || {}).username || '?', mine: r.author === uid, created: r.created }));
+      },
+      async addRequest(kind, text) {
+        const r = cleanRequest(kind, text);
+        wr(REQ, [{ id: newId(), author: uid, kind: r.kind, body: r.body, status: 'open', created: new Date().toISOString() }, ...rd(REQ, [])]);
+      },
+      async deleteRequest(id) {
+        const list = rd(REQ, []), r = list.find((x) => x.id === id);
+        if (!r || (r.author !== uid && !(await this.isDev()))) throw fail('You can only delete your own requests.');
+        wr(REQ, list.filter((x) => x.id !== id));
+      },
+      async setRequestStatus(id, status) {
+        const st = cleanRequestStatus(status), list = rd(REQ, []), r = list.find((x) => x.id === id);
+        if (!r || !(await this.isDev())) throw fail('Only a dev can mark a request.');
+        r.status = st;
+        wr(REQ, list);
       },
 
       async setNpcSheetHidden(characterId, hidden) {
