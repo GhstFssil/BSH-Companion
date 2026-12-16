@@ -33,10 +33,6 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (C261214) perf-etc: Reloading on the characters page or a sheet: stop the second fetch of the campaign lists (and of characters); app.js start up (bshReady) and route; answered 2026-12-14
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261215) backlog: the two failing tests/roster.js checks (the test was wrong); tests/roster.js
-- [x] (R261201, split 2026-12-16-0845-backlog) backlog: Dev requests (a): table, access rules and backend calls (campaigns.sql re-run); tests/requests.js, tests/sql.mjs
-- [x] (C261204, split 2026-12-15-0500-backlog) backlog: Exhaustion (b): -2/-3/-5 on Skill Checks; tests/batch4.js
-- [x] (C261204, split 2026-12-15-0500-backlog) backlog: Exhaustion (c): disadvantage reminders on Skill Checks (2+) and on hit or defend rolls (3+); tests/batch4.js, tests/wa.js
 
 ## Nightly Sweep Questions
 - [ ] (C261215) docs: [fact] HANDOFF.md misses version 8.4: at the end of the first Done bullet add "2026-12-15 11:36: version 8.4 published (cache `bloodsoup-v71`): `next`, `Nightly-backlog`, `Nightly-perf-etc` merged."; Next step 2 "cache `bloodsoup-v71`" -> "cache `bloodsoup-v72`" (v71 is live); keep it under 40 lines; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done, Next steps

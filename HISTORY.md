@@ -208,3 +208,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 08:56 | Nightly-backlog | Exhaustion 2 and 3: disadvantage reminders on Skill Checks and on rolls to hit or defend (BACKLOG, Exhaustion c)
 - 2026-12-16 08:57 | Nightly-backlog | backlog: roster.js checks, dev requests (database half), Exhaustion skill penalty and disadvantage; report sweep-reports/2026-12-16-0845-backlog.md; 14 min, efficiency 75
 - 2026-12-16 08:57 | Nightly-backlog | correction: the 2026-12-16 08:45 backlog run took 12 min, not 14
+- 2026-12-16 09:15 | v8.5 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog; version 8.4 to 8.5; 4 parked BACKLOG entries deleted; SQL changed, re-run: supabase/campaigns.sql
