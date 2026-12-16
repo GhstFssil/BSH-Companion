@@ -202,3 +202,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 22:17 | main (Docs page) | Dials: edits:perf-etc any to 3, questions 3 to 2 (Gh_stF_ssil)
 - 2026-12-15 22:17 | main (Docs page) | Dials: backlog 3 to 4 (Gh_stF_ssil)
 - 2026-12-16 08:47 | Nightly-backlog | tests/roster.js: two checks failing since 8.4 fixed (the test left its character Exhausted, which cuts max HP); the app was not changed
+- 2026-12-16 08:49 | Nightly-backlog | Dev requests, database half: dev_requests table and backend calls (R261201, split: the screen comes later); campaigns.sql must be re-run when published
