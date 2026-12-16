@@ -23,14 +23,15 @@ async function scenario(label, makeAs) {
   ok([...a.querySelectorAll('.vit b')].map((x) => x.textContent).join() === 'HP,AP,SP,EP,DMG/HEAL', P('HP, AP, SP, EP readouts plus DMG/HEAL'));
   ok(vit(a, 'HP').value === String(Math.round(tot[0] * 100) / 100) || !!vit(a, 'HP').value, P('HP shows current (full) value: ' + vit(a, 'HP').value));
   // own character: editable and saved to the sheet
-  ev(vit(a, 'HP'), '5'); ev(vit(a, 'AP'), '2'); ev(vit(a, 'SP'), '3'); ev(vit(a, 'EP'), '4');
-  ok(await until(async () => { const c = (await bS.listCharacters()).find((x) => x.id === alpha.id); return c.vitals.apRemaining === 2 && c.vitals.spRemaining === 3 && c.vitals.epRemaining === 4; }), P('AP/SP/EP saved to the character'));
+  const EP = String(tot[5] - 1); // nearly full: a low EP is Exhaustion, which cuts max HP
+  ev(vit(a, 'HP'), '5'); ev(vit(a, 'AP'), '2'); ev(vit(a, 'SP'), '3'); ev(vit(a, 'EP'), EP);
+  ok(await until(async () => { const c = (await bS.listCharacters()).find((x) => x.id === alpha.id); return c.vitals.apRemaining === 2 && c.vitals.spRemaining === 3 && c.vitals.epRemaining === Number(EP); }), P('AP/SP/EP saved to the character'));
   const st = (await bS.listCharacters()).find((x) => x.id === alpha.id);
   ok(Math.abs(S.w.BSH.compute(st).hpRemaining - 5) < 0.01, P('HP edit sets damage so HP remaining = 5 (damage ' + st.vitals.damage + ')'));
   // sheet shows them
   S.go('characters'); await wait(150); S.go('character-' + alpha.id); await wait(100); S.tab('stats'); await wait(30);
   const sh = (l) => [...S.d.querySelectorAll('#panel-stats input[aria-label]')].find((i) => i.getAttribute('aria-label') === l);
-  ok(sh('AP remaining') && sh('AP remaining').value === '2' && sh('SP remaining').value === '3' && sh('EP remaining').value === '4', P('sheet shows the same AP/SP/EP'));
+  ok(sh('AP remaining') && sh('AP remaining').value === '2' && sh('SP remaining').value === '3' && sh('EP remaining').value === EP, P('sheet shows the same AP/SP/EP'));
   // edit on sheet reflects on roster
   S.setv(sh('AP remaining'), '1'); await wait(700);
   S.go('campaign-' + G); await wait(200);
@@ -124,7 +125,7 @@ async function scenario(label, makeAs) {
     S.click(S.$('actionBack')); S.click(S.$('actionsList').querySelectorAll('button')[4]);
     // ---- Rest ----
     S.click(S.$('actionBack')); S.click(S.$('actionsClose'));
-    { const a2 = (await bS.listCharacters()).find((x) => x.id === alpha.id); a2.items = []; a2.vitals.damage = 10; a2.vitals.epRemaining = 5; await bS.saveCharacter(a2); }
+    { const a2 = (await bS.listCharacters()).find((x) => x.id === alpha.id); a2.items = []; a2.vitals.damage = 10; a2.vitals.epRemaining = S.w.BSH.compute(a2).stat[5] - 4; /* room for EP back, no Exhaustion */ await bS.saveCharacter(a2); }
     S.go('characters'); await wait(150); S.go('campaign-' + G); await wait(250);
     const openRest = () => { S.click([...rowOf(S, 'Alpha').querySelectorAll('button')].find((b) => b.textContent === 'ACTIONS')); S.click([...S.$('actionsList').querySelectorAll('button')].find((b) => b.textContent === 'Rest')); };
     openRest();
