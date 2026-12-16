@@ -74,7 +74,7 @@ async function scenario(label, makeAs) {
   ok((await row(bR, hero.id)).ch.vitals.bleeding === 1, P('a QM sets Bleeding on a player character'));
 
   // ----- 2 Wound Tokens: -3 on Skill Checks (Rules 0.3.1) -----
-  const h2 = (await row(bS, hero.id)).ch; h2.vitals = Object.assign({}, h2.vitals, { wt: 2 }); await bS.saveCharacter(h2);
+  const h2 = (await row(bS, hero.id)).ch; h2.vitals = Object.assign({}, h2.vitals, { wt: 2, epRemaining: null });   /* full EP: Wound Tokens alone */ await bS.saveCharacter(h2);
   S.go('home'); await wait(30); S.go('campaign-' + G); await wait(300);
   ok(/WT 2 · SKILL -3/.test(heroRow().textContent), P('2 WT tag reads SKILL -3: ' + (heroRow().textContent.match(/WT 2[^A-Z]*SKILL[^ ]* ?-?\d*/) || [''])[0]));
   S.click([...heroRow().querySelectorAll('button')].find((x) => x.textContent === 'SKILL CHECK')); await wait(50);
@@ -84,6 +84,18 @@ async function scenario(label, makeAs) {
   S.setv(S.$('skillDie'), '12'); S.click(S.$('skillSet')); await wait(30);
   ok(S.$('skillOut').textContent.endsWith('= ' + (12 + wmod)), P('roll total includes -3: ' + S.$('skillOut').textContent));
   S.click(S.$('skillClose')); await wait(20);
+
+  // ----- Exhaustion 1: -2 on Skill Checks, adding to the Wound Tokens (Rules 0.3.1) -----
+  const h3 = (await row(bS, hero.id)).ch; h3.vitals.epRemaining = Math.floor(S.w.BSH.compute(h3).stat[5] * 0.6); await bS.saveCharacter(h3);
+  S.go('home'); await wait(30); S.go('campaign-' + G); await wait(300);
+  ok(/EXHAUSTION 1 · SKILL -2/.test(heroRow().textContent), P('Exhaustion 1 tag reads SKILL -2'));
+  S.click([...heroRow().querySelectorAll('button')].find((x) => x.textContent === 'SKILL CHECK')); await wait(50);
+  S.setv(S.$('skillSel'), '4'); S.$('skillSel').dispatchEvent(new S.w.Event('change', { bubbles: true }));
+  ok(S.$('skillModText').textContent.includes('modifier ' + sgn(wmod - 2) + ' (includes -3 from 2 Wound Tokens and -2 from Exhaustion 1)'), P('skill popup applies -3 and -2: ' + S.$('skillModText').textContent));
+  S.setv(S.$('skillDie'), '12'); S.click(S.$('skillSet')); await wait(30);
+  ok(S.$('skillOut').textContent.endsWith('= ' + (12 + wmod - 2)), P('roll total includes both: ' + S.$('skillOut').textContent));
+  S.click(S.$('skillClose')); await wait(20);
+  h3.vitals.epRemaining = null; await bS.saveCharacter(h3);
 
   // ----- mobs and bosses (made from the compendium now; here made directly) -----
   for (const [nm, kind] of [['Orc 1', 'mob'], ['Orc 2', 'mob'], ['Orc Warlord', 'boss']]) {

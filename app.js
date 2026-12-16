@@ -1167,15 +1167,18 @@
   let skillChar = null;
   const skillAdv = advStepper();
   function skillRes() { return BSH.compute(skillChar); }
+  // What Wound Tokens and Exhaustion take off a Skill Check's modifier.
+  function checkPenalty(c) { return BSH.TOKENS.skillMod(tokenOf(c, 'wt')) + BSH.EXHAUSTION.skillMod(BSH.compute(c).exhaustion); }
   function skillSync() {
-    const i = +$('skillSel').value, wt = tokenOf(skillChar, 'wt'), m = skillRes().skillMod[i] + BSH.TOKENS.skillMod(wt);
-    $('skillModText').textContent = BSH.SKILLS[i].name + ' modifier ' + signed(m) + (wt >= 2 ? ' (includes ' + BSH.TOKENS.skillMod(wt) + ' from ' + wt + ' Wound Tokens)' : '') + (BSH.TOKENS.skillDisadvantage(wt) ? '. You have disadvantage on Skill Checks (' + wt + ' Wound Tokens): tap DIS before you roll.' : '');
+    const i = +$('skillSel').value, wt = tokenOf(skillChar, 'wt'), res = skillRes(), m = res.skillMod[i] + checkPenalty(skillChar), ex = res.exhaustion;
+    const why = [wt >= 2 ? BSH.TOKENS.skillMod(wt) + ' from ' + wt + ' Wound Tokens' : '', ex ? BSH.EXHAUSTION.skillMod(ex) + ' from Exhaustion ' + ex : ''].filter(Boolean);
+    $('skillModText').textContent = BSH.SKILLS[i].name + ' modifier ' + signed(m) + (why.length ? ' (includes ' + why.join(' and ') + ')' : '') + (BSH.TOKENS.skillDisadvantage(wt) ? '. You have disadvantage on Skill Checks (' + wt + ' Wound Tokens): tap DIS before you roll.' : '');
     $('skillOut').textContent = ''; $('skillMsg').textContent = '';
   }
   async function skillRoll(die) {
     const advNote = skillAdv.take();
     if (die == null) { $('skillMsg').textContent = 'Enter the number on your d20 (1 to 20).'; return; }
-    const ch = skillChar, i = +$('skillSel').value, m = skillRes().skillMod[i] + BSH.TOKENS.skillMod(tokenOf(skillChar, 'wt'));
+    const ch = skillChar, i = +$('skillSel').value, m = skillRes().skillMod[i] + checkPenalty(ch);
     const r = await etRoll({ ch, title: BSH.SKILLS[i].name + ' check', sides: [20], typed: [die], labels: ['d20'], defensive: true });
     if (!r || skillChar !== ch) return;
     const g = r.groups[0], adj = g.natural === 1 ? -5 : g.natural === 20 ? 5 : 0, total = m + adj + g.total;
@@ -1185,7 +1188,7 @@
   function openSkillCheck(c) {
     skillChar = c;
     $('skillWho').textContent = c.info.name || 'Unnamed character';
-    const wtMod = BSH.TOKENS.skillMod(tokenOf(c, 'wt')), mods = skillRes().skillMod.map((x) => x + wtMod);
+    const off = checkPenalty(c), mods = skillRes().skillMod.map((x) => x + off);
     $('skillSel').replaceChildren(...BSH.SKILLS.map((s, i) => h('option', { value: String(i), text: s.name + '  ' + signed(mods[i]) })));
     $('skillDie').value = '';
     skillAdv.reset();
@@ -1309,7 +1312,7 @@
     if (bt) out.push('BT ' + bt + (f.incapacitated ? ' · INCAPACITATED' : f.stunned ? ' · STUNNED' : f.spDouble ? ' · SP COST x2' : ''));
     if (wt) out.push('WT ' + wt + (wt >= 3 ? ' · SKILL DISADV.' : wt >= 2 ? ' · SKILL ' + BSH.TOKENS.skillMod(wt) : ''));
     const ex = BSH.compute(c).exhaustion;
-    if (ex) out.push('EXHAUSTION ' + ex + (ex >= 4 ? ' · UNCONSCIOUS' : ''));
+    if (ex) out.push('EXHAUSTION ' + ex + (ex >= 4 ? ' · UNCONSCIOUS' : ' · SKILL ' + BSH.EXHAUSTION.skillMod(ex)));
     return out;
   }
   function restCard() {
@@ -1719,7 +1722,7 @@
     const g = actionEncounter(), me = actionCh();
     const others = state.campChars.filter((r) => !r.stub && r.ch.id !== me.id && g.encounter.initiatives && g.encounter.initiatives[r.ch.id]);
     const fin = h('select', { id: 'comboFinisher', 'aria-label': 'Finisher' }, others.map((r) => h('option', { value: r.ch.id, text: r.ch.info.name || 'Unnamed character' })));
-    const skill = h('select', { id: 'comboSkill', 'aria-label': 'Skill' }, BSH.COMBO.skills().map((n) => h('option', { value: n, text: n + '  ' + signed(BSH.compute(me).skillMod[BSH.SKILLS.findIndex((x) => x.name === n)]) })));
+    const skill = h('select', { id: 'comboSkill', 'aria-label': 'Skill' }, BSH.COMBO.skills().map((n) => h('option', { value: n, text: n + '  ' + signed(BSH.compute(me).skillMod[BSH.SKILLS.findIndex((x) => x.name === n)] + checkPenalty(me)) })));
     const die = h('input', { id: 'comboDie', type: 'number', inputmode: 'numeric', min: '1', max: '20', step: '1', placeholder: 'd20', 'aria-label': 'Your d20' });
     const out = h('p', { class: 'skill-out', id: 'comboOut', role: 'status' });
     const dream = hasAb(me, /^Making the Dream Work$/i);
@@ -1733,7 +1736,7 @@
       if (!(n >= 1 && n <= 20) || Math.floor(n) !== n) { out.textContent = 'Enter the number on your d20 (1 to 20).'; return; }
       const mc = actionCh(), f = others.find((r) => r.ch.id === fin.value);
       if (!f || !actionEncounter()) { out.textContent = 'Pick a Finisher.'; return; }
-      const res = BSH.compute(mc), i = BSH.SKILLS.findIndex((x) => x.name === skill.value), mod = res.skillMod[i] + BSH.TOKENS.skillMod(tokenOf(me, 'wt'));
+      const res = BSH.compute(mc), i = BSH.SKILLS.findIndex((x) => x.name === skill.value), mod = res.skillMod[i] + checkPenalty(me);
       const wantDream = !!(dreamBox && dreamBox.checked);
       let cost = BSH.COMBO.COST;
       if (wantDream && etHeld(mc) < 1) { out.textContent = 'You have no Explode Token to spend.'; return; }
@@ -1915,9 +1918,9 @@
   // or the action fails; SP goes to 0 either way. The cost is the one charged (doubled at 20+ BT).
   // onPass (attacks): a pass goes on to the action's own card instead of ending here.
   function overspendCard(a, amount, onPass) {
-    const c = actionCh(), cl = amount * 5, res = BSH.compute(c), wtMod = BSH.TOKENS.skillMod(tokenOf(c, 'wt'));
+    const c = actionCh(), cl = amount * 5, res = BSH.compute(c), off = checkPenalty(c);
     const idx = ['Athletics', 'Fitness', 'Courage'].map((n) => BSH.SKILLS.findIndex((x) => x.name === n));
-    const skill = h('select', { id: 'overSkill', 'aria-label': 'Skill' }, ...idx.map((i) => h('option', { value: String(i), text: BSH.SKILLS[i].name + '  ' + signed(res.skillMod[i] + wtMod) })));
+    const skill = h('select', { id: 'overSkill', 'aria-label': 'Skill' }, ...idx.map((i) => h('option', { value: String(i), text: BSH.SKILLS[i].name + '  ' + signed(res.skillMod[i] + off) })));
     const die = h('input', { id: 'overDie', type: 'number', inputmode: 'numeric', min: '1', max: '20', step: '1', placeholder: 'd20', 'aria-label': 'Your d20' });
     const out = h('p', { class: 'skill-out', id: 'overOut', role: 'status' }), adv = advStepper();
     let busy = false;
@@ -1929,7 +1932,7 @@
       if (!actionEncounter()) return;
       busy = true;
       try {
-        const i = +skill.value, mod = BSH.compute(mc).skillMod[i] + BSH.TOKENS.skillMod(tokenOf(mc, 'wt'));
+        const i = +skill.value, mod = BSH.compute(mc).skillMod[i] + checkPenalty(mc);
         const r = await etRoll({ ch: mc, title: BSH.SKILLS[i].name + ' check', sides: [20], typed: [n], labels: ['d20'], defensive: true });
         if (!r) return;
         const g = r.groups[0], nat = g.natural === 1 ? -5 : g.natural === 20 ? 5 : 0, total = mod + nat + g.total, pass = total >= cl;
