@@ -38,9 +38,13 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (C261215) docs: [fact] HANDOFF.md misses version 8.4: at the end of the first Done bullet add "2026-12-15 11:36: version 8.4 published (cache `bloodsoup-v71`): `next`, `Nightly-backlog`, `Nightly-perf-etc` merged."; Next step 2 "cache `bloodsoup-v71`" -> "cache `bloodsoup-v72`" (v71 is live); keep it under 40 lines; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done, Next steps
   - A (Ricky, 2026-12-15): yes
 - [ ] (C261216) backlog: Exhaustion cuts max HP while damage stays, so a wounded character can drop to 0 HP and be marked dead just by losing EP; Q: is that right?; Rec: yes, keep it (55%); engine.js compute, diedFromHp; asked 2026-12-16
+  - A (Ricky, 2026-12-16): No, give HP lost by losing EP a floor of 1.
 - [ ] (C261216) backlog: Disadvantage from Exhaustion or Wound Tokens is only a "tap DIS" reminder; Q: should the app set DIS itself on those rolls?; Rec: no, keep the reminder (60%); app.js disLine, advStepper; asked 2026-12-16
+  - A (Ricky, 2026-12-16): Yes
 - [ ] (C261216) backlog: Efficiency: note in tests/README.md that a low EP is Exhaustion (it cuts max HP and can kill the test character), so tests keep EP full unless testing it; Q: make it?; Rec: yes (70%); tests/README.md, Notes; asked 2026-12-16
+  - A (Ricky, 2026-12-16): Yes, but the HP loss from exhaustion should have a floor of 1.
 - [ ] (C261216) perf-etc: Efficiency: when answered entries already use up the night's change limit, skip reading the slice and keep "Next slice" where it is; Q: make it?; Rec: yes (70%); SWEEP-PERF-ETC.md, State
+  - A (Ricky, 2026-12-16): Reading the next slice can be removed entirely
 
 ## Watch (untested)
 _none_
