@@ -219,3 +219,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 10:05 | Nightly-perf-etc | perf-etc: map redraw, perf test helper, notes saving (3 of your entries); slice 7 read; report sweep-reports/2026-12-16-1000-perf-etc.md; 6 min, efficiency 80
 - 2026-12-16 18:35 | v8.6 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-perf-etc; version 8.5 to 8.6; no SQL change
 - 2026-12-16 19:55 | main | docs: sweeps run no tests; the test watcher (tools/server/test-watcher in tavern-manager) runs them: SWEEPS.md Testing rules and The test watcher (Tests:/Fixes-test: lines), sweep files' test mentions (Ricky: watchdog plan step 2)
+- 2026-12-16 21:15 | main | docs: SWEEP-BACKLOG.md, a backlog night that built fewer items than the backlog dial goes on to other sweeps' tasks, not only after a night that built nothing (Ricky)

@@ -12,7 +12,7 @@ Read BACKLOG.md as it is on `main` (after step 1 the branch has the same copy). 
 
 **Whose entries.** Yours are those tagged `backlog`. An entry tagged with another sweep type is that sweep's (SWEEPS.md, Your own entries first): leave it, unless yours have run out (below). These of theirs also count as yours: `tests` entries (the test sweep has no slot of its own); a `docs` entry that changes more than `.md` files; one of another type that edits CLAUDE.md (an approved `Efficiency:` change); and any with a `Left for backlog` line under it.
 
-**When yours run out** (Ricky, 2026-12-16). If the pass has been through every unassigned entry and every entry of yours and built nothing, take the other sweeps' open tasks, oldest first, from the same sections and by the same rules (what is skipped, the steps below, the `backlog` dial). Build them on your branch; they keep their tag, in the "Built on Nightly-backlog" section too.
+**When yours run out** (Ricky, 2026-12-16; widened the same day: a night that built something goes on too). If the pass has been through every unassigned entry and every entry of yours and has built fewer than the `backlog` dial allows (nothing at all included), take the other sweeps' open tasks, oldest first, from the same sections and by the same rules (what is skipped, the steps below), until the dial is reached or none is left. Build them on your branch; they keep their tag, in the "Built on Nightly-backlog" section too. The report says how many of the night's items were its own and how many were other sweeps'.
 
 For each item, in order:
 1. **Already done** (the app and the rulebook already do it): remove it from BACKLOG.md and say what you checked in the report.
