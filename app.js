@@ -466,8 +466,8 @@
       if (pending && !saveTimer) saveTimer = setTimeout(flushSave, 300);
     }
   }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
-  window.addEventListener('pagehide', () => { flushSave(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { flushSave(); flushNotes(); } });
+  window.addEventListener('pagehide', () => { flushSave(); flushNotes(); });
   window.addEventListener('online', () => { flushSave(); });
 
   /* ================= Campaigns ================= */
@@ -2918,7 +2918,7 @@
   /* ----- tokens on the encounter map ----- */
   // A token is a coloured circle with the character's initiative number, or the character's own token picture. It sits on one grid
   // square. Players move their own characters' tokens, the QM moves anyone's. Tap a token to see its name for 3 seconds.
-  let mapTokens = [], mapChars = [], mapSel = null, mapNameShown = null, mapTokSig = '', mapCharsAt = 0, mapCur = null, mapStageEl = null, mapDrag = null, mapTokBusy = false;
+  let mapTokens = [], mapChars = [], mapSel = null, mapNameShown = null, mapTokSig = '', mapCharsSig = '', mapCharsAt = 0, mapCur = null, mapStageEl = null, mapDrag = null, mapTokBusy = false;
   const tokHue = (id) => { let x = 0; for (let i = 0; i < id.length; i++) x = (x * 31 + id.charCodeAt(i)) % 360; return x; };
   const tokChar = (id) => mapChars.find((r) => r.ch.id === id) || null;
   const tokName = (id) => { const r = tokChar(id); return r ? (r.ch.info.name || 'Unnamed character') : 'Someone'; };
@@ -2959,6 +2959,7 @@
     const t = mapTokens.find((x) => x.characterId === id);
     if (t && t.col === col && t.row === row) return;
     if (t) { t.col = col; t.row = row; } else mapTokens.push({ characterId: id, col, row });
+    mapTokSig = '';   // the screen now differs from what the server last sent: redraw from the next fetch, even an unchanged one
     renderTokens(g);
     try { await backend.setToken(id, col, row); } catch (e) { $('mapViewMsg').textContent = e.message; }
     await refreshMapTokens(true);
@@ -2978,7 +2979,7 @@
       el.addEventListener('click', () => {
         if (el.dataset.dragged) { delete el.dataset.dragged; return; }
         mapSel = id; mapNameShown = { id, until: Date.now() + 3000 };
-        setTimeout(() => { if (mapNameShown && mapNameShown.id === id && Date.now() >= mapNameShown.until) { mapNameShown = null; renderTokens(g); } }, 3050);
+        setTimeout(() => { if (mapNameShown && mapNameShown.id === id && Date.now() >= mapNameShown.until) { mapNameShown = null; renderTokens(state.campaigns.find((x) => x.id === mapCid) || g); } }, 3050);
         renderTokens(g); renderTokenPanel(g);
       });
       if (movable) {
@@ -3025,7 +3026,7 @@
                 await backend.setToken(id, c, rr); mapTokens.push({ characterId: id, col: c, row: rr }); mapSel = id;
               }
             } catch (e) { $('mapViewMsg').textContent = e.message; }
-            renderTokens(g); renderTokenPanel(g); refreshMapTokens(true);
+            mapTokSig = ''; renderTokens(g); renderTokenPanel(g); refreshMapTokens(true);
           } }));
       })) : h('p', { class: 'note', text: 'You have no characters in this campaign to place.' }),
       sel ? h('div', { class: 'token-pad', id: 'tokenPad' }, h('span', { class: 'lbl', text: 'Move ' + tokName(sel.characterId) }),
@@ -3043,15 +3044,14 @@
     try {
       const cid = mapCid;
       const toks = await backend.listTokens(cid);
-      let rebuilt = false;
       if (force === 'chars' || Date.now() - mapCharsAt > 5000 || !mapChars.length) {
-        const rows = await backend.listCampaignCharacters(cid); rows.forEach((r) => { r.ch = normalizeChar(r.ch); });
-        mapChars = rows; mapCharsAt = Date.now(); rebuilt = true;
+        const rows = await backend.listCampaignCharacters(cid); mapCharsSig = JSON.stringify(rows); rows.forEach((r) => { r.ch = normalizeChar(r.ch); });
+        mapChars = rows; mapCharsAt = Date.now();
       }
       if ($('screen-mapview').hidden || mapCid !== cid || mapDrag) return;
-      const sig = JSON.stringify(toks) + (rebuilt ? 'c' + mapCharsAt : '');
-      mapTokens = toks;
-      if (sig !== mapTokSig || rebuilt) { mapTokSig = sig; renderTokens(g); renderTokenPanel(g); }
+      // redraw only when the tokens, the characters or the campaign differ from what is on screen (the buttons hold the drawn objects)
+      const sig = JSON.stringify(toks) + mapCharsSig + JSON.stringify(g);
+      if (sig !== mapTokSig) { mapTokSig = sig; mapTokens = toks; renderTokens(g); renderTokenPanel(g); }
     } catch (e) { /* try again next tick */ } finally { mapTokBusy = false; }
   }
   setInterval(() => { if (document.visibilityState === 'visible') refreshMapTokens(); }, 2000);
@@ -3334,9 +3334,21 @@
     text: String(n.text == null ? '' : n.text).slice(0, 20000), campaign: typeof n.campaign === 'string' ? n.campaign.slice(0, 64) : '',
     campaignName: String(n.campaignName == null ? '' : n.campaignName).slice(0, 60), updated: Number(n.updated) || Date.now() } : null;
   function loadNotes() {
+    flushNotes();
     try { const v = JSON.parse(localStorage.getItem(notesKey()) || '[]'); notes = Array.isArray(v) ? v.map(cleanNote).filter(Boolean).slice(0, 300) : []; } catch (e) { notes = []; }
   }
-  const saveNotes = () => { try { localStorage.setItem(notesKey(), JSON.stringify(notes)); return true; } catch (e) { return false; } };
+  // Typing is written once a minute, or as the app is hidden or closed, not on every keystroke. Anything else is written at once.
+  let notesDirty = null, notesTimer = 0;   // the storage key waiting to be written (kept, so a log out cannot redirect it)
+  function writeNotes(key) {
+    clearTimeout(notesTimer); notesTimer = 0;
+    try { localStorage.setItem(key, JSON.stringify(notes)); notesDirty = null; return true; } catch (e) { return false; }
+  }
+  const saveNotes = () => writeNotes(notesKey());
+  const savedText = (ok) => ok ? 'Saved on this device.' : 'Could not save: this browser is not allowing storage.';
+  function flushNotes() {
+    if (!notesDirty) return;
+    const ok = writeNotes(notesDirty), s = $('notesMsg'); if (s) s.textContent = savedText(ok);
+  }
   function renderNotes() {
     loadNotes();
     if (!notes.some((n) => n.id === noteId)) noteId = notes.length ? notes.slice().sort((a, b) => b.updated - a.updated)[0].id : null;
@@ -3374,15 +3386,16 @@
     $('notesFile').addEventListener('change', onNotesFile);
     if (!n) { $('notesDoc').append(h('p', { class: 'note', text: 'No pages yet. Tap NEW PAGE to start one.' })); return; }
     const camps = state.campaigns.filter((g) => myMembership(g));
-    const save = () => { n.updated = Date.now(); status.textContent = saveNotes() ? 'Saved on this device.' : 'Could not save: this browser is not allowing storage.'; };
+    const save = () => { n.updated = Date.now(); status.textContent = savedText(saveNotes()); };
+    const saveSoon = () => { n.updated = Date.now(); notesDirty = notesKey(); status.textContent = 'Not saved yet: saves within a minute.'; if (!notesTimer) notesTimer = setTimeout(flushNotes, 60000); };
     const title = h('input', { type: 'text', id: 'notesTitle', maxlength: '60', 'aria-label': 'Page title', placeholder: 'Page title' }); title.value = n.title;
-    title.addEventListener('input', () => { n.title = title.value; const o = sel.options[sel.selectedIndex]; if (o) o.textContent = (n.title || 'Untitled page') + (n.campaignName ? '  (' + n.campaignName + ')' : ''); save(); });
+    title.addEventListener('input', () => { n.title = title.value; const o = sel.options[sel.selectedIndex]; if (o) o.textContent = (n.title || 'Untitled page') + (n.campaignName ? '  (' + n.campaignName + ')' : ''); saveSoon(); });
     const camp = h('select', { id: 'notesCamp', 'aria-label': 'Campaign for this page' }, [h('option', { value: '', text: '(no campaign)' })]
       .concat(camps.map((g) => h('option', { value: g.id, text: g.name })), n.campaign && !camps.some((g) => g.id === n.campaign) ? [h('option', { value: n.campaign, text: n.campaignName || 'Another campaign' })] : []));
     camp.value = n.campaign;
     camp.addEventListener('change', () => { n.campaign = camp.value; const g = camps.find((x) => x.id === camp.value); n.campaignName = g ? g.name : (camp.value ? n.campaignName : ''); save(); paintNotes('Saved on this device.'); });
     const text = h('textarea', { id: 'notesText', 'aria-label': 'Notes', maxlength: '20000', placeholder: 'Write here...' }); text.value = n.text;
-    text.addEventListener('input', () => { n.text = text.value; save(); });
+    text.addEventListener('input', () => { n.text = text.value; saveSoon(); });
     $('notesDoc').append(h('label', { class: 'fld' }, h('span', { class: 'lbl', text: 'Title' }), title), h('label', { class: 'fld' }, h('span', { class: 'lbl', text: 'Campaign (optional)' }), camp),
       h('label', { class: 'fld' }, h('span', { class: 'lbl', text: 'Notes' }), text),
       confirmButton('DELETE PAGE', 'TAP AGAIN TO DELETE', () => { notes = notes.filter((x) => x.id !== n.id); noteId = null; saveNotes(); renderNotes(); $('notesMsg').textContent = 'Page deleted.'; }));

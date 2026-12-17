@@ -6,7 +6,7 @@
 const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
-const skip = new Set(['h.js', 'mock.js', 'run-all.js']);
+const skip = new Set(['h.js', 'mock.js', 'perf.js', 'run-all.js']);
 const slow = new Set(['gifts.js', 'spawn.js']);
 const withSlow = process.argv.includes('--slow');
 const ji = process.argv.indexOf('--jobs');
