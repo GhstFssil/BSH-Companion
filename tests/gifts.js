@@ -205,6 +205,12 @@ async function scenario(label, makeAs) {
   await kick(S);
   ok(await until(async () => { const r = (await stored(S, beta)).items.find((x) => x.name === 'Ring'); return r && r.buffs.length === 1 && r.buffs[0].kind === 'talent' && r.buffs[0].amt === 2 && r.buffs[0].wear === true; }), P('item buffs arrive with a gift (invalid ones dropped)'));
 
+  // an item's Weight (each) travels with a gift; a bad one is dropped
+  await bR.giveItem(null, beta.id, { name: 'Anvil', qty: 1, weight: 12.5 });
+  await bR.giveItem(null, beta.id, { name: 'Feather', qty: 1, weight: -4 });
+  await kick(S);
+  ok(await until(async () => { const it = (await stored(S, beta)).items; const a = it.find((x) => x.name === 'Anvil'), f = it.find((x) => x.name === 'Feather'); return a && a.weight === 12.5 && f && f.weight === undefined; }), P('an item keeps its Weight (each) in a gift; a negative one is dropped'));
+
   // ---- the rules (API level) ----
   ok(await rejects(bS.giveItem(null, gamma.id, { name: 'Gold', qty: 5 }), /Only a QM/), P('API: a player cannot create items from nowhere'));
   ok(await rejects(bS.giveItem(alpha.id, npc.id, { name: 'Rope', qty: 1 }), /not in your campaign|NPC/), P('API: a player cannot give to a hidden NPC'));

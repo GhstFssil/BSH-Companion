@@ -9,7 +9,7 @@
  *             listCampaigns(), createCampaign(name) -> id, joinCampaign(id), leaveCampaign(id),
  *             removeMember(campaignId, userId), setQm(campaignId, userId, isQm), becomePlayer(campaignId), deleteCampaign(id)
  *             listCampaignCharacters(campaignId) -> [{ch, ownerId, owner, mine}], createNpc(campaignId, ch), setNpcVisible(charId, bool), setNpcSheetHidden(charId, bool), giveCharacter(charId, playerId), makeNpc(charId), unlinkNpc(charId), addNpcToCampaign(charId, campaignId), moveNpc(charId, campaignId), giveNpc(charId, playerId),
- *             giveItem(fromCharId|null, toCharId, {name,qty,charges,desc}), pendingGifts() -> [{id, characterId, fromName, item}], ackGifts(ids)
+ *             giveItem(fromCharId|null, toCharId, {name,qty,charges,desc,weight}), pendingGifts() -> [{id, characterId, fromName, item}], ackGifts(ids)
  *             isDev(), listRequests() -> [{id, kind, text, status, author, mine, created}] (newest first), addRequest(kind, text), deleteRequest(id), setRequestStatus(id, status)
  *             startEncounter(campaignId), endEncounter(campaignId), setInitiative(campaignId, charId, die, ib),
  *             advanceTurn(campaignId, fromCharId), assignTurn(campaignId, charId),
@@ -643,6 +643,8 @@
     if (clean.length > 40) throw fail('Campaign names can be up to 40 characters.');
     return clean;
   }
+  // A gifted item's Weight (each): a number from 0 to 99999, else none
+  const giftWeight = (w) => (/^[0-9]{1,5}(\.[0-9]+)?$/.test(String(w == null ? '' : w)) ? Number(w) : null);
   // Dev requests: the types and states the database allows
   const REQUEST_KINDS = ['bug', 'quality', 'feature', 'other'], REQUEST_STATES = ['open', 'queued', 'complete'];
   function cleanRequest(kind, text) {
@@ -934,6 +936,7 @@
                   magicProps: item.magicProps && typeof item.magicProps === 'object' ? item.magicProps : {},
                   buffs: Array.isArray(item.buffs) && item.buffs.length <= 30 ? item.buffs : [],
                   twoHanded: item.twoHanded === true, attacks: Array.isArray(item.attacks) && item.attacks.length <= 20 ? item.attacks : [],
+                  weight: giftWeight(item.weight),
                   cref: item.cref && typeof item.cref === 'object' && !Array.isArray(item.cref) && JSON.stringify(item.cref).length <= 200 ? item.cref : null } });
         wr(GIFTS, gifts);
       },

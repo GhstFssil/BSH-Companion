@@ -590,8 +590,34 @@
       <button class="btn" type="button" data-go="join-campaign"><span data-px="JOIN CAMPAIGN"></span></button>
       <button class="btn" type="button" data-go="guide"><span data-px="GUIDE"></span></button>
       <button class="btn" type="button" data-go="notes"><span data-px="NOTES"></span></button>
+      <button class="btn" type="button" data-go="requests"><span data-px="REQUESTS"></span></button>
       <button class="btn" type="button" data-go="options"><span data-px="OPTIONS"></span></button>
     </div>
+  </section>
+
+  <!-- REQUESTS: bugs, quality and feature requests for the devs -->
+  <section class="screen" id="screen-requests" hidden>
+    <button class="btn small corner left" type="button" data-go="home"><span class="px" data-px="< BACK"></span></button>
+    <h2 class="heading px" data-px="REQUESTS"></h2>
+    <form id="requestForm" autocomplete="off" novalidate>
+      <p class="note">Tell the devs about a bug, something to polish, or a feature you would like.</p>
+      <label class="field">
+        <span class="px" data-px="TYPE"></span>
+        <select id="requestKind" aria-label="Type of request">
+          <option value="bug">Bug Fix</option>
+          <option value="quality">Quality</option>
+          <option value="feature">Feature</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="px" data-px="REQUEST"></span>
+        <textarea id="requestText" maxlength="2000" aria-label="Request"></textarea>
+      </label>
+      <p class="msg" id="requestMsg" role="alert"></p>
+      <button class="btn" id="requestBtn" type="submit" disabled><span class="px" data-px="SEND"></span></button>
+    </form>
+    <div class="char-list" id="requestList"></div>
   </section>
 
   <!-- OPTIONS -->

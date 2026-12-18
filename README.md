@@ -34,7 +34,7 @@ See `ARCHITECTURE.md` for what each file does.
 - On each item (tap its line to open it): **-1 / +1** quantity, **LEFT HAND / RIGHT HAND** (one item per hand) and **BODY** for armor (only items ticked **Wearable**; any number at once; never in a hand and on the body together). Items can also be ticked **Weapon** and **Magic**; the Items tab shows what is in each hand and on the body, and **GIVE** to another character in the same campaign.
 - Giving takes the quantity off the giver and adds it to the receiver (same-name items stack). Giving the last one removes the item.
 - QMs get a **Give an item** form on the campaign page (any player character or NPC).
-- Gifts are delivered through the `item_gifts` table and `give_item` function in `supabase/campaigns.sql` (re-run that file once). The receiving device adds the item and confirms within a few seconds.
+- Gifts are delivered through the `item_gifts` table and `give_item` function in `supabase/campaigns.sql` (re-run that file once). The receiving device adds the item and confirms within a few seconds. A gifted item keeps its Weight (each) (`give_item` passes `weight`; re-run `supabase/campaigns.sql`).
 
 - **Item buffs:** each item has an ITEM BUFFS card: pick a talent or skill, enter an amount (negatives allowed), and tick Hold (in a hand) and/or Wear (on the body). Neither ticked = always active while carried. Active buffs are added to the skill math automatically.
 - **NPC sheets:** besides showing/hiding an NPC from the roster, a QM can HIDE SHEET: players see the name but cannot open the sheet (enforced in the database).
