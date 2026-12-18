@@ -223,3 +223,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 22:08 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 4 answers (Gh_stF_ssil)
 - 2026-12-17 18:10 | Nightly-backlog | Dev requests (b): REQUESTS page on the home menu (send, list, delete your own)
 - 2026-12-17 18:25 | Nightly-backlog | Dev requests (c): devs mark requests open/queued/complete and delete any, on the REQUESTS page
+- 2026-12-17 18:40 | Nightly-backlog | Overencumbered (b): a gifted item keeps its Weight (each); give_item passes weight (re-run campaigns.sql); a compendium copy already kept it

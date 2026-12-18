@@ -76,6 +76,7 @@ function createMock() {
           magicProps: it.magicProps && typeof it.magicProps === 'object' ? it.magicProps : {},
           buffs: Array.isArray(it.buffs) && it.buffs.length <= 30 ? it.buffs : [],
           cref: it.cref && typeof it.cref === 'object' && !Array.isArray(it.cref) && JSON.stringify(it.cref).length <= 200 ? it.cref : null,
+          weight: /^[0-9]{1,5}(\.[0-9]+)?$/.test(String(it.weight == null ? '' : it.weight)) ? Number(it.weight) : null,
           twoHanded: it.twoHanded === true || it.twoHanded === 'true', attacks: Array.isArray(it.attacks) && it.attacks.length <= 20 ? it.attacks : [] } });
         return send(204);
       }

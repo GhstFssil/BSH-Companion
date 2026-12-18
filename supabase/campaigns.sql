@@ -504,6 +504,7 @@ begin
           'weaponProps', case when jsonb_typeof(p_item->'weaponProps') = 'object' and length(p_item->>'weaponProps') <= 3000 then p_item->'weaponProps' else '{}'::jsonb end,
           'buffs',    case when jsonb_typeof(p_item->'buffs') = 'array' and jsonb_array_length(p_item->'buffs') <= 30 then p_item->'buffs' else '[]'::jsonb end,
           'twoHanded', coalesce(p_item->>'twoHanded', 'false') = 'true',
+          'weight',   case when coalesce(p_item->>'weight', '') ~ '^[0-9]{1,5}(\.[0-9]+)?$' then to_jsonb((p_item->>'weight')::numeric) else null end,
           'cref',     case when jsonb_typeof(p_item->'cref') = 'object' and length(p_item->>'cref') <= 200 then p_item->'cref' else null end,
           'attacks',  case when jsonb_typeof(p_item->'attacks') = 'array' and jsonb_array_length(p_item->'attacks') <= 20 and length(p_item->>'attacks') <= 8000 then p_item->'attacks' else '[]'::jsonb end));
 end;

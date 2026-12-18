@@ -772,6 +772,10 @@ ok((await as('sam', `select count(*)::int c from campaign_members where campaign
     && (await as('sam', `select item->'cref'->>'e' e from item_gifts where character_id=$1`, [pcS])).rows[0].e === 'a', 'give_item carries the compendium link (cref)');
   ok(!(await as('kim', `select give_item(null,$1,$2::jsonb)`, [pcS, JSON.stringify({ name: 'Rock', qty: 1, cref: 'x' })])).error
     && (await as('sam', `select item->'cref' c from item_gifts where character_id=$1 and item->>'name'='Rock'`, [pcS])).rows[0].c === null, 'give_item drops a bad cref');
+  ok(!(await as('kim', `select give_item(null,$1,$2::jsonb)`, [pcS, JSON.stringify({ name: 'Anvil', qty: 1, weight: 12.5 })])).error
+    && (await as('sam', `select (item->>'weight')::numeric w from item_gifts where character_id=$1 and item->>'name'='Anvil'`, [pcS])).rows[0].w == 12.5, 'give_item carries the item weight');
+  ok(!(await as('kim', `select give_item(null,$1,$2::jsonb)`, [pcS, JSON.stringify({ name: 'Feather', qty: 1, weight: '-3' })])).error
+    && (await as('sam', `select item->'weight' w from item_gifts where character_id=$1 and item->>'name'='Feather'`, [pcS])).rows[0].w === null, 'give_item drops a bad weight');
   ok(!(await as('kim', `select set_campaign_compendium($1,null)`, [K])).error && (await as('ava', `select id from compendiums where id=$1`, [B])).rows.length === 0, 'compendium: detaching ends the co-QM read');
   await as('kim', `select set_campaign_compendium($1,$2)`, [K, B]);
   ok(!(await as('kim', `delete from compendiums where id=$1`, [B])).error && (await as('kim', `select compendium_id from campaigns where id=$1`, [K])).rows[0].compendium_id === null, 'compendium: deleting it clears the campaign link');

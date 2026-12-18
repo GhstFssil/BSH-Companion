@@ -3647,7 +3647,7 @@
   }
   const giftOf = (it, n) => ({ name: String(it.name || '').trim(), qty: n, charges: clampCharges(it), desc: it.desc || '',
     wearable: !!it.wearable, weapon: !!it.weapon, magic: !!it.magic, buffs: cleanBuffs(it.buffs), weaponProps: it.weapon ? cleanWeapon(it.weaponProps) : {},
-    attacks: it.weapon ? cleanAttacks(it.attacks) : [], twoHanded: !!(it.weapon && it.twoHanded), magicProps: it.magic ? cleanMagic(it.magicProps) : {}, cref: cleanRef(it.cref) });
+    attacks: it.weapon ? cleanAttacks(it.attacks) : [], twoHanded: !!(it.weapon && it.twoHanded), magicProps: it.magic ? cleanMagic(it.magicProps) : {}, cref: cleanRef(it.cref), weight: it.weapon ? null : it.weight });
 
   // A mob NPC's INFO tab: where it came from, and UPDATE (new stats from the compendium, ranges rolled again; keeps name, damage, tokens, items)
   function mobRefFields() {
@@ -4559,6 +4559,7 @@
         wearable: !!inc.wearable, weapon: !!inc.weapon, magic: !!inc.magic, buffs: cleanBuffs(inc.buffs), weaponProps: cleanWeapon(inc.weaponProps), magicProps: mi.magicProps };
       if (ni.weapon) { ni.attacks = attacksFor(inc.name, inc.attacks, inc.weaponProps); if (typeof inc.twoHanded === 'boolean') ni.twoHanded = inc.twoHanded; fixWeapon(ni); }
       if (cleanRef(inc.cref)) ni.cref = cleanRef(inc.cref);
+      if (!ni.weapon && Number.isFinite(inc.weight) && inc.weight >= 0) ni.weight = Math.min(inc.weight, 99999);   // what one weighs
       ch.items.push(ni);
     }
     ch.giftLog.push(gift.id);
@@ -4816,7 +4817,7 @@
       try {
         await backend.giveItem(ch.id, to.ch.id, { name: String(it.name).trim(), qty: n, charges: clampCharges(it), desc: it.desc || '',
           wearable: !!it.wearable, weapon: !!it.weapon, magic: !!it.magic, buffs: cleanBuffs(it.buffs), weaponProps: it.weapon ? cleanWeapon(it.weaponProps) : {},
-          attacks: it.weapon ? cleanAttacks(it.attacks) : [], twoHanded: !!(it.weapon && it.twoHanded), magicProps: it.magic ? cleanMagic(it.magicProps) : {} });
+          attacks: it.weapon ? cleanAttacks(it.attacks) : [], twoHanded: !!(it.weapon && it.twoHanded), magicProps: it.magic ? cleanMagic(it.magicProps) : {}, weight: it.weapon ? null : it.weight });
       } catch (e) { msg.textContent = e.message; send.disabled = false; return; }
       const left = have - n;
       if (left <= 0) { ch.items.splice(ch.items.indexOf(it), 1); cur.itemOpen.delete(it); } else it.qty = left;
