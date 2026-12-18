@@ -168,7 +168,9 @@
     });
 
     const hpTotal = stat[0];
-    const hpRemaining = hpTotal + num(v.tempHp) - num(v.damage);
+    // HP that Exhaustion alone takes off (max HP cut while damage stays) never takes a character below 1 HP (Ricky, 2026-12-16)
+    const hpNoExhaustion = statAt(0, tokenCut) + num(v.tempHp) - num(v.damage);
+    const hpRemaining = Math.max(hpTotal + num(v.tempHp) - num(v.damage), Math.min(hpNoExhaustion, 1));
     const capacityAvailable = stat[11] - num(v.equipWeight);
 
     return {

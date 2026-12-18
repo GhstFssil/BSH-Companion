@@ -26,6 +26,7 @@ After logging in, tap **ENTER THE RING** on the title page to reach the home scr
 | **CREATE CAMPAIGN** | Start a new campaign (you become its QM) |
 | **JOIN CAMPAIGN** | Join a campaign that already exists |
 | **NOTES** | Your own notes pages (saved on this device only; see the warning in section 7) |
+| **REQUESTS** | Tell the devs about a bug, something to polish or a feature you want: pick a type (Bug Fix, Quality, Feature, Other), write it and SEND. Everyone's requests are listed; you can delete your own. A dev can also mark a request OPEN, QUEUED or COMPLETE and delete any |
 | **OPTIONS** | Text size and color (saved on this device only) |
 
 **RULES**, **GUIDE** and **NOTES** sit together at the top of every screen (on a phone, in a row under BACK and LOG OUT). NOTES appears once you are logged in.
