@@ -1,5 +1,5 @@
-// Dev requests, the data layer (isDev, listRequests, addRequest, deleteRequest, setRequestStatus) on both backends.
-const { boot, api, checker } = require('./h.js');
+// Dev requests: the data layer (isDev, listRequests, addRequest, deleteRequest, setRequestStatus) on both backends, and the REQUESTS page.
+const { boot, api, checker, wait, waitFor } = require('./h.js');
 const { createMock } = require('./mock.js');
 const { ok, done } = checker();
 const USERS = { sam: { name: 'Sam', username: 'sam_2', email: 'sam@example.com', password: 'another pass1' }, ava: { name: 'Ava', username: 'ava_3', email: 'ava@example.com', password: 'third pass12' } };
@@ -26,11 +26,32 @@ async function scenario(label, devices, makeDev) {
   await bV.deleteRequest(seen[1].id);
   ok((await bS.listRequests()).length === 0, P('a dev deletes any'));
 }
+async function screen(devices, label) {
+  const P = (m) => `[${label} page] ${m}`;
+  const A = devices.sam, { $ } = A;
+  A.go('home'); await wait();
+  ok(!!A.d.querySelector('#screen-home [data-go="requests"]'), P('the main menu has REQUESTS'));
+  A.click(A.d.querySelector('#screen-home [data-go="requests"]')); await wait();
+  ok(A.vis().join() === 'requests' && $('requestBtn').disabled, P('opens with SEND off'));
+  ok([...$('requestKind').options].map((o) => o.textContent).join() === 'Bug Fix,Quality,Feature,Other', P('type menu: Bug Fix, Quality, Feature, Other'));
+  A.setv($('requestText'), '  Dice button sticks  '); A.setv($('requestKind'), 'quality');
+  ok(!$('requestBtn').disabled, P('SEND on once there is text'));
+  A.submit('requestForm');
+  ok(await waitFor(() => $('requestList').children.length === 1), P('the sent request is listed'));
+  const card = $('requestList').children[0];
+  ok(/Quality/.test(card.textContent) && /Dice button sticks/.test(card.textContent) && $('requestText').value === '', P('card shows type and text; the field is cleared'));
+  const del = [...card.querySelectorAll('button')].find((b) => /DELETE/.test(b.textContent));
+  ok(!!del, P('your own request has DELETE'));
+  A.click(del); A.click(del);
+  ok(await waitFor(() => $('requestList').children.length === 1 && /No requests/.test($('requestList').textContent)), P('two taps delete it'));
+}
 (async () => {
   const accounts = async (url, extra) => { const w = {}; for (const [n, u] of Object.entries(USERS)) { const A = api(await boot({ supabaseUrl: url, ...extra })); await A.signUp(u); w[n] = A; } return w; };
   const shared = {};
   await scenario('local', await accounts(undefined, { shared }), () => { const a = JSON.parse(shared['bsh.accounts']); a[USERS.ava.email].dev = true; shared['bsh.accounts'] = JSON.stringify(a); });
   const m = await createMock();
   await scenario('supabase', await accounts(m.url), () => { m.db.devs.add(m.db.profiles.find((p) => p.username === 'ava_3').id); });
+  await screen(await accounts(undefined, {}), 'local');
+  await screen(await accounts(m.url), 'supabase');
   m.close(); done();
 })();

@@ -19,7 +19,7 @@ Needs Node 22 or newer: jsdom's undici crashes every browser test on Node 20. Wh
 - Most UI tests run each scenario twice: local backend, then Supabase mock. Fixtures for the import tests are in `fixtures/`.
 
 ## Notes
-- `requests.js`: dev requests' data layer (send, list, delete, a dev marking) on both backends; no screen yet.
+- `requests.js`: dev requests' data layer (send, list, delete, a dev marking) on both backends, and the REQUESTS page (send, list, delete your own).
 - `perf.js`: not a test (run-all.js skips it): a QM and a player on the mock with N characters, counting requests and page nodes; for measuring (see its first lines).
 - `bleed.js`: Bleed/Wound Token maths (`BSH.TOKENS`). `batch4.js`: custom actions, mobs and bosses, the codex, token tags, the BLEEDING button and rest cooldowns, on both backends.
 - `gifts.js` and `spawn.js` take about 100 s each and can time out.

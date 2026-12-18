@@ -169,8 +169,8 @@
   }
 
   /* ================= Routing ================= */
-  const SCREENS = ['loading', 'start', 'rules', 'guide', 'notes', 'compare', 'compendiums', 'login', 'forgot', 'reset', 'create', 'home', 'options', 'campaigns', 'createcampaign', 'joincampaign', 'campaign', 'spawn', 'maps', 'mapedit', 'mapview', 'characters', 'sheet'];
-  const LOGGED_IN_ONLY = ['notes', 'compare', 'compendiums', 'home', 'options', 'campaigns', 'createcampaign', 'joincampaign', 'campaign', 'spawn', 'maps', 'mapedit', 'mapview', 'characters', 'sheet'];
+  const SCREENS = ['loading', 'start', 'rules', 'guide', 'notes', 'compare', 'compendiums', 'login', 'forgot', 'reset', 'create', 'home', 'requests', 'options', 'campaigns', 'createcampaign', 'joincampaign', 'campaign', 'spawn', 'maps', 'mapedit', 'mapview', 'characters', 'sheet'];
+  const LOGGED_IN_ONLY = ['notes', 'compare', 'compendiums', 'home', 'requests', 'options', 'campaigns', 'createcampaign', 'joincampaign', 'campaign', 'spawn', 'maps', 'mapedit', 'mapview', 'characters', 'sheet'];
   const ROUTE_SCREEN = { 'campaigns': 'campaigns', 'create-campaign': 'createcampaign', 'join-campaign': 'joincampaign' };
 
   const loginUser = $('loginUser'), loginPass = $('loginPass'), loginBtn = $('loginBtn'), loginMsg = $('loginMsg');
@@ -243,7 +243,7 @@
     else if (raw.startsWith('mapview-')) { name = 'mapview'; [mapCid, mapViewId] = raw.slice(8).split('~'); }
     else if (raw.startsWith('spawnsheet-')) { name = 'sheet'; spawnSheetFor = raw.slice('spawnsheet-'.length); }
     else if (Object.prototype.hasOwnProperty.call(ROUTE_SCREEN, raw)) name = ROUTE_SCREEN[raw];
-    const known = ['start', 'rules', 'guide', 'notes', 'compare', 'compendiums', 'login', 'forgot', 'reset', 'create', 'home', 'options', 'campaigns', 'createcampaign', 'joincampaign', 'campaign', 'spawn', 'maps', 'mapedit', 'mapview', 'characters', 'sheet'].includes(name);
+    const known = ['start', 'rules', 'guide', 'notes', 'compare', 'compendiums', 'login', 'forgot', 'reset', 'create', 'home', 'requests', 'options', 'campaigns', 'createcampaign', 'joincampaign', 'campaign', 'spawn', 'maps', 'mapedit', 'mapview', 'characters', 'sheet'].includes(name);
     if (!known) name = 'start';
 
     const user = state.user;
@@ -329,6 +329,7 @@
     if (screen === 'compendiums') { renderCompList(''); ensureComps(true).then(() => { if (!$('screen-compendiums').hidden) renderCompList(); }); }
     if (screen === 'createcampaign') { $('campaignName').value = ''; $('campaignFormMsg').textContent = ''; $('campaignBtn').disabled = true; }
     if (screen === 'options') renderOptions();
+    if (screen === 'requests') openRequests();
     if (screen === 'rules') renderRules();
     if (screen === 'guide') renderGuide();
     if (screen === 'notes') renderNotes();
@@ -5002,6 +5003,42 @@
     try { localStorage.setItem(OPT_KEY, JSON.stringify(options)); } catch (e) { /* not saved, still applied */ }
     applyOptions();
   }
+  /* ================= Requests ================= */
+  const REQUEST_LABELS = { bug: 'Bug Fix', quality: 'Quality', feature: 'Feature', other: 'Other' };
+  let requestList = [], requestsLoaded = false;
+  function openRequests() {
+    $('requestMsg').textContent = '';
+    $('requestBtn').disabled = !$('requestText').value.trim();
+    requestsLoaded = false;
+    renderRequests();
+    backend.listRequests().then((list) => { requestList = list; requestsLoaded = true; renderRequests(); })
+      .catch((e) => { $('requestMsg').textContent = e.message || 'Could not load the requests.'; });
+  }
+  function renderRequests() {
+    if ($('screen-requests').hidden) return;
+    const rows = requestList.map((r) => h('div', { class: 'card' },
+      h('span', { class: 'of', text: REQUEST_LABELS[r.kind] + ' · ' + r.author + ' · ' + new Date(r.created).toLocaleDateString() }),
+      h('p', { class: 'note', text: r.text }),
+      r.mine ? confirmButton('DELETE', 'TAP AGAIN TO DELETE', async () => {
+        try { await backend.deleteRequest(r.id); requestList = requestList.filter((x) => x.id !== r.id); renderRequests(); }
+        catch (e) { $('requestMsg').textContent = e.message; }
+      }) : null));
+    $('requestList').replaceChildren(...(rows.length || !requestsLoaded ? rows : [h('p', { class: 'note', text: 'No requests yet.' })]));
+  }
+  $('requestText').addEventListener('input', () => { $('requestBtn').disabled = !$('requestText').value.trim(); });
+  $('requestForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const msg = $('requestMsg'), btn = $('requestBtn');
+    btn.disabled = true; msg.textContent = '';
+    try {
+      await backend.addRequest($('requestKind').value, $('requestText').value);
+      $('requestText').value = '';
+      requestList = await backend.listRequests();
+      msg.textContent = 'Sent. Thank you.';
+    } catch (e) { msg.textContent = e.message || 'Could not send the request.'; btn.disabled = false; }
+    renderRequests();
+  });
+
   function renderOptions() {
     $('sizeOpts').replaceChildren(...SIZES.map(([id, label, shift]) => h('button', {
       class: 'opt', type: 'button', 'aria-pressed': String(options.size === id), text: label,
