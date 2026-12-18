@@ -37,6 +37,9 @@
 - tests/sql.mjs, dev_requests access rules; the Tavern's is_dev() is kept (2026-12-16-0845-backlog)
 - tests/batch4.js, Exhaustion 1: -2 with the Wound Token -3; Exhaustion 2: disadvantage note and tag (2026-12-16-0845-backlog)
 - tests/wa.js, Exhaustion 3: disadvantage note on the attack card and the block prompt (2026-12-16-0845-backlog)
+- tests/requests.js, the REQUESTS page: SEND, type menu, own DELETE, a dev's status buttons and delete-any, on both backends (2026-12-17-1800-backlog)
+- tests/gifts.js, tests/sql.mjs, a gifted item keeps its Weight (each); a bad weight is dropped (2026-12-17-1800-backlog)
+- tests/bleed.js, Exhaustion's max-HP cut never takes HP below 1; real damage still can (2026-12-17-1800-backlog)
 
 ## Time and efficiency by nights
 - 2026-12-12-backlog: 33 min, efficiency 60
@@ -46,3 +49,4 @@
 - 2026-12-14-1000-backlog: 8 min, efficiency 70
 - 2026-12-15-0500-backlog: 4 min, efficiency 70
 - 2026-12-16-0845-backlog: 12 min, efficiency 75
+- 2026-12-17-1800-backlog: 15 min, efficiency 80
