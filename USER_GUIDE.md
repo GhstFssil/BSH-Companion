@@ -177,7 +177,7 @@ Everything above, plus:
 
 ## 7. Options and tips
 
-- **NOTES** (at the top of every screen once you are logged in, and on the home screen) holds pages of your own notes. Each page has a title, an optional campaign and free text, and saves as you type.
+- **NOTES** (at the top of every screen once you are logged in, and on the home screen) holds pages of your own notes. Each page has a title, an optional campaign and free text, and saves by itself: once a minute while you type, and when you hide or close the app.
 - **WARNING: notes are stored only in this browser, on this device.** They are not in your account and do not sync. Clearing the site data, reinstalling the app or switching browsers or devices loses them. Back them up regularly: **BACK UP NOTES** downloads a file (keep it somewhere safe, such as cloud storage or email to yourself). **RESTORE NOTES** loads such a file again, adding any pages you do not already have. The Notes page shows when you last backed up.
 - **OPTIONS** changes text size and color. These settings stay on the device you set them on.
 - Campaign screens refresh about every 5 seconds, so a change by another player may take a moment to appear.

@@ -201,9 +201,23 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 22:11 | main (docs) | CLAUDE.md: delete stale information when updating HANDOFF.md (Ricky)
 - 2026-12-15 22:17 | main (Docs page) | Dials: edits:perf-etc any to 3, questions 3 to 2 (Gh_stF_ssil)
 - 2026-12-15 22:17 | main (Docs page) | Dials: backlog 3 to 4 (Gh_stF_ssil)
+- 2026-12-16 08:57 | Nightly-backlog | backlog: roster.js checks, dev requests (database half), Exhaustion skill penalty and disadvantage; report sweep-reports/2026-12-16-0845-backlog.md; 14 min, efficiency 75
 - 2026-12-16 08:47 | Nightly-backlog | tests/roster.js: two checks failing since 8.4 fixed (the test left its character Exhausted, which cuts max HP); the app was not changed
 - 2026-12-16 08:49 | Nightly-backlog | Dev requests, database half: dev_requests table and backend calls (R261201, split: the screen comes later); campaigns.sql must be re-run when published
 - 2026-12-16 08:52 | Nightly-backlog | Exhaustion 1/2/3 take -2/-3/-5 off Skill Checks (BACKLOG, Exhaustion b)
 - 2026-12-16 08:56 | Nightly-backlog | Exhaustion 2 and 3: disadvantage reminders on Skill Checks and on rolls to hit or defend (BACKLOG, Exhaustion c)
 - 2026-12-16 08:57 | Nightly-backlog | backlog: roster.js checks, dev requests (database half), Exhaustion skill penalty and disadvantage; report sweep-reports/2026-12-16-0845-backlog.md; 14 min, efficiency 75
 - 2026-12-16 08:57 | Nightly-backlog | correction: the 2026-12-16 08:45 backlog run took 12 min, not 14
+- 2026-12-16 09:15 | v8.5 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog; version 8.4 to 8.5; 4 parked BACKLOG entries deleted; SQL changed, re-run: supabase/campaigns.sql
+- 2026-12-16 10:05 | Nightly-perf-etc | perf-etc: map redraw, perf test helper, notes saving (3 of your entries); slice 7 read; report sweep-reports/2026-12-16-1000-perf-etc.md; 6 min, efficiency 80
+- 2026-12-16 12:02 | main (docs) | backlog sweep: with no unassigned or own entry to build, it takes other sweeps' open tasks, oldest first, before the test sweep (Ricky)
+- 2026-12-16 12:29 | main (docs) | SWEEPS.md: the usage line says when a run is on credits (Ricky)
+- 2026-12-16 13:06 | main | docs: sweeps use the helper /srv/sweeps/sweep for setup, close and asked dates (SWEEPS.md, The sweep helper; SWEEP-BACKLOG.md)
+- 2026-12-16 10:04 | Nightly-perf-etc | map viewer redraws tokens and panel only when tokens, characters or campaign changed (nodes per 20 s with 20 tokens: player 431 to 11, QM 990 to 0)
+- 2026-12-16 10:04 | Nightly-perf-etc | tests/perf.js: perf helper (two devices, N characters, counts requests and page nodes), named in SWEEP-PERF-ETC.md
+- 2026-12-16 10:04 | Nightly-perf-etc | Notes: typing is saved once a minute and when the app is hidden or closed, not per keystroke; guide updated
+- 2026-12-16 10:05 | Nightly-perf-etc | perf-etc: map redraw, perf test helper, notes saving (3 of your entries); slice 7 read; report sweep-reports/2026-12-16-1000-perf-etc.md; 6 min, efficiency 80
+- 2026-12-16 18:35 | v8.6 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-perf-etc; version 8.5 to 8.6; no SQL change
+- 2026-12-16 19:55 | main | docs: sweeps run no tests; the test watcher (tools/server/test-watcher in tavern-manager) runs them: SWEEPS.md Testing rules and The test watcher (Tests:/Fixes-test: lines), sweep files' test mentions (Ricky: watchdog plan step 2)
+- 2026-12-16 21:15 | main | docs: SWEEP-BACKLOG.md, a backlog night that built fewer items than the backlog dial goes on to other sweeps' tasks, not only after a night that built nothing (Ricky)
+- 2026-12-16 22:08 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 4 answers (Gh_stF_ssil)
