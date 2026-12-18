@@ -1,4 +1,4 @@
-Next slice: 8
+Next slice: 9
 
 ## Tests added by nights
 - tests/notes.js, notes save once a minute and on hide or close, not per keystroke (2026-12-16-1000-perf-etc)
@@ -11,3 +11,4 @@ Next slice: 8
 - 2026-12-14-1115-perf-etc: 4 min, efficiency 82
 - 2026-12-15-0615-perf-etc: 0 min, efficiency 90
 - 2026-12-16-1000-perf-etc: 6 min, efficiency 80
+- 2026-12-17-1815-perf-etc: 5 min, efficiency 85
