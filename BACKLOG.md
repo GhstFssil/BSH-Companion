@@ -40,7 +40,9 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 
 ## Nightly Sweep Questions
 - [ ] (C261217) backlog: Overencumbered (c): weight x quantity of carried items plus weapon weights vs CC; the item says RD halved, 10% at double CC (10% of what?), no Jump/Dodge; Q: what does the 10% at double CC cut, and is "weight vs CC" the ratio carried / CC with halved RD above 1x?; Rec: 10% off every Aggregate Stat at 2x CC, RD halved above 1x CC (55%); engine.js compute, app.js sheet; asked 2026-12-17
+  - A (Ricky, 2026-12-18): 10% off every Aggregate Stat at 2x CC, RD halved above 1x CC
 - [ ] (C261217) backlog: Missing actions (d) Push: an Unarmed Attack that moves the target (your WC - target's WC + 10% of your BP) metres instead of damage; Q: is the distance never below 0, and does a Push still use the normal hit roll and AC?; Rec: yes to both, minimum 0 m (65%); app.js Actions list; asked 2026-12-17
+  - A (Ricky, 2026-12-18): Minimum of 0 m, but it does not subtract target's AC.
 - [ ] (C261215) docs: [fact] HANDOFF.md misses version 8.4: at the end of the first Done bullet add "2026-12-15 11:36: version 8.4 published (cache `bloodsoup-v71`): `next`, `Nightly-backlog`, `Nightly-perf-etc` merged."; Next step 2 "cache `bloodsoup-v71`" -> "cache `bloodsoup-v72`" (v71 is live); keep it under 40 lines; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done, Next steps
   - A (Ricky, 2026-12-15): yes
 
