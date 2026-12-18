@@ -30,13 +30,6 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (C261214) perf-etc: Reloading on the characters page or a sheet: stop the second fetch of the campaign lists (and of characters); app.js start up (bshReady) and route; answered 2026-12-14
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (R261201) backlog: Dev requests (b): REQUESTS page on the main menu (type menu, text, SEND, the list, delete your own); tests/requests.js
-- [x] (R261201) backlog: Dev requests (c): devs mark requests open/queued/complete and delete any; tests/requests.js
-- [x] (C261204) backlog: Overencumbered (b): a gifted item keeps its Weight (each) (re-run supabase/campaigns.sql); tests/gifts.js, tests/sql.mjs
-- [x] (C261216) backlog: Exhaustion's HP loss gets a floor of 1 (answered 2026-12-16); tests/bleed.js
-- [x] (C261213) perf-etc: Map viewer: redraw tokens and the token panel only when the refetched characters or the campaign actually changed; app.js refreshMapTokens; answered 2026-12-13; on Nightly-perf-etc
-- [x] (C261213) perf-etc: Efficiency: add a small reusable perf helper in tests/ (two devices, a campaign with N characters, counts requests and page nodes per poll); tests/ and SWEEP-PERF-ETC.md, The work; answered 2026-12-13; on Nightly-perf-etc
-- [x] (C261213) perf-etc: Notes: save only once a minute, when the app is hidden, or when the tab is closed (not on every keystroke); app.js paintNotes / saveNotes; answered 2026-12-13; on Nightly-perf-etc
 
 ## Nightly Sweep Questions
 - [ ] (C261217) backlog: Overencumbered (c): weight x quantity of carried items plus weapon weights vs CC; the item says RD halved, 10% at double CC (10% of what?), no Jump/Dodge; Q: what does the 10% at double CC cut, and is "weight vs CC" the ratio carried / CC with halved RD above 1x?; Rec: 10% off every Aggregate Stat at 2x CC, RD halved above 1x CC (55%); engine.js compute, app.js sheet; asked 2026-12-17
