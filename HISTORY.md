@@ -232,3 +232,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-17 18:00 | Nightly-backlog | backlog: built Dev requests (b)(c) REQUESTS page, Overencumbered (b) gift weight, Exhaustion HP floor; report sweep-reports/2026-12-17-1800-backlog.md; 15 min, efficiency 80
 - 2026-12-17 18:15 | Nightly-perf-etc | perf-etc: slice 8 (engine, spawndata, index, sw): nothing to measure, nothing built; report sweep-reports/2026-12-17-1815-perf-etc.md; 5 min, efficiency 85
 - 2026-12-18 09:11 | v8.7 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 8.6 to 8.7; 7 parked BACKLOG entries deleted; SQL changed, re-run: supabase/campaigns.sql
+- 2026-12-18 09:20 | main (docs) | docs: docs benchmark: applied Ricky's yes on HANDOFF (versions 8.4 to 8.7, next cache)
