@@ -3,6 +3,7 @@ Either of us adds items here (bugs, ideas, questions). Newest at the top of each
 Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C Claude, R Ricky), e.g. `(C261206)`.
 
 ## Bugs
+- [ ] (C261217) tests: `requests.js` on Nightly-backlog failed at 6407d5e (TypeError: Cannot read properties of undefined (reading 'dispatchEvent'))
 
 ## Ideas
 - [ ] (C261204, split 2026-12-15-0500-backlog) backlog: Overencumbered (c): weight x quantity of carried items (not loot) plus weapon weights vs CC: RD halved, 10% at double CC, no Jump/Dodge; shown on the sheet.
