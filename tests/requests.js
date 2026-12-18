@@ -72,6 +72,6 @@ async function screen(devices, label, makeDev) {
   const sh2 = {};
   await screen(await accounts(undefined, { shared: sh2 }), 'local', () => { const a = JSON.parse(sh2['bsh.accounts']); a[USERS.ava.email].dev = true; sh2['bsh.accounts'] = JSON.stringify(a); });
   const m2 = await createMock();
-  await screen(await accounts(m2.url), 'supabase', () => { m2.db.devs.add(m.db.profiles.find((p) => p.username === 'ava_3').id); });
+  await screen(await accounts(m2.url), 'supabase', () => { m2.db.devs.add(m2.db.profiles.find((p) => p.username === 'ava_3').id); });
   m2.close(); m.close(); done();
 })();
