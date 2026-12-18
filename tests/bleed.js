@@ -21,6 +21,10 @@ ok(Math.abs(B.compute(c).stat[0] - hp0 * 1.1 * 0.8) < 1e-6, 'token cut stacks wi
   d.statAdjPct[0] = 0; d.statAdj = Array(12).fill(0); d.statAdj[0] = 3; d.vitals = { overallPct: 0 };
   ok(Math.abs(B.compute(d).stat[0] - (base + 6)) < 1e-6, 'with no % change, the flat adjustment counts twice as on the sheet');
   d.vitals = { overallPct: -50, wt: 1 }; ok(Math.abs(B.compute(d).stat[0] - (3 + (base + 3) * 0.5 * 0.9)) < 1e-6, 'the flat adjustment added in the total is not cut'); }
+{ const e = B.blankCharacter(), hp0 = B.compute(e).stat[0], G = (ep, dmg) => { e.vitals = { epRemaining: ep, damage: dmg }; return B.compute(e).hpRemaining; };
+  ok(G(0, hp0 - 5) === 1 && !B.diedFromHp(e), 'Exhaustion cutting max HP never takes HP below 1 (5 HP left, EP 0: 1 HP, not dead)');
+  ok(Math.abs(G(undefined, hp0 - 5) - 5) < 1e-6 && G(undefined, hp0) <= 0, 'no Exhaustion: HP is as before, and damage to 0 still kills');
+  ok(G(0, hp0 + 2) <= -2 + 1e-6, 'damage past 0 HP is not floored by the Exhaustion rule'); }
 { const e = B.blankCharacter(), m = B.compute(e), hp = m.stat[0], ep = m.stat[5], L = (x) => { e.vitals = x; return B.compute(e); };
   ok(m.exhaustion === 0 && L({ epRemaining: ep * 0.76 }).exhaustion === 0 && L({ epRemaining: ep * 0.75 }).exhaustion === 1 && L({ epRemaining: ep * 0.5 }).exhaustion === 2 && L({ epRemaining: ep * 0.25 }).exhaustion === 3 && L({ epRemaining: 0 }).exhaustion === 4, 'Exhaustion 1-4 at 75 / 50 / 25 / 0% of max EP; none with EP full or unset');
   ok(Math.abs(L({ epRemaining: ep * 0.75 }).stat[0] - hp * 0.8) < 1e-6 && Math.abs(L({ epRemaining: ep * 0.5 }).stat[0] - hp * 0.6) < 1e-6 && Math.abs(L({ epRemaining: ep * 0.25 }).stat[0] - hp * 0.5) < 1e-6, 'Exhaustion cuts the other Aggregate Stats 20 / 40 / 50%');
