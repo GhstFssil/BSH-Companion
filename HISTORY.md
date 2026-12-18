@@ -222,3 +222,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 21:15 | main | docs: SWEEP-BACKLOG.md, a backlog night that built fewer items than the backlog dial goes on to other sweeps' tasks, not only after a night that built nothing (Ricky)
 - 2026-12-16 22:08 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 4 answers (Gh_stF_ssil)
 - 2026-12-17 18:10 | Nightly-backlog | Dev requests (b): REQUESTS page on the home menu (send, list, delete your own)
+- 2026-12-17 18:25 | Nightly-backlog | Dev requests (c): devs mark requests open/queued/complete and delete any, on the REQUESTS page

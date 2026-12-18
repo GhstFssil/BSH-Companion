@@ -5005,21 +5005,26 @@
   }
   /* ================= Requests ================= */
   const REQUEST_LABELS = { bug: 'Bug Fix', quality: 'Quality', feature: 'Feature', other: 'Other' };
-  let requestList = [], requestsLoaded = false;
+  let requestList = [], requestsLoaded = false, requestDev = false;
   function openRequests() {
     $('requestMsg').textContent = '';
     $('requestBtn').disabled = !$('requestText').value.trim();
     requestsLoaded = false;
     renderRequests();
-    backend.listRequests().then((list) => { requestList = list; requestsLoaded = true; renderRequests(); })
+    Promise.all([backend.listRequests(), backend.isDev()]).then(([list, dev]) => { requestList = list; requestDev = dev; requestsLoaded = true; renderRequests(); })
       .catch((e) => { $('requestMsg').textContent = e.message || 'Could not load the requests.'; });
   }
   function renderRequests() {
     if ($('screen-requests').hidden) return;
     const rows = requestList.map((r) => h('div', { class: 'card' },
-      h('span', { class: 'of', text: REQUEST_LABELS[r.kind] + ' · ' + r.author + ' · ' + new Date(r.created).toLocaleDateString() }),
+      h('span', { class: 'of', text: REQUEST_LABELS[r.kind] + ' · ' + r.author + ' · ' + new Date(r.created).toLocaleDateString() + ' · ' + r.status.toUpperCase() }),
       h('p', { class: 'note', text: r.text }),
-      r.mine ? confirmButton('DELETE', 'TAP AGAIN TO DELETE', async () => {
+      requestDev ? h('div', { style: 'display:flex;gap:.4rem;flex-wrap:wrap' }, ['open', 'queued', 'complete'].map((st) => h('button', { class: 'btn small', type: 'button', 'data-status': st, 'aria-pressed': String(r.status === st), text: st.toUpperCase(),
+        onclick: async () => {
+          try { await backend.setRequestStatus(r.id, st); r.status = st; renderRequests(); }
+          catch (e) { $('requestMsg').textContent = e.message; }
+        } }))) : null,
+      r.mine || requestDev ? confirmButton('DELETE', 'TAP AGAIN TO DELETE', async () => {
         try { await backend.deleteRequest(r.id); requestList = requestList.filter((x) => x.id !== r.id); renderRequests(); }
         catch (e) { $('requestMsg').textContent = e.message; }
       }) : null));

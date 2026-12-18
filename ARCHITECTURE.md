@@ -18,7 +18,7 @@
 ## Backend (Supabase)
 - `backend.js` keeps the Supabase and local implementations in step; the API is the same for both.
 - `supabase/campaigns.sql` is idempotent, so it is re-run after any database change (and after `schema.sql` if that is ever re-run).
-- Dev requests: table `dev_requests` (campaigns.sql; screen `requests`, REQUESTS on the home menu: type menu, text, SEND, the list with DELETE on your own). Every signed-in account reads all and deletes its own; a dev (the Tavern's `is_dev()`, a stand-in saying no where the Tavern script is absent) deletes any and sets `status`. Local backend: an account marked `dev: true` in `bsh.accounts`.
+- Dev requests: table `dev_requests` (campaigns.sql; screen `requests`, REQUESTS on the home menu: type menu, text, SEND, the list with status; DELETE on your own, a dev also marks OPEN/QUEUED/COMPLETE and deletes any). Every signed-in account reads all and deletes its own; a dev (the Tavern's `is_dev()`, a stand-in saying no where the Tavern script is absent) deletes any and sets `status`. Local backend: an account marked `dev: true` in `bsh.accounts`.
 - Campaigns poll every 5 s. Encounter state (`attack`, `lastAttack`, `combos`) lives in `campaigns.encounter` jsonb. The campaign page is redrawn only when a reload brings something new (`refreshCampaigns`, `refreshChars` report changes; the members list and campaign buttons only when the members change), so an armed TAP AGAIN button survives a refresh.
 
 ## Deploy
