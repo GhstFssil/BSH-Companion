@@ -246,3 +246,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-19 07:15 | Nightly-backlog | Winded (b), first part: plain Actions-list actions cost +1 AP at 0 SP (2026-12-19-0712-backlog)
 - 2026-12-19 07:12 | Nightly-backlog | backlog: built Efficiency README note, roster.js by name, DIS from Exhaustion/Wound Tokens, Winded (b) part 1; report sweep-reports/2026-12-19-0712-backlog.md; 25 min, efficiency 70
 - 2026-12-19 09:54 | Sweep-backlog | state headings say "by runs" (the night/nightly rename; Ricky)
+- 2026-12-19 09:55 | Sweep-backlog | state headings back to "by nights": renaming them on each branch made the branches conflict; left for the State rework (Ricky's docs update)
