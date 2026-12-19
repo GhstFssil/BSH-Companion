@@ -1706,7 +1706,7 @@
         await undoMark(mc, a.name + ' on ' + tn, [tr.ch.id].concat(combo ? [combo.leader] : []));
         if ((canDef || combo) && pw && !a.push) {
           // the target can block or parry (or this is a Combo Attack): their device answers, then the result comes back here
-          if (m && !(paid && sm)) await performAction({ name: a.name, cost: a.cost }, true);
+          if (m && !(paid && sm)) await performAction({ name: a.name, cost: a.cost, noWinded: true }, true);
           if (a.weaponUid) await fireWeapon(mc, a.weaponUid);
           const id = await backend.startAttack(mc.id, tr.ch.id, total, pw.total, mine, combo ? combo.leader : null);
           out.textContent = mine + '. ' + (combo ? 'Waiting for the Leader to roll their attack, then ' + tn + ' answers...' : 'Waiting for ' + tn + ' to block, parry or take it (the QM can skip the block)...');
@@ -1714,7 +1714,7 @@
           atkWatch = { campaignId: mc.campaignId, attackId: id, out, rollBtn, goBtn, die, sel };
           return;
         }
-        if (m && !(paid && sm)) await performAction({ name: a.name, cost: a.cost }, true);
+        if (m && !(paid && sm)) await performAction({ name: a.name, cost: a.cost, noWinded: true }, true);
         if (a.weaponUid) await fireWeapon(mc, a.weaponUid);
         const kind = BSH.COMBAT.classify(total, da);
         if (kind === 'critfail') { showRoll(out, 'CRITICAL MISS', line + 'CRITICAL MISS. You recover 2 less AP at the start of your next turn.'); const own = findChar(mc.id); if (own) { own.vitals = Object.assign({}, own.vitals, { apPenalty: 2 }); queueSave(own); } return; }
@@ -1774,7 +1774,7 @@
         await undoMark(mc, 'Combo Attack', [f.ch.id]);
         await backend.setCombo(mc.id, f.ch.id, skill.value, level, total, text);
         if (wantDream) await etSave(mc, etHeld(mc) - 1);
-        await performAction({ name: 'Combo Attack', cost: fmt(cost) + ' AP' }, true);
+        await performAction({ name: 'Combo Attack', cost: fmt(cost) + ' AP', noWinded: true }, true);
         const b = BSH.COMBO.bonus(skill.value, BSH.COMBO.column(level));
         showRoll(out, level ? 'CL ' + level : 'BELOW CL 10', text + (level ? '. Level reached: CL ' + level + (b ? ' (' + b.t + ')' : '') : '. Below CL 10: no bonus') + '. ' + fname + ' can make the Combo Attack on their turn; it ends when your next turn begins.');
         try { renderCampaignPage(); } catch (e) { /* page not open */ }
@@ -1914,8 +1914,11 @@
   // Spending: cost strings look like "3 AP" / "2 SP" / "3 AP + 2 SP"; each matching "remaining" box on the sheet goes down by its amount
   const costParts = (s) => { const ps = String(s || '').split('+').map((x) => /^\s*(\d+(?:\.\d+)?)\s*(AP|SP)\s*$/.exec(x)); return ps.every(Boolean) ? ps.map((m) => ({ key: m[2], n: Number(m[1]) })) : null; };
   // marked: the undo step is already taken; spPaid: an overspend check settled the SP part (SP is 0). Returns true once spent.
+  // Winded (Rules 0.3.1): at 0 SP (SP is blank outside encounters) every action costs +1 AP. a.noWinded: the caller adds it itself (attacks, Combo, Load: later parts of the item).
+  const windedAp = (c) => { const v = c && c.vitals ? c.vitals.spRemaining : null; return v !== null && v !== undefined && v !== '' && Number(v) <= 0 ? 1 : 0; };
+  const costNow = (a, c) => { const ps = costParts(a.cost); return ps && !a.noWinded && windedAp(c) && ps.some((p) => p.key === 'AP') ? ps.map((p) => fmt(p.n + (p.key === 'AP' ? 1 : 0)) + ' ' + p.key).join(' + ') : a.cost; };
   async function performAction(a, marked, spPaid) {
-    const c = actionCh(), parts = costParts(a.cost);
+    const c = actionCh(), parts = costParts(costNow(a, c));
     if (!parts || !actionEncounter()) return false;
     const res = BSH.compute(c), dbl = BSH.TOKENS.flags(tokenOf(c, 'bt')).spDouble ? 2 : 1;   // 20+ BT doubles SP costs
     const spend = parts.filter((p) => !(spPaid && p.key === 'SP')).map((p) => ({ key: p.key, amount: p.n * (p.key === 'SP' ? dbl : 1), now: vitalNow(c, res, p.key) }));
@@ -2045,7 +2048,7 @@
         showActionCard(a.name, [a.desc, a.cost ? 'Cost: ' + a.cost : a.note ? 'Cost: ' + a.note : null, ...(a.refs ? a.refs(st, actionCh()).map(([l, v]) => l + ': ' + v) : [])]
           .filter(Boolean).map((t) => h('span', { class: 'dline', text: t })), showActionList);
       } }),
-      a.cost ? (canAct ? h('button', { class: 'acost', type: 'button', text: a.cost, 'aria-label': 'Perform ' + a.name + ' for ' + a.cost, onclick: () => (a.attack ? attackCard(a) : a.combo ? comboCard(a) : a.load ? loadAction(a) : performAction(a)) })
+      a.cost ? (canAct ? h('button', { class: 'acost', type: 'button', text: a.attack || a.combo || a.load ? a.cost : costNow(a, actionCh()), 'aria-label': 'Perform ' + a.name + ' for ' + (a.attack || a.combo || a.load ? a.cost : costNow(a, actionCh())), onclick: () => (a.attack ? attackCard(a) : a.combo ? comboCard(a) : a.load ? loadAction(a) : performAction(a)) })
                        : h('span', { class: 'acost', text: a.cost })) : a.tag ? h('span', { class: 'acost', text: a.tag }) : null)));
     if (live) kids.push(h('p', { class: 'skill-out', id: 'actionFeedback', role: 'status', text: actionFeedback }));
     $('actionsList').replaceChildren(...kids);
