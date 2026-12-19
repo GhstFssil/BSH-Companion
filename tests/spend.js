@@ -38,6 +38,10 @@ async function scenario(label, makeAs) {
   openActions(S, 'Samwise');
   ok(!!S.$('actionAp') && S.$('actionAp').textContent === String(AP) && S.$('actionSp').textContent === String(SP), P('AP / SP Remaining boxes at the top: ' + S.$('actionAp').textContent + ' / ' + S.$('actionSp').textContent));
   ok(costs(S).slice(0, 7).every((e) => e.tagName === 'BUTTON'), P('cost boxes are buttons for the owner'));
+  // Winded (b): at 0 SP every action costs +1 AP (Shift 1 AP shows and takes 2 AP)
+  ok(await until(async () => (await stored(bS, sam.id)).vitals.spRemaining === 0 && costs(S)[2] && costs(S)[2].textContent === '2 AP'), P('Winded: the Shift cost box says 2 AP: ' + (costs(S)[2] || {}).textContent));
+  { const ap0 = Number(S.$('actionAp').textContent); S.click(costs(S)[2]);
+    ok(await until(() => S.$('actionAp').textContent === String(ap0 - 2) && /Action Performed: Shift \(-2 AP\)/.test(S.$('actionFeedback').textContent)), P('Winded: Shift took 2 AP: ' + S.$('actionFeedback').textContent)); }
   // Critical Initiative (Rules 0.3.1): 5 or more above the next highest gives +3 AP in round 1 (15 vs 11: none; 15 vs 10: yes)
   S.click(S.$('actionsClose')); await bR.setInitiative(G, ava.id, 10, 0); await kick(S); openActions(S, 'Samwise');
   ok(await until(() => S.$('actionAp') && S.$('actionAp').textContent === String(AP + 3)), P('Critical Initiative: AP box ' + AP + ' + 3 in round 1: ' + (S.$('actionAp') || {}).textContent));

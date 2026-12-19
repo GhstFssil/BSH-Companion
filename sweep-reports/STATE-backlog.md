@@ -42,6 +42,7 @@
 - tests/bleed.js, Exhaustion's max-HP cut never takes HP below 1; real damage still can (2026-12-17-1800-backlog)
 - tests/bleed.js, Overencumbered: carried weight, RD halved over CC, 10% off at 2x CC, loot and weapon weights (2026-12-18-1912-backlog)
 - tests/spend.js, Push: 2 AP, no damage, says the metres pushed (2026-12-18-1912-backlog)
+- tests/spend.js, Winded: Shift costs and takes 2 AP at 0 SP (2026-12-19-0712-backlog)
 
 ## Time and efficiency by nights
 - 2026-12-12-backlog: 33 min, efficiency 60
@@ -53,3 +54,4 @@
 - 2026-12-16-0845-backlog: 12 min, efficiency 75
 - 2026-12-17-1800-backlog: 15 min, efficiency 80
 - 2026-12-18-1912-backlog: 3 min, efficiency 80
+- 2026-12-19-0712-backlog: 25 min, efficiency 70
