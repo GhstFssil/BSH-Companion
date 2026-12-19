@@ -246,3 +246,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-19 07:14 | Nightly-backlog | Exhaustion 2+ / 3+ Wound Tokens set DIS on Skill Checks, Exhaustion 3+ on hit and defend rolls (stepper starts at DIS) (2026-12-19-0712-backlog)
 - 2026-12-19 07:15 | Nightly-backlog | Winded (b), first part: plain Actions-list actions cost +1 AP at 0 SP (2026-12-19-0712-backlog)
 - 2026-12-19 07:12 | Nightly-backlog | backlog: built Efficiency README note, roster.js by name, DIS from Exhaustion/Wound Tokens, Winded (b) part 1; report sweep-reports/2026-12-19-0712-backlog.md; 25 min, efficiency 70
+- 2026-12-19 08:00 | Nightly-perf-etc | first route after start-up skips the repeat characters fetch (2 -> 1 on #characters)
