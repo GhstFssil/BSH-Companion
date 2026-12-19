@@ -22,6 +22,7 @@ Needs Node 22 or newer: jsdom's undici crashes every browser test on Node 20. Wh
 - `requests.js`: dev requests' data layer (send, list, delete, a dev marking) on both backends, and the REQUESTS page (send, list, delete your own).
 - `perf.js`: not a test (run-all.js skips it): a QM and a player on the mock with N characters, counting requests and page nodes; for measuring (see its first lines).
 - `bleed.js`: Bleed/Wound Token maths (`BSH.TOKENS`). `batch4.js`: custom actions, mobs and bosses, the codex, token tags, the BLEEDING button and rest cooldowns, on both backends.
+- Keep EP full unless a test is about Exhaustion: a low EP is Exhaustion, which cuts max HP (HP lost that way never goes below 1).
 - `gifts.js` and `spawn.js` take about 100 s each and can time out.
 - `et2.js` uses real dice and is occasionally flaky. Rerun before assuming a regression.
 - Last full run: 2026-12-01, before version 5, every file passed. Counts from the 2026-11-20 run: sql 355, combat2 94, roster 116, campaigns 266, enc 114, and the rest). The only slow-to-pass issue seen was combat2 racing the 5 s poll once; fixed by refreshing devices after changing AP.
