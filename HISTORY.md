@@ -221,8 +221,15 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 19:55 | main | docs: sweeps run no tests; the test watcher (tools/server/test-watcher in tavern-manager) runs them: SWEEPS.md Testing rules and The test watcher (Tests:/Fixes-test: lines), sweep files' test mentions (Ricky: watchdog plan step 2)
 - 2026-12-16 21:15 | main | docs: SWEEP-BACKLOG.md, a backlog night that built fewer items than the backlog dial goes on to other sweeps' tasks, not only after a night that built nothing (Ricky)
 - 2026-12-16 22:08 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 4 answers (Gh_stF_ssil)
+- 2026-12-17 18:00 | Nightly-backlog | backlog: built Dev requests (b)(c) REQUESTS page, Overencumbered (b) gift weight, Exhaustion HP floor; report sweep-reports/2026-12-17-1800-backlog.md; 15 min, efficiency 80
+- 2026-12-17 18:05 | main | test watcher: 1 `tests:` entry under Bugs (Nightly-backlog)
+- 2026-12-17 18:15 | Nightly-perf-etc | perf-etc: slice 8 (engine, spawndata, index, sw): nothing to measure, nothing built; report sweep-reports/2026-12-17-1815-perf-etc.md; 5 min, efficiency 85
+- 2026-12-18 08:03 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
 - 2026-12-17 18:10 | Nightly-backlog | Dev requests (b): REQUESTS page on the home menu (send, list, delete your own)
 - 2026-12-17 18:25 | Nightly-backlog | Dev requests (c): devs mark requests open/queued/complete and delete any, on the REQUESTS page
 - 2026-12-17 18:40 | Nightly-backlog | Overencumbered (b): a gifted item keeps its Weight (each); give_item passes weight (re-run campaigns.sql); a compendium copy already kept it
 - 2026-12-17 18:50 | Nightly-backlog | Exhaustion HP floor: HP lost only through a lower max HP (Exhaustion) never takes HP below 1, so losing EP alone cannot kill (Ricky answered 2026-12-16)
 - 2026-12-17 18:00 | Nightly-backlog | backlog: built Dev requests (b)(c) REQUESTS page, Overencumbered (b) gift weight, Exhaustion HP floor; report sweep-reports/2026-12-17-1800-backlog.md; 15 min, efficiency 80
+- 2026-12-17 18:15 | Nightly-perf-etc | perf-etc: slice 8 (engine, spawndata, index, sw): nothing to measure, nothing built; report sweep-reports/2026-12-17-1815-perf-etc.md; 5 min, efficiency 85
+- 2026-12-18 09:11 | v8.7 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 8.6 to 8.7; 7 parked BACKLOG entries deleted; SQL changed, re-run: supabase/campaigns.sql
+- 2026-12-18 09:20 | main (docs) | docs: docs benchmark: applied Ricky's yes on HANDOFF (versions 8.4 to 8.7, next cache)
