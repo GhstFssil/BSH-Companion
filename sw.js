@@ -1,5 +1,5 @@
 // Offline-first service worker for the app's own files. Bump CACHE when you ship changes.
-const CACHE = 'bloodsoup-v74';
+const CACHE = 'bloodsoup-v75';
 const ASSETS = [
   './',
   './index.html',
