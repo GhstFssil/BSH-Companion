@@ -235,3 +235,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-18 09:20 | main (docs) | docs: docs benchmark: applied Ricky's yes on HANDOFF (versions 8.4 to 8.7, next cache)
 - 2026-12-18 19:12 | Nightly-backlog | backlog: built Overencumbered (c) and Push; report sweep-reports/2026-12-18-1912-backlog.md; 3 min, efficiency 80
 - 2026-12-18 19:17 | main | test watcher: 2 `tests:` entries under Bugs (Nightly-backlog)
+- 2026-12-18 20:00 | Nightly-perf-etc | perf-etc: slice 9 (campaigns.sql first half) reviewed, nothing to measure, nothing built; report sweep-reports/2026-12-18-2000-perf-etc.md; 1 min, efficiency 90
