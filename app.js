@@ -311,7 +311,7 @@
     if (screen === 'forgot') { forgotWho.value = ''; if (!keepMsg) forgotMsg.textContent = ''; keepMsg = false; syncButtons(); if (matchMedia('(hover: hover)').matches) forgotWho.focus(); }
     if (screen === 'reset') { resetPass.value = resetPass2.value = ''; resetMsg.textContent = ''; syncButtons(); }
     if (screen === 'home') $('welcomeName').textContent = user.name;
-    if (screen === 'characters') { renderCharList(); refreshChars(); refreshCampaigns(); }
+    if (screen === 'characters') { renderCharList(); if (!bootFresh) refreshChars(); refreshCampaigns(); }
     if (screen === 'sheet') {
       openSheet(ch, viewOnly, book);
       $('screen-sheet').querySelector('.corner').dataset.go = book ? (book.mob ? 'compendium-' + book.comp.id : bookBack)
@@ -339,7 +339,7 @@
     if (screen === 'maps') renderMapList();
     if (screen === 'mapedit') openMapEditor();
     if (screen === 'mapview') openMapViewer();
-    if (screen === 'campaign') refreshChars().then((changed) => { if (changed && !$('screen-campaign').hidden) renderCampaignPage(); });
+    if (screen === 'campaign') (bootFresh ? Promise.resolve(false) : refreshChars()).then((changed) => { if (changed && !$('screen-campaign').hidden) renderCampaignPage(); });
     window.scrollTo(0, 0);
   }
 
@@ -476,7 +476,7 @@
   const iAmQm = (g) => { const m = myMembership(g); return !!m && m.role === 'qm'; };
   const countText = (g) => g.members.length + (g.members.length === 1 ? ' player' : ' players');
 
-  let campaignsLoaded = false, campaignsLoading = false;
+  let campaignsLoaded = false, campaignsLoading = false, bootFresh = false;
   async function refreshCampaigns() {
     if (!state.user || campaignsLoading) return;
     campaignsLoading = true;
@@ -5079,7 +5079,7 @@
   window.bshReady = (async () => {
     try {
       state.user = await backend.init();
-      if (state.user) await loadChars();
+      if (state.user) { await loadChars(); bootFresh = true; }   // the first route needn't fetch the characters again
     } catch (e) {
       state.user = null;
     }
@@ -5100,6 +5100,7 @@
       n.after(wipe);
     }
     route();
+    bootFresh = false;
     pollCampaigns();
   })();
 
