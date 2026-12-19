@@ -236,3 +236,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-18 19:12 | Nightly-backlog | backlog: built Overencumbered (c) and Push; report sweep-reports/2026-12-18-1912-backlog.md; 3 min, efficiency 80
 - 2026-12-18 19:17 | main | test watcher: 2 `tests:` entries under Bugs (Nightly-backlog)
 - 2026-12-18 20:00 | Nightly-perf-etc | perf-etc: slice 9 (campaigns.sql first half) reviewed, nothing to measure, nothing built; report sweep-reports/2026-12-18-2000-perf-etc.md; 1 min, efficiency 90
+- 2026-12-19 07:12 | Nightly-backlog | backlog: built Efficiency README note, roster.js by name, DIS from Exhaustion/Wound Tokens, Winded (b) part 1; report sweep-reports/2026-12-19-0712-backlog.md; 25 min, efficiency 70
