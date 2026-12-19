@@ -1,6 +1,6 @@
 # Nightly sweep state: backlog
 
-## Tests added by nights
+## Tests added by runs
 - tests/combo.js, a Combo Attack total equal to the DA hits; classify treats total = DA as a hit (2026-12-05-backlog)
 - tests/wa.js, Block/Parry costs 2 AP and rolls the CR dice (11+1D4), a flat CR (15) adds with no roll, 1 AP is not enough to block (2026-12-05-backlog)
 - tests/wa.js, a block that turns a hit into a miss is BLOCKED: no damage, still a hit (a Bleeding target gains a Bleed Token) (2026-12-06-backlog)
@@ -44,7 +44,7 @@
 - tests/spend.js, Push: 2 AP, no damage, says the metres pushed (2026-12-18-1912-backlog)
 - tests/spend.js, Winded: Shift costs and takes 2 AP at 0 SP (2026-12-19-0712-backlog)
 
-## Time and efficiency by nights
+## Time and efficiency by runs
 - 2026-12-12-backlog: 33 min, efficiency 60
 - 2026-12-12-run2-backlog: 1 min, efficiency 90
 - 2026-12-13-0045-backlog: 11 min, efficiency 70

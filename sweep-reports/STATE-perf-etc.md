@@ -1,9 +1,9 @@
 Next slice: 11
 
-## Tests added by nights
+## Tests added by runs
 - tests/notes.js, notes save once a minute and on hide or close, not per keystroke (2026-12-16-1000-perf-etc)
 
-## Time and efficiency by nights
+## Time and efficiency by runs
 - 2026-12-12-perf-etc: 21 min, efficiency 72
 - 2026-12-12-run2-perf-etc: 2 min, efficiency 88
 - 2026-12-13-0130-perf-etc: 4 min, efficiency 88

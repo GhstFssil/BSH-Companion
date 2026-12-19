@@ -248,3 +248,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-19 07:12 | Nightly-backlog | backlog: built Efficiency README note, roster.js by name, DIS from Exhaustion/Wound Tokens, Winded (b) part 1; report sweep-reports/2026-12-19-0712-backlog.md; 25 min, efficiency 70
 - 2026-12-19 08:00 | Nightly-perf-etc | first route after start-up skips the repeat characters fetch (2 -> 1 on #characters)
 - 2026-12-19 08:00 | Nightly-perf-etc | perf-etc: reload skips the second characters fetch (2 -> 1); SQL slice 10 nothing to change; report sweep-reports/2026-12-19-0800-perf-etc.md; 3 min, efficiency 80
+- 2026-12-19 09:54 | Sweep-perf-etc | state headings say "by runs" (the night/nightly rename; Ricky)
