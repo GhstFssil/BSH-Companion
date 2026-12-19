@@ -37,7 +37,7 @@ async function screen(devices, label, makeDev) {
   A.setv($('requestText'), '  Dice button sticks  '); A.setv($('requestKind'), 'quality');
   ok(!$('requestBtn').disabled, P('SEND on once there is text'));
   A.submit('requestForm');
-  ok(await waitFor(() => $('requestList').children.length === 1), P('the sent request is listed'));
+  ok(await waitFor(() => $('requestList').children.length === 1 && /Dice button sticks/.test($('requestList').textContent)), P('the sent request is listed'));
   const card = $('requestList').children[0];
   ok(/Quality/.test(card.textContent) && /Dice button sticks/.test(card.textContent) && $('requestText').value === '', P('card shows type and text; the field is cleared'));
   const del = [...card.querySelectorAll('button')].find((b) => /DELETE/.test(b.textContent));

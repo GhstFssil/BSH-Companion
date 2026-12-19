@@ -1,11 +1,11 @@
 # Handoff
-Last updated 2026-12-16 18:35 (version 8.6 published with the Publish button).
+Last updated 2026-12-18 09:22 (version 8.7 published with the Publish button).
 
 ## Goal
 BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supabase accounts, campaigns, encounters and NPCs. Served from `main` by the home server through the Cloudflare Tunnel (https://bsh-companion.theunassumingtavern.dev).
 
 ## Done
-- Version 8.3 published 2026-12-13 (cache `bloodsoup-v70`) and 8.1 2026-12-12: `Nightly-backlog` and `Nightly-perf-etc` merged. Version 8 published 2026-12-12 (cache `bloodsoup-v68`): the service worker revalidates with the server so Safari shows new deploys. Version 7.3 published 2026-12-12 (cache `bloodsoup-v67`): `Nightly-backlog` and `Nightly-perf-etc` merged; `campaigns.sql` must be re-run (SP back to full at encounter end). 2026-12-14 (Ricky): every sweep but the backlog tags its BACKLOG.md entries and completes its own and assigned ones first (SWEEPS.md, Your own entries first). 2026-12-16 (Ricky): when the backlog sweep has no unassigned or own entry to build, it takes the other sweeps' tasks before turning to tests (SWEEP-BACKLOG.md). Latest publish (Publish button): 2026-12-16 18:35, version 8.6 (next, Nightly-perf-etc; cache bloodsoup-v73).
+- Versions 8.4 to 8.7 published 2026-12-15 to 2026-12-18 with the Publish button (8.4 on 2026-12-15 11:36; cache `bloodsoup-v74` since). Version 8.3 published 2026-12-13 (cache `bloodsoup-v70`) and 8.1 2026-12-12: `Nightly-backlog` and `Nightly-perf-etc` merged. Version 8 published 2026-12-12 (cache `bloodsoup-v68`): the service worker revalidates with the server so Safari shows new deploys. Version 7.3 published 2026-12-12 (cache `bloodsoup-v67`): `Nightly-backlog` and `Nightly-perf-etc` merged; `campaigns.sql` must be re-run (SP back to full at encounter end). 2026-12-14 (Ricky): every sweep but the backlog tags its BACKLOG.md entries and completes its own and assigned ones first (SWEEPS.md, Your own entries first). 2026-12-16 (Ricky): when the backlog sweep has no unassigned or own entry to build, it takes the other sweeps' tasks before turning to tests (SWEEP-BACKLOG.md). Latest publish (Publish button): 2026-12-18 09:11, version 8.7 (next, Nightly-backlog, Nightly-perf-etc; cache bloodsoup-v74).
 - Version 7 published 2026-12-08 (cache `bloodsoup-v64`): Tavern server A4, "Tavern account" wording on log-in, create-account and forgot-password screens and in the guide; README note. BSH's project is now the Tavern project (Ricky ran `tavern-account.sql` and Lifebrained's tables there). No BSH database change: `campaigns.sql` need not be re-run for this.
 - Version 6.1 published 2026-12-08 (cache `bloodsoup-v63`): `Nightly-backlog` merged (nights 12-05 to 12-08; incl. d12 initiative per 0.3.1 in `campaigns.sql`). Ricky must re-run `campaigns.sql`.
 - Version 6 published 2026-12-04 (cache `bloodsoup-v62`; no database change, `campaigns.sql` need not be re-run). Only the rulebook changed.
@@ -28,7 +28,7 @@ BLOODSOUP HELL Companion: one PWA for Ricky's homemade tabletop RPG, with Supaba
 
 ## Next steps
 1. Ricky: re-run `supabase/campaigns.sql` in the Supabase SQL editor (7.3).
-2. Next whole publish is version 9, cache `bloodsoup-v71` (a `Nightly-*` merge to `main` alone adds one decimal).
+2. Next whole publish is version 9, cache `bloodsoup-v75` (a `Nightly-*` merge to `main` alone adds one decimal).
 
 ## Gotchas
 - The server has Node 22 and Python `markdown` (2026-12-15), so tests and `build_guide.py` run directly. `roster.js` fails since v8.4 (BACKLOG, Bugs). Edit `rules.js` with a script that json-decodes the `html` string, replaces exact text (assert each match count), and re-encodes with `json.dumps(ensure_ascii=True)`. Watch for inline tags (`<em>`) inside sentences. tests/rulesui.js checks the title.
