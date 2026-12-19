@@ -251,3 +251,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-19 08:00 | Nightly-perf-etc | first route after start-up skips the repeat characters fetch (2 -> 1 on #characters)
 - 2026-12-19 08:00 | Nightly-perf-etc | perf-etc: reload skips the second characters fetch (2 -> 1); SQL slice 10 nothing to change; report sweep-reports/2026-12-19-0800-perf-etc.md; 3 min, efficiency 80
 - 2026-12-19 09:39 | v8.9 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 8.7 to 8.9; 7 parked BACKLOG entries deleted; no SQL change
+- 2026-12-19 09:52 | main | Sweeps no longer say night or nightly (they run around the clock): branches Nightly-* become Sweep-*, the run script /srv/sweeps/run, BACKLOG.md "## Sweep Questions" and "## Built on sweep branches", docs reworded (Ricky)

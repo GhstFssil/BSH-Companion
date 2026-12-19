@@ -1,14 +1,14 @@
-# Nightly sweep: performance & etc.
+# Sweep: performance & etc.
 
-Tag `perf-etc`, branch `Nightly-perf-etc`, 11 slices, one a night (modeled on Poly Runner's performance sweep). Slices 1 to 10 measure the app's code and SQL for wasted work and make it lighter only where the output is provably the same; slice 11 ("etc.") reads the files no other sweep reads. Every slice is read for economy as much as for speed. The shared rules are in `SWEEPS.md`: read it first, then this file. Together with CLAUDE.md they are the whole job.
+Tag `perf-etc`, branch `Sweep-perf-etc`, 11 slices, one a run (modeled on Poly Runner's performance sweep). Slices 1 to 10 measure the app's code and SQL for wasted work and make it lighter only where the output is provably the same; slice 11 ("etc.") reads the files no other sweep reads. Every slice is read for economy as much as for speed. The shared rules are in `SWEEPS.md`: read it first, then this file. Together with CLAUDE.md they are the whole job.
 
 Never change features, the rulebook (`rules.js`) or the rules maths, looks or design: anything like that goes to Ricky (SWEEPS.md, For Ricky).
 
 ## State
-`sweep-reports/STATE-perf-etc.md` holds `Next slice: 1` (the starting value) and "Tests added by nights". Close the night by moving it on by one; after 11 comes 1.
+`sweep-reports/STATE-perf-etc.md` holds `Next slice: 1` (the starting value) and "Tests added by runs". Close the run by moving it on by one; after 11 comes 1.
 
 ## Slices
-Count lines tonight (`wc -l`); a slice by line range starts and ends on whole functions.
+Count lines this run (`wc -l`); a slice by line range starts and ends on whole functions.
 - 1 to 5. `app.js`, in five equal line ranges.
 - 6 and 7. `backend.js`, in two halves (both backends: compare each function with its twin).
 - 8. `engine.js`, `spawndata.js`, `index.html`, `sw.js`.

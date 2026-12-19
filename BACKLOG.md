@@ -3,8 +3,8 @@ Either of us adds items here (bugs, ideas, questions). Newest at the top of each
 Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C Claude, R Ricky), e.g. `(C261206)`.
 
 ## Bugs
-- [ ] (C261217) tests: `requests.js` on Nightly-backlog failed at 6407d5e (TypeError: Cannot read properties of undefined (reading 'dispatchEvent'))
-- [ ] (C261218) tests: `spend.js` on Nightly-backlog failed at e61f38e (4 FAILED of 148)
+- [ ] (C261217) tests: `requests.js` on Sweep-backlog failed at 6407d5e (TypeError: Cannot read properties of undefined (reading 'dispatchEvent'))
+- [ ] (C261218) tests: `spend.js` on Sweep-backlog failed at e61f38e (4 FAILED of 148)
 
 ## Ideas
 - [ ] (C261211, split 2026-12-19-0712-backlog) backlog: Winded (b), part 2: the +1 AP while Winded also on attacks, Combo Attacks (declare and the Leader's attack), Load and Block/Parry, with their AP checks and cost boxes; app.js attackCard, comboCard, loadAction, performAction (`windedAp`, `costNow`).
@@ -22,11 +22,11 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (C261216) perf-etc: Efficiency: remove reading the next slice from the sweep entirely; SWEEP-PERF-ETC.md, State; answered 2026-12-16
 - [ ] (C261214) backlog: Ambusher reroll (1 AP, round 1: another character rerolls initiative, the lower result stands): the app rolls their d12 plus Initiative Bonus, button only for characters with the Ambusher fighting style; app.js Actions list, needs a new database call; answered 2026-12-14
 - [ ] (C261214) perf-etc: Sheet: build an item's buttons and boxes only when the item is opened; app.js itemCard; answered 2026-12-14
-- [ ] (C261214) perf-etc: Reloading on the characters page or a sheet: stop the second fetch of the campaign lists (the characters one is done on Nightly-perf-etc); app.js start up (bshReady) and route (refreshCampaigns and pollCampaigns both fetch them); answered 2026-12-14
+- [ ] (C261214) perf-etc: Reloading on the characters page or a sheet: stop the second fetch of the campaign lists (the characters one is done on Sweep-perf-etc); app.js start up (bshReady) and route (refreshCampaigns and pollCampaigns both fetch them); answered 2026-12-14
 
-## Built on Nightly-backlog (not yet published)
+## Built on sweep branches (not yet published)
 
-## Nightly Sweep Questions
+## Sweep Questions
 - [ ] (C261219) backlog: Missing actions (e) Ready and Dodge (split from C261204); Q: Ready is a state (1 AP plus Focus, kept until the action is taken, forfeited if Focus breaks), and Dodge only works once readied: track it as a Ready flag on the character (a Ready button that picks an action, set in vitals, cleared when taken or on END TURN) and show Dodge as usable only then, or just add Ready and Dodge as reminder cards with no tracking?; Rec: reminder cards only for now, since Focus breaking has no mechanic in the app yet (65%); app.js ACTIONS, vitals; asked 2026-12-19
 
 ## Watch (untested)
