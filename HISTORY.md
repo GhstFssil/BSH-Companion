@@ -242,3 +242,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-18 19:17 | main | test watcher: 2 `tests:` entries under Bugs (Nightly-backlog)
 - 2026-12-18 20:00 | Nightly-perf-etc | perf-etc: slice 9 (campaigns.sql first half) reviewed, nothing to measure, nothing built; report sweep-reports/2026-12-18-2000-perf-etc.md; 1 min, efficiency 90
 - 2026-12-19 07:14 | Nightly-backlog | roster.js picks Actions buttons by name; cost-box list fixed for Push; tests/README note on EP (2026-12-19-0712-backlog)
+- 2026-12-19 07:14 | Nightly-backlog | Exhaustion 2+ / 3+ Wound Tokens set DIS on Skill Checks, Exhaustion 3+ on hit and defend rolls (stepper starts at DIS) (2026-12-19-0712-backlog)

@@ -1176,9 +1176,9 @@
   function skillDisText(c) {
     const wt = tokenOf(c, 'wt'), ex = BSH.compute(c).exhaustion;
     const why = [BSH.TOKENS.skillDisadvantage(wt) ? wt + ' Wound Tokens' : '', BSH.EXHAUSTION.skillDisadvantage(ex) ? 'Exhaustion ' + ex : ''].filter(Boolean);
-    return why.length ? 'You have disadvantage on Skill Checks (' + why.join(' and ') + '): tap DIS before you roll.' : '';
+    return why.length ? 'You have disadvantage on Skill Checks (' + why.join(' and ') + '): DIS is already set on the roll (it adds to any DIS you tap).' : '';
   }
-  const fightDisText = (c) => { const ex = BSH.compute(c).exhaustion; return BSH.EXHAUSTION.fightDisadvantage(ex) ? 'You have disadvantage on rolls to hit or defend (Exhaustion ' + ex + '): tap DIS before you roll.' : ''; };
+  const fightDisText = (c) => { const ex = BSH.compute(c).exhaustion; return BSH.EXHAUSTION.fightDisadvantage(ex) ? 'You have disadvantage on rolls to hit or defend (Exhaustion ' + ex + '): DIS is already set on the roll (it adds to any DIS you tap).' : ''; };
   const disLine = (text) => (text ? h('p', { class: 'note dis-note', text }) : null);
   function skillSync() {
     const i = +$('skillSel').value, wt = tokenOf(skillChar, 'wt'), res = skillRes(), m = res.skillMod[i] + checkPenalty(skillChar), ex = res.exhaustion;
@@ -1202,7 +1202,7 @@
     const off = checkPenalty(c), mods = skillRes().skillMod.map((x) => x + off);
     $('skillSel').replaceChildren(...BSH.SKILLS.map((s, i) => h('option', { value: String(i), text: s.name + '  ' + signed(mods[i]) })));
     $('skillDie').value = '';
-    skillAdv.reset();
+    skillAdv.setBase(skillDisText(c) ? -1 : 0);
     $('skillEt').replaceChildren(etStepper(c), skillAdv.el);
     skillSync();
     $('skillModal').hidden = false;
@@ -1276,9 +1276,11 @@
     return 1 + Math.floor(Math.random() * sides);
   };
   // ADV/DIS stepper next to a ROLL button. Each tap adds one advantage (ADV) or one disadvantage (DIS); they cancel.
+  // base: the disadvantage the rules already give (-1 for Exhaustion or Wound Tokens, see skillDisText / fightDisText); it is set when the stepper
+  // appears and again after every roll, and a tap still adds to it. setBase(n) changes it (the Skill Check box is reused).
   // roll(sides) rolls the extra dice for the ROLL button; the stepper resets afterwards. take() returns (and clears) the note about the last roll.
-  function advStepper() {
-    let net = 0, last = '';
+  function advStepper(base = 0) {
+    let net = base, last = '';
     const lab = h('span', { class: 'advlab', role: 'status' }), note = h('span', { class: 'advnote' });
     const sync = () => { lab.textContent = BSH.ADV.label(net); lab.classList.toggle('on', net !== 0); };
     const bump = (d) => { net = BSH.ADV.clamp(net + d); last = ''; note.textContent = ''; sync(); };
@@ -1288,9 +1290,10 @@
     sync();
     return {
       el,
-      roll(sides) { const r = BSH.ADV.roll(net, sides, rollDie); last = r.text; note.textContent = r.text; net = 0; sync(); return r.die; },
+      roll(sides) { const r = BSH.ADV.roll(net, sides, rollDie); last = r.text; note.textContent = r.text; net = base; sync(); return r.die; },
       take() { const t = last; last = ''; return t; },
-      reset() { net = 0; last = ''; note.textContent = ''; sync(); }
+      reset() { net = base; last = ''; note.textContent = ''; sync(); },
+      setBase(n) { base = n; this.reset(); }
     };
   }
   let actionBack = null;   // what BACK does on the card that is open
@@ -1640,7 +1643,7 @@
       // a CR with dice (e.g. 1+1D4): advantage and a typed number apply to its first die
       const sd = cr.pp.sides[0];
       const die = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: String(sd), step: '1', placeholder: 'd' + sd, 'aria-label': 'Your d' + sd });
-      const advB = advStepper();
+      const advB = advStepper(fightDisText(tc) ? -1 : 0);
       const blk = async (n) => {
         const advNote = advB.take();
         if (!(n >= 1 && n <= sd) || Math.floor(n) !== n) { out.textContent = 'Enter the number on your d' + sd + ' (1 to ' + sd + ').'; return; }
@@ -1675,7 +1678,7 @@
     const comboRow = myCombos.length ? h('label', { class: 'dline' }, comboBox, ' Combo Attack with ' + (((state.campChars.find((r) => r.ch.id === myCombos[0].leader) || {}).ch || {}).info || {}).name
       + ' (' + myCombos[0].skill + (myCombos[0].level ? ' CL ' + myCombos[0].level : ', no level') + '). The Leader rolls next.') : null;
     let busy = false;
-    const adv = advStepper();
+    const adv = advStepper(fightDisText(me) ? -1 : 0);
     async function go(n) {
       if (busy) return;
       const advNote = adv.take();
@@ -1748,7 +1751,7 @@
     const dreamBox = dream ? h('input', { type: 'checkbox', id: 'comboDream', 'aria-label': 'Spend 1 Explode Token to cut the cost by 1' }) : null;
     const existing = (g.encounter.combos || {})[me.id];
     let busy = false;
-    const adv = advStepper();
+    const adv = advStepper(skillDisText(me) ? -1 : 0);
     async function go(n) {
       if (busy) return;
       const advNote = adv.take();
@@ -1819,7 +1822,7 @@
     const sel = h('select', { id: 'comboWeapon', 'aria-label': 'Your attack' }, opts.map((o, i) => h('option', { value: String(i), text: o.name + (o.cost ? ' (' + o.cost + ')' : '') })));
     const die = h('input', { id: 'comboLDie', type: 'number', inputmode: 'numeric', min: '1', max: '12', step: '1', placeholder: 'd12', 'aria-label': 'Your d12' });
     let busy = false;
-    const adv = advStepper();
+    const adv = advStepper(fightDisText(lc) ? -1 : 0);
     async function go(n) {
       if (busy) return;
       const advNote = adv.take();
@@ -1941,7 +1944,7 @@
     const idx = ['Athletics', 'Fitness', 'Courage'].map((n) => BSH.SKILLS.findIndex((x) => x.name === n));
     const skill = h('select', { id: 'overSkill', 'aria-label': 'Skill' }, ...idx.map((i) => h('option', { value: String(i), text: BSH.SKILLS[i].name + '  ' + signed(res.skillMod[i] + off) })));
     const die = h('input', { id: 'overDie', type: 'number', inputmode: 'numeric', min: '1', max: '20', step: '1', placeholder: 'd20', 'aria-label': 'Your d20' });
-    const out = h('p', { class: 'skill-out', id: 'overOut', role: 'status' }), adv = advStepper();
+    const out = h('p', { class: 'skill-out', id: 'overOut', role: 'status' }), adv = advStepper(skillDisText(c) ? -1 : 0);
     let busy = false;
     async function go(n) {
       if (busy) return;

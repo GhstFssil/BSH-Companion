@@ -98,7 +98,7 @@ async function scenario(label, makeAs) {
   h3.vitals.epRemaining = Math.floor(S.w.BSH.compute(h3).stat[5] * 0.4); await bS.saveCharacter(h3);
   S.go('home'); await wait(30); S.go('campaign-' + G); await wait(300);
   S.click([...heroRow().querySelectorAll('button')].find((x) => x.textContent === 'SKILL CHECK')); await wait(50);
-  ok(/disadvantage on Skill Checks \(Exhaustion 2\): tap DIS/.test(S.$('skillModText').textContent) && /EXHAUSTION 2 · SKILL -3 · SKILL DISADV\./.test(heroRow().textContent), P('Exhaustion 2: disadvantage on Skill Checks: ' + S.$('skillModText').textContent));
+  ok(/disadvantage on Skill Checks \(Exhaustion 2\): DIS is already set/.test(S.$('skillModText').textContent) && /EXHAUSTION 2 · SKILL -3 · SKILL DISADV\./.test(heroRow().textContent), P('Exhaustion 2: disadvantage on Skill Checks: ' + S.$('skillModText').textContent));
   S.click(S.$('skillClose')); await wait(20);
   h3.vitals.epRemaining = null; await bS.saveCharacter(h3);
 
