@@ -4,6 +4,8 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 
 ## Bugs
 - [ ] (C261217) tests: `requests.js` on Nightly-backlog failed at 6407d5e (TypeError: Cannot read properties of undefined (reading 'dispatchEvent'))
+- [ ] (C261218) tests: `spend.js` on Nightly-backlog failed at e61f38e (4 FAILED of 148)
+- [ ] (C261218) tests: `roster.js` on Nightly-backlog failed at e61f38e (2 FAILED of 148)
 
 ## Ideas
 - [ ] (C261211, split 2026-12-12-backlog) backlog: Winded (b): while Winded every action costs +1 AP.
