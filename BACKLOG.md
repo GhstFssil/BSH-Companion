@@ -22,9 +22,10 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (C261216) perf-etc: Efficiency: remove reading the next slice from the sweep entirely; SWEEP-PERF-ETC.md, State; answered 2026-12-16
 - [ ] (C261214) backlog: Ambusher reroll (1 AP, round 1: another character rerolls initiative, the lower result stands): the app rolls their d12 plus Initiative Bonus, button only for characters with the Ambusher fighting style; app.js Actions list, needs a new database call; answered 2026-12-14
 - [ ] (C261214) perf-etc: Sheet: build an item's buttons and boxes only when the item is opened; app.js itemCard; answered 2026-12-14
-- [ ] (C261214) perf-etc: Reloading on the characters page or a sheet: stop the second fetch of the campaign lists (and of characters); app.js start up (bshReady) and route; answered 2026-12-14
+- [ ] (C261214) perf-etc: Reloading on the characters page or a sheet: stop the second fetch of the campaign lists (the characters one is done on Nightly-perf-etc); app.js start up (bshReady) and route (refreshCampaigns and pollCampaigns both fetch them); answered 2026-12-14
 
 ## Built on Nightly-backlog (not yet published)
+- [x] (C261214) perf-etc: reload on the characters page: no second characters fetch (2 -> 1); on Nightly-perf-etc; roster.js, notes.js
 - [x] (C261216) backlog: Disadvantage from Exhaustion (2+) or 3+ Wound Tokens on Skill Checks, Exhaustion 3+ on hit and defend rolls: the app sets DIS itself; on Nightly-backlog; tests/batch4.js, tests/wa.js
 - [x] (C261216) backlog: Efficiency: tests/README.md note that a low EP is Exhaustion; on Nightly-backlog
 - [x] (C261214) backlog: Efficiency: tests/roster.js picks Actions buttons by name; on Nightly-backlog; tests/roster.js
