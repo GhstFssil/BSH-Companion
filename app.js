@@ -1168,15 +1168,17 @@
   let skillChar = null;
   const skillAdv = advStepper();
   function skillRes() { return BSH.compute(skillChar); }
+  // Overencumbered (carried weight over CC): the sheet and the Jump card say what it costs.
+  const encumbText = (r) => !r.encumbrance ? '' : 'Overencumbered (carrying ' + fmt(r.carried) + ' of ' + fmt(r.stat[11]) + '): RD is halved, no Jump or Dodge' + (r.encumbrance === 2 ? ', and every Aggregate Stat but EP and CC is cut 10% more' : '') + '.';
   // What Wound Tokens and Exhaustion take off a Skill Check's modifier.
   function checkPenalty(c) { return BSH.TOKENS.skillMod(tokenOf(c, 'wt')) + BSH.EXHAUSTION.skillMod(BSH.compute(c).exhaustion); }
   // Disadvantage is the player's to apply (DIS): these say why. Exhaustion 2+ or 3+ Wound Tokens on Skill Checks, Exhaustion 3+ on hit and defend rolls.
   function skillDisText(c) {
     const wt = tokenOf(c, 'wt'), ex = BSH.compute(c).exhaustion;
     const why = [BSH.TOKENS.skillDisadvantage(wt) ? wt + ' Wound Tokens' : '', BSH.EXHAUSTION.skillDisadvantage(ex) ? 'Exhaustion ' + ex : ''].filter(Boolean);
-    return why.length ? 'You have disadvantage on Skill Checks (' + why.join(' and ') + '): tap DIS before you roll.' : '';
+    return why.length ? 'You have disadvantage on Skill Checks (' + why.join(' and ') + '): DIS is already set on the roll (it adds to any DIS you tap).' : '';
   }
-  const fightDisText = (c) => { const ex = BSH.compute(c).exhaustion; return BSH.EXHAUSTION.fightDisadvantage(ex) ? 'You have disadvantage on rolls to hit or defend (Exhaustion ' + ex + '): tap DIS before you roll.' : ''; };
+  const fightDisText = (c) => { const ex = BSH.compute(c).exhaustion; return BSH.EXHAUSTION.fightDisadvantage(ex) ? 'You have disadvantage on rolls to hit or defend (Exhaustion ' + ex + '): DIS is already set on the roll (it adds to any DIS you tap).' : ''; };
   const disLine = (text) => (text ? h('p', { class: 'note dis-note', text }) : null);
   function skillSync() {
     const i = +$('skillSel').value, wt = tokenOf(skillChar, 'wt'), res = skillRes(), m = res.skillMod[i] + checkPenalty(skillChar), ex = res.exhaustion;
@@ -1200,7 +1202,7 @@
     const off = checkPenalty(c), mods = skillRes().skillMod.map((x) => x + off);
     $('skillSel').replaceChildren(...BSH.SKILLS.map((s, i) => h('option', { value: String(i), text: s.name + '  ' + signed(mods[i]) })));
     $('skillDie').value = '';
-    skillAdv.reset();
+    skillAdv.setBase(skillDisText(c) ? -1 : 0);
     $('skillEt').replaceChildren(etStepper(c), skillAdv.el);
     skillSync();
     $('skillModal').hidden = false;
@@ -1220,7 +1222,7 @@
     { name: 'Half Movement', desc: 'Run up to half your RD, rounded up.', cost: '2 AP + 2 SP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
     { name: 'Shift', desc: 'Move 1 m in a direction of your choice.', cost: '1 AP' },
     { name: 'Jump', desc: 'Leap up to 1/4 of your RD horizontally or 1/8 vertically. To jump farther, make an Athletics check, CL 10, +5 for each additional meter; if you fail, you land short or fall.', cost: '2 AP + 2 SP',
-      refs: (st) => [['1/4 RD', fmt(st[2] / 4)], ['1/8 RD', fmt(st[2] / 8)]] },
+      refs: (st, c) => c && BSH.compute(c).encumbrance ? [['Overencumbered', 'You cannot Jump']] : [['1/4 RD', fmt(st[2] / 4)], ['1/8 RD', fmt(st[2] / 8)]] },
     { name: 'Swim', desc: 'Move through water, up to half your RD. In rough water the QM may call for an Athletics check.', cost: '2 AP + 4 SP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
     { name: 'Climb', desc: 'Move along a climbable surface, up to half your RD. On a difficult surface the QM may call for an Athletics or Acrobatics check; if you fail, you fall.', cost: '2 AP + 4 SP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
     { name: 'Stand from Prone', desc: 'End the Prone condition.', cost: '3 AP' },
@@ -1234,6 +1236,8 @@
     { name: 'Prepare Spellbook', desc: 'Equip a Spellbook and turn it to the Keyrune, enabling yourself to cast Spells from it.', cost: '3 AP' },
     { name: 'Skill Check', desc: 'Attempt something creative (catch a thrown item, wrestle an opponent, search a crowd). Make a Skill Check against the CL your QM sets; the QM may ask for more AP or other costs.', cost: '3 AP' },
     { name: 'Reaction', desc: 'Use an Action to interrupt another Action. The Action must be Readied, or be useable as a Reaction.' },
+    { name: 'Push', attack: true, push: true, power: '', desc: 'An Unarmed Attack against a target that, instead of damage on a hit, moves the target away from you by your WC - the target\'s WC + 10% of your BP metres (never less than 0).', cost: '2 AP',
+      refs: (st) => [['Your WC', fmt(st[10])], ['10% of BP', fmt(st[8] / 10)], ['Push (target WC 0)', fmt(Math.max(0, r2(st[10] + st[8] / 10))) + ' m']] },
     { name: 'Rest', card: true }
   ];
   let actionChar = null, actionMine = false;
@@ -1272,9 +1276,11 @@
     return 1 + Math.floor(Math.random() * sides);
   };
   // ADV/DIS stepper next to a ROLL button. Each tap adds one advantage (ADV) or one disadvantage (DIS); they cancel.
+  // base: the disadvantage the rules already give (-1 for Exhaustion or Wound Tokens, see skillDisText / fightDisText); it is set when the stepper
+  // appears and again after every roll, and a tap still adds to it. setBase(n) changes it (the Skill Check box is reused).
   // roll(sides) rolls the extra dice for the ROLL button; the stepper resets afterwards. take() returns (and clears) the note about the last roll.
-  function advStepper() {
-    let net = 0, last = '';
+  function advStepper(base = 0) {
+    let net = base, last = '';
     const lab = h('span', { class: 'advlab', role: 'status' }), note = h('span', { class: 'advnote' });
     const sync = () => { lab.textContent = BSH.ADV.label(net); lab.classList.toggle('on', net !== 0); };
     const bump = (d) => { net = BSH.ADV.clamp(net + d); last = ''; note.textContent = ''; sync(); };
@@ -1284,9 +1290,10 @@
     sync();
     return {
       el,
-      roll(sides) { const r = BSH.ADV.roll(net, sides, rollDie); last = r.text; note.textContent = r.text; net = 0; sync(); return r.die; },
+      roll(sides) { const r = BSH.ADV.roll(net, sides, rollDie); last = r.text; note.textContent = r.text; net = base; sync(); return r.die; },
       take() { const t = last; last = ''; return t; },
-      reset() { net = 0; last = ''; note.textContent = ''; sync(); }
+      reset() { net = base; last = ''; note.textContent = ''; sync(); },
+      setBase(n) { base = n; this.reset(); }
     };
   }
   let actionBack = null;   // what BACK does on the card that is open
@@ -1636,7 +1643,7 @@
       // a CR with dice (e.g. 1+1D4): advantage and a typed number apply to its first die
       const sd = cr.pp.sides[0];
       const die = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: String(sd), step: '1', placeholder: 'd' + sd, 'aria-label': 'Your d' + sd });
-      const advB = advStepper();
+      const advB = advStepper(fightDisText(tc) ? -1 : 0);
       const blk = async (n) => {
         const advNote = advB.take();
         if (!(n >= 1 && n <= sd) || Math.floor(n) !== n) { out.textContent = 'Enter the number on your d' + sd + ' (1 to ' + sd + ').'; return; }
@@ -1671,7 +1678,7 @@
     const comboRow = myCombos.length ? h('label', { class: 'dline' }, comboBox, ' Combo Attack with ' + (((state.campChars.find((r) => r.ch.id === myCombos[0].leader) || {}).ch || {}).info || {}).name
       + ' (' + myCombos[0].skill + (myCombos[0].level ? ' CL ' + myCombos[0].level : ', no level') + '). The Leader rolls next.') : null;
     let busy = false;
-    const adv = advStepper();
+    const adv = advStepper(fightDisText(me) ? -1 : 0);
     async function go(n) {
       if (busy) return;
       const advNote = adv.take();
@@ -1697,9 +1704,9 @@
         const combo = comboBox.checked && myCombos[0] ? myCombos[0] : null;
         if (combo && tr.ch.id === combo.leader) { out.textContent = 'Pick a target other than the Leader.'; return; }
         await undoMark(mc, a.name + ' on ' + tn, [tr.ch.id].concat(combo ? [combo.leader] : []));
-        if ((canDef || combo) && pw) {
+        if ((canDef || combo) && pw && !a.push) {
           // the target can block or parry (or this is a Combo Attack): their device answers, then the result comes back here
-          if (m && !(paid && sm)) await performAction({ name: a.name, cost: a.cost }, true);
+          if (m && !(paid && sm)) await performAction({ name: a.name, cost: a.cost, noWinded: true }, true);
           if (a.weaponUid) await fireWeapon(mc, a.weaponUid);
           const id = await backend.startAttack(mc.id, tr.ch.id, total, pw.total, mine, combo ? combo.leader : null);
           out.textContent = mine + '. ' + (combo ? 'Waiting for the Leader to roll their attack, then ' + tn + ' answers...' : 'Waiting for ' + tn + ' to block, parry or take it (the QM can skip the block)...');
@@ -1707,11 +1714,16 @@
           atkWatch = { campaignId: mc.campaignId, attackId: id, out, rollBtn, goBtn, die, sel };
           return;
         }
-        if (m && !(paid && sm)) await performAction({ name: a.name, cost: a.cost }, true);
+        if (m && !(paid && sm)) await performAction({ name: a.name, cost: a.cost, noWinded: true }, true);
         if (a.weaponUid) await fireWeapon(mc, a.weaponUid);
         const kind = BSH.COMBAT.classify(total, da);
         if (kind === 'critfail') { showRoll(out, 'CRITICAL MISS', line + 'CRITICAL MISS. You recover 2 less AP at the start of your next turn.'); const own = findChar(mc.id); if (own) { own.vitals = Object.assign({}, own.vitals, { apPenalty: 2 }); queueSave(own); } return; }
         if (!(total >= da)) { showRoll(out, 'MISS', line + 'MISS.'); return; }
+        if (a.push) {   // a Push moves the target instead of hurting it: WC - target's WC + 10% of BP metres, never below 0 (Ricky, 2026-12-18)
+          const wcI = ix('WC'), bpI = ix('BP'), dist = Math.max(0, r2(st[wcI] - ts[wcI] + st[bpI] / 10));
+          showRoll(out, 'PUSHED ' + fmt(dist) + ' M', line + (kind === 'crit' ? 'CRITICAL HIT. ' : 'HIT. ') + tn + ' is pushed ' + fmt(dist) + ' m away from you (WC ' + fmt(st[wcI]) + ' - ' + fmt(ts[wcI]) + ' + 10% of BP ' + fmt(st[bpI]) + '). No damage.');
+          return;
+        }
         if (!pw) { showRoll(out, 'HIT', line + 'HIT, but this weapon\'s Attack Dmg ("' + (a.power || '') + '") is not a formula the app can work out. Apply the damage by hand.'); return; }
         const dmg = BSH.COMBAT.damage(pw.total, ac, kind === 'crit');
         if (dmg > 0) await backend.dealDamage(mc.id, tr.ch.id, dmg);
@@ -1739,7 +1751,7 @@
     const dreamBox = dream ? h('input', { type: 'checkbox', id: 'comboDream', 'aria-label': 'Spend 1 Explode Token to cut the cost by 1' }) : null;
     const existing = (g.encounter.combos || {})[me.id];
     let busy = false;
-    const adv = advStepper();
+    const adv = advStepper(skillDisText(me) ? -1 : 0);
     async function go(n) {
       if (busy) return;
       const advNote = adv.take();
@@ -1762,7 +1774,7 @@
         await undoMark(mc, 'Combo Attack', [f.ch.id]);
         await backend.setCombo(mc.id, f.ch.id, skill.value, level, total, text);
         if (wantDream) await etSave(mc, etHeld(mc) - 1);
-        await performAction({ name: 'Combo Attack', cost: fmt(cost) + ' AP' }, true);
+        await performAction({ name: 'Combo Attack', cost: fmt(cost) + ' AP', noWinded: true }, true);
         const b = BSH.COMBO.bonus(skill.value, BSH.COMBO.column(level));
         showRoll(out, level ? 'CL ' + level : 'BELOW CL 10', text + (level ? '. Level reached: CL ' + level + (b ? ' (' + b.t + ')' : '') : '. Below CL 10: no bonus') + '. ' + fname + ' can make the Combo Attack on their turn; it ends when your next turn begins.');
         try { renderCampaignPage(); } catch (e) { /* page not open */ }
@@ -1810,7 +1822,7 @@
     const sel = h('select', { id: 'comboWeapon', 'aria-label': 'Your attack' }, opts.map((o, i) => h('option', { value: String(i), text: o.name + (o.cost ? ' (' + o.cost + ')' : '') })));
     const die = h('input', { id: 'comboLDie', type: 'number', inputmode: 'numeric', min: '1', max: '12', step: '1', placeholder: 'd12', 'aria-label': 'Your d12' });
     let busy = false;
-    const adv = advStepper();
+    const adv = advStepper(fightDisText(lc) ? -1 : 0);
     async function go(n) {
       if (busy) return;
       const advNote = adv.take();
@@ -1902,8 +1914,11 @@
   // Spending: cost strings look like "3 AP" / "2 SP" / "3 AP + 2 SP"; each matching "remaining" box on the sheet goes down by its amount
   const costParts = (s) => { const ps = String(s || '').split('+').map((x) => /^\s*(\d+(?:\.\d+)?)\s*(AP|SP)\s*$/.exec(x)); return ps.every(Boolean) ? ps.map((m) => ({ key: m[2], n: Number(m[1]) })) : null; };
   // marked: the undo step is already taken; spPaid: an overspend check settled the SP part (SP is 0). Returns true once spent.
+  // Winded (Rules 0.3.1): at 0 SP (SP is blank outside encounters) every action costs +1 AP. a.noWinded: the caller adds it itself (attacks, Combo, Load: later parts of the item).
+  const windedAp = (c) => { const v = c && c.vitals ? c.vitals.spRemaining : null; return v !== null && v !== undefined && v !== '' && Number(v) <= 0 ? 1 : 0; };
+  const costNow = (a, c) => { const ps = costParts(a.cost); return ps && !a.noWinded && windedAp(c) && ps.some((p) => p.key === 'AP') ? ps.map((p) => fmt(p.n + (p.key === 'AP' ? 1 : 0)) + ' ' + p.key).join(' + ') : a.cost; };
   async function performAction(a, marked, spPaid) {
-    const c = actionCh(), parts = costParts(a.cost);
+    const c = actionCh(), parts = costParts(costNow(a, c));
     if (!parts || !actionEncounter()) return false;
     const res = BSH.compute(c), dbl = BSH.TOKENS.flags(tokenOf(c, 'bt')).spDouble ? 2 : 1;   // 20+ BT doubles SP costs
     const spend = parts.filter((p) => !(spPaid && p.key === 'SP')).map((p) => ({ key: p.key, amount: p.n * (p.key === 'SP' ? dbl : 1), now: vitalNow(c, res, p.key) }));
@@ -1932,7 +1947,7 @@
     const idx = ['Athletics', 'Fitness', 'Courage'].map((n) => BSH.SKILLS.findIndex((x) => x.name === n));
     const skill = h('select', { id: 'overSkill', 'aria-label': 'Skill' }, ...idx.map((i) => h('option', { value: String(i), text: BSH.SKILLS[i].name + '  ' + signed(res.skillMod[i] + off) })));
     const die = h('input', { id: 'overDie', type: 'number', inputmode: 'numeric', min: '1', max: '20', step: '1', placeholder: 'd20', 'aria-label': 'Your d20' });
-    const out = h('p', { class: 'skill-out', id: 'overOut', role: 'status' }), adv = advStepper();
+    const out = h('p', { class: 'skill-out', id: 'overOut', role: 'status' }), adv = advStepper(skillDisText(c) ? -1 : 0);
     let busy = false;
     async function go(n) {
       if (busy) return;
@@ -2033,7 +2048,7 @@
         showActionCard(a.name, [a.desc, a.cost ? 'Cost: ' + a.cost : a.note ? 'Cost: ' + a.note : null, ...(a.refs ? a.refs(st, actionCh()).map(([l, v]) => l + ': ' + v) : [])]
           .filter(Boolean).map((t) => h('span', { class: 'dline', text: t })), showActionList);
       } }),
-      a.cost ? (canAct ? h('button', { class: 'acost', type: 'button', text: a.cost, 'aria-label': 'Perform ' + a.name + ' for ' + a.cost, onclick: () => (a.attack ? attackCard(a) : a.combo ? comboCard(a) : a.load ? loadAction(a) : performAction(a)) })
+      a.cost ? (canAct ? h('button', { class: 'acost', type: 'button', text: a.attack || a.combo || a.load ? a.cost : costNow(a, actionCh()), 'aria-label': 'Perform ' + a.name + ' for ' + (a.attack || a.combo || a.load ? a.cost : costNow(a, actionCh())), onclick: () => (a.attack ? attackCard(a) : a.combo ? comboCard(a) : a.load ? loadAction(a) : performAction(a)) })
                        : h('span', { class: 'acost', text: a.cost })) : a.tag ? h('span', { class: 'acost', text: a.tag }) : null)));
     if (live) kids.push(h('p', { class: 'skill-out', id: 'actionFeedback', role: 'status', text: actionFeedback }));
     $('actionsList').replaceChildren(...kids);
@@ -4387,6 +4402,7 @@
         field('Wound Tokens (WT)', numIn('vitals.wt', 'Wound Tokens')),
         h('label', { class: 'chk' }, bind(h('input', { type: 'checkbox', 'aria-label': 'Bleeding' }), 'vitals.bleeding', 'check'), h('span', { text: 'Bleeding (a Bleed Token each turn and each hit)' }))),
       h('p', { class: 'hint', text: 'Every 20 BT and every WT cuts all Aggregate Stats by 10%. 20+ BT doubles SP costs, 50+ stuns, 100+ incapacitates. 2+ WT is -3 on Skill Checks, 3+ WT is disadvantage on them.' }),
+      out('encumb', 'hint', 'p'),
       sec('Aggregate stats'),
       h('div', { class: 'stats2' },
         h('div', { class: 'statcol' }, statHead(), ...rows.slice(0, half)),
@@ -4963,6 +4979,7 @@
     if (cur.hpIn && document.activeElement !== cur.hpIn) cur.hpIn.value = fmt(r.hpRemaining);
     set('hpTot', fmt(r.stat[0]));
     set('capAvail', fmt(r.capacityAvailable)); set('capTot', fmt(r.stat[11]));
+    set('encumb', encumbText(r)); if (o.encumb) o.encumb.hidden = !r.encumbrance;
     set('apTot', fmt(r.stat[4])); set('spTot', fmt(r.stat[1])); set('epTot', fmt(r.stat[5]));
     if (cur.apIn) cur.apIn.placeholder = fmt(r.stat[4]);
     if (cur.spIn) cur.spIn.placeholder = fmt(r.stat[1]);

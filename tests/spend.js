@@ -38,6 +38,10 @@ async function scenario(label, makeAs) {
   openActions(S, 'Samwise');
   ok(!!S.$('actionAp') && S.$('actionAp').textContent === String(AP) && S.$('actionSp').textContent === String(SP), P('AP / SP Remaining boxes at the top: ' + S.$('actionAp').textContent + ' / ' + S.$('actionSp').textContent));
   ok(costs(S).slice(0, 7).every((e) => e.tagName === 'BUTTON'), P('cost boxes are buttons for the owner'));
+  // Winded (b): at 0 SP every action costs +1 AP (Shift 1 AP shows and takes 2 AP)
+  ok(await until(async () => (await stored(bS, sam.id)).vitals.spRemaining === 0 && costs(S)[2] && costs(S)[2].textContent === '2 AP'), P('Winded: the Shift cost box says 2 AP: ' + (costs(S)[2] || {}).textContent));
+  { const ap0 = Number(S.$('actionAp').textContent); S.click(costs(S)[2]);
+    ok(await until(() => S.$('actionAp').textContent === String(ap0 - 2) && /Action Performed: Shift \(-2 AP\)/.test(S.$('actionFeedback').textContent)), P('Winded: Shift took 2 AP: ' + S.$('actionFeedback').textContent)); }
   // Critical Initiative (Rules 0.3.1): 5 or more above the next highest gives +3 AP in round 1 (15 vs 11: none; 15 vs 10: yes)
   S.click(S.$('actionsClose')); await bR.setInitiative(G, ava.id, 10, 0); await kick(S); openActions(S, 'Samwise');
   ok(await until(() => S.$('actionAp') && S.$('actionAp').textContent === String(AP + 3)), P('Critical Initiative: AP box ' + AP + ' + 3 in round 1: ' + (S.$('actionAp') || {}).textContent));
@@ -134,6 +138,14 @@ async function scenario(label, makeAs) {
   ok(await until(() => !!S.$('atkTarget') && /Cost: 3 AP/.test(S.$('actionDesc').textContent)), P('Improvised Weapon Attack opens the attack card'));
   S.$('atkDie').value = '1'; S.click([...S.$('actionDesc').querySelectorAll('button')].find((b) => /MY ROLL/.test(b.textContent)));
   ok(await until(async () => (await stored(bS, sam.id)).vitals.apRemaining === 6), P('an Improvised Weapon Attack costs 3 AP: ' + S.$('atkOut').textContent));
+  // Push: a 2 AP Unarmed Attack that moves the target instead of dealing damage (WC - target's WC + 10% of BP metres, never below 0)
+  await bS.setVital(sam.id, 'apRemaining', 9); await kick(S); S.click(S.$('actionsClose')); openActions(S, 'Samwise');
+  ok(await until(async () => { await kick(S); openActions(S, 'Samwise'); return S.$('actionAp').textContent === '9' && !!perform('Push'); }), P('Push is in the Actions list at 2 AP'));
+  S.click(perform('Push'));
+  ok(await until(() => !!S.$('atkTarget') && /Cost: 2 AP/.test(S.$('actionDesc').textContent)), P('Push opens the attack card'));
+  S.$('atkDie').value = '12'; S.click([...S.$('actionDesc').querySelectorAll('button')].find((b) => /MY ROLL/.test(b.textContent)));
+  ok(await until(async () => (await stored(bS, sam.id)).vitals.apRemaining === 7), P('a Push costs 2 AP: ' + S.$('atkOut').textContent));
+  ok(/pushed \d+(\.\d+)? m away/.test(S.$('atkOut').textContent) && /No damage/.test(S.$('atkOut').textContent), P('a hit pushes the target and says no damage: ' + S.$('atkOut').textContent));
   S.click(S.$('actionsClose')); openActions(S, 'Samwise');
   // Movement with 1 SP: the check (CL 10); a pass and a fail both spend its 3 AP too
   await bS.setVital(sam.id, 'spRemaining', 1); await bS.setVital(sam.id, 'apRemaining', 6); await kick(S);

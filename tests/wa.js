@@ -122,9 +122,9 @@ async function scenario(label, makeAs) {
   { const av = await stored(bV, ava.id), hurt = av.vitals.damage; av.vitals.damage = 0; av.vitals.epRemaining = 1; await bV.saveCharacter(av);
     const tired = await stored(bS, sam.id); tired.vitals.epRemaining = 1; await bS.saveCharacter(tired); for (const A of [R, S, V]) await kick(A);
     await startAtk(12);
-    ok(/disadvantage on rolls to hit or defend \(Exhaustion 3\): tap DIS/.test(S.$('actionDesc').textContent), P('attack card: Exhaustion 3 disadvantage'));
+    ok(/disadvantage on rolls to hit or defend \(Exhaustion 3\): DIS is already set/.test(S.$('actionDesc').textContent), P('attack card: Exhaustion 3 disadvantage'));
     await kick(V); await until(() => !V.$('defendModal').hidden);
-    ok(/disadvantage on rolls to hit or defend \(Exhaustion 3\): tap DIS/.test(V.$('defendBody').textContent), P('block prompt: Exhaustion 3 disadvantage'));
+    ok(/disadvantage on rolls to hit or defend \(Exhaustion 3\): DIS is already set/.test(V.$('defendBody').textContent), P('block prompt: Exhaustion 3 disadvantage'));
     V.click([...V.$('defendBody').querySelectorAll('button')].find((b) => /TAKE IT/.test(b.textContent))); await wait(500);
     const back = await stored(bV, ava.id); back.vitals.damage = hurt; back.vitals.epRemaining = null; await bV.saveCharacter(back);
     const me = await stored(bS, sam.id); me.vitals.epRemaining = null; await bS.saveCharacter(me); await bS.setVital(sam.id, 'apRemaining', 10); for (const A of [R, S, V]) await kick(A); }

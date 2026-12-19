@@ -109,6 +109,16 @@
 
   /* ---------- Calculation ---------- */
 
+  // What the character carries: each item's weight x its quantity (a weapon's weight is the number in its properties); a mob's loot is not carried.
+  function carriedWeight(ch) {
+    return ((ch && ch.items) || []).reduce((t, it) => {
+      if (!it || it.loot) return t;
+      const w = it.weapon ? parseFloat(it.weaponProps && it.weaponProps.weight) : Number(it.weight);
+      const q = it.qty == null || it.qty === '' ? 1 : Number(it.qty);
+      return Number.isFinite(w) && w > 0 && Number.isFinite(q) && q > 0 ? t + w * q : t;
+    }, 0);
+  }
+
   function compute(ch) {
     const talents = arr(ch.talents, 9), totemT = arr(ch.totemTalents, 9), buffT = arr(ch.buffTalents, 9);
     const prof = arr(ch.prof, 36), totemP = arr(ch.totemProf, 36), skillBuff = arr(ch.skillBuff, 36);
@@ -158,7 +168,17 @@
     // Max EP is the stat without that cut, and EP itself is not cut (the levels are measured against it).
     const maxEp = statAt(5, tokenCut);
     const exhaustion = EXHAUSTION.level(v.epRemaining == null ? maxEp : num(v.epRemaining), maxEp);
-    const stat = statHelper.map((h, i) => i === 5 ? maxEp : statAt(i, 1 - (1 - tokenCut) * (1 - EXHAUSTION.cut(exhaustion))));
+    const cutAll = 1 - (1 - tokenCut) * (1 - EXHAUSTION.cut(exhaustion));
+    const stat = statHelper.map((h, i) => i === 5 ? maxEp : statAt(i, cutAll));
+    // Overencumbered (Ricky, 2026-12-18): carried weight (items x quantity, weapons' weights, plus the Equipment weight box) over CC halves RD;
+    // at 2x CC every Aggregate Stat but EP and CC loses 10% more (multiplying). CC is measured with the token and Exhaustion cuts only.
+    const carried = carriedWeight(ch) + num(v.equipWeight);
+    const cc = stat[11];
+    const encumbrance = !(cc > 0) || !(carried > cc) ? 0 : carried >= cc * 2 ? 2 : 1;
+    if (encumbrance) statHelper.forEach((h, i) => {
+      if (encumbrance === 2 && i !== 5 && i !== 11) stat[i] = statAt(i, 1 - (1 - cutAll) * 0.9);
+      if (i === 2) stat[i] = mob ? round(stat[i] / 2) : stat[i] / 2;
+    });
 
     const subLevels = [];
     const classLevels = CLASSES.map((c) => {
@@ -171,7 +191,7 @@
     // HP that Exhaustion alone takes off (max HP cut while damage stays) never takes a character below 1 HP (Ricky, 2026-12-16)
     const hpNoExhaustion = statAt(0, tokenCut) + num(v.tempHp) - num(v.damage);
     const hpRemaining = Math.max(hpTotal + num(v.tempHp) - num(v.damage), Math.min(hpNoExhaustion, 1));
-    const capacityAvailable = stat[11] - num(v.equipWeight);
+    const capacityAvailable = stat[11] - carried;
 
     return {
       helper, skillMod, base, statHelper, stat,
@@ -179,7 +199,7 @@
       talentLevel: talents.reduce((t, x) => t + x, 0),
       profLevel: prof.reduce((t, x) => t + x, 0),
       skillLevel: helper.reduce((t, x) => t + x, 0),
-      hpRemaining, capacityAvailable, itemBuffs: ib, tokenCut, exhaustion
+      hpRemaining, capacityAvailable, itemBuffs: ib, tokenCut, exhaustion, carried, encumbrance
     };
   }
 
@@ -353,5 +373,5 @@
   const diedFromHp = (c) => !!c && !(c.info && c.info.alive === false) && num(c.vitals && c.vitals.damage) > 0 && compute(c).hpRemaining <= 0;
   const isDead = (c) => !!c && ((c.info && c.info.alive === false) || diedFromHp(c));
 
-  return { TALENTS, SKILLS, STATS, CLASSES, DEFAULT_TALENT, blankCharacter, compute, itemBuffs, round, ET, COMBAT, COMBO, ADV, TOKENS, EXHAUSTION, diedFromHp, isDead };
+  return { TALENTS, SKILLS, STATS, CLASSES, DEFAULT_TALENT, blankCharacter, compute, carriedWeight, itemBuffs, round, ET, COMBAT, COMBO, ADV, TOKENS, EXHAUSTION, diedFromHp, isDead };
 });

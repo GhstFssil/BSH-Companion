@@ -235,6 +235,15 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-18 09:20 | main (docs) | docs: docs benchmark: applied Ricky's yes on HANDOFF (versions 8.4 to 8.7, next cache)
 - 2026-12-18 19:12 | Nightly-backlog | backlog: built Overencumbered (c) and Push; report sweep-reports/2026-12-18-1912-backlog.md; 3 min, efficiency 80
 - 2026-12-18 19:17 | main | test watcher: 2 `tests:` entries under Bugs (Nightly-backlog)
+- 2026-12-18 19:20 | Nightly-backlog | Overencumbered (c): carried weight (items x qty, weapons, Equipment weight) over CC halves RD and rules out Jump; 2x CC cuts every stat but EP and CC 10% more; sheet notice (backlog: Overencumbered)
+- 2026-12-18 19:20 | Nightly-backlog | Actions list: Push, a 2 AP Unarmed Attack that shows the metres pushed (WC - target WC + 10% BP, min 0) instead of damage (backlog: Missing actions d)
+- 2026-12-18 19:12 | Nightly-backlog | backlog: built Overencumbered (c) and Push; report sweep-reports/2026-12-18-1912-backlog.md; 3 min, efficiency 80
+- 2026-12-18 19:12 | Nightly-backlog | backlog: built Overencumbered (c) and Push; report sweep-reports/2026-12-18-1912-backlog.md; 3 min, efficiency 80
+- 2026-12-18 19:17 | main | test watcher: 2 `tests:` entries under Bugs (Nightly-backlog)
 - 2026-12-18 20:00 | Nightly-perf-etc | perf-etc: slice 9 (campaigns.sql first half) reviewed, nothing to measure, nothing built; report sweep-reports/2026-12-18-2000-perf-etc.md; 1 min, efficiency 90
 - 2026-12-19 07:12 | Nightly-backlog | backlog: built Efficiency README note, roster.js by name, DIS from Exhaustion/Wound Tokens, Winded (b) part 1; report sweep-reports/2026-12-19-0712-backlog.md; 25 min, efficiency 70
 - 2026-12-19 08:00 | Nightly-perf-etc | perf-etc: reload skips the second characters fetch (2 -> 1); SQL slice 10 nothing to change; report sweep-reports/2026-12-19-0800-perf-etc.md; 3 min, efficiency 80
+- 2026-12-19 07:14 | Nightly-backlog | roster.js picks Actions buttons by name; cost-box list fixed for Push; tests/README note on EP (2026-12-19-0712-backlog)
+- 2026-12-19 07:14 | Nightly-backlog | Exhaustion 2+ / 3+ Wound Tokens set DIS on Skill Checks, Exhaustion 3+ on hit and defend rolls (stepper starts at DIS) (2026-12-19-0712-backlog)
+- 2026-12-19 07:15 | Nightly-backlog | Winded (b), first part: plain Actions-list actions cost +1 AP at 0 SP (2026-12-19-0712-backlog)
+- 2026-12-19 07:12 | Nightly-backlog | backlog: built Efficiency README note, roster.js by name, DIS from Exhaustion/Wound Tokens, Winded (b) part 1; report sweep-reports/2026-12-19-0712-backlog.md; 25 min, efficiency 70
