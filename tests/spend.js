@@ -134,6 +134,14 @@ async function scenario(label, makeAs) {
   ok(await until(() => !!S.$('atkTarget') && /Cost: 3 AP/.test(S.$('actionDesc').textContent)), P('Improvised Weapon Attack opens the attack card'));
   S.$('atkDie').value = '1'; S.click([...S.$('actionDesc').querySelectorAll('button')].find((b) => /MY ROLL/.test(b.textContent)));
   ok(await until(async () => (await stored(bS, sam.id)).vitals.apRemaining === 6), P('an Improvised Weapon Attack costs 3 AP: ' + S.$('atkOut').textContent));
+  // Push: a 2 AP Unarmed Attack that moves the target instead of dealing damage (WC - target's WC + 10% of BP metres, never below 0)
+  await bS.setVital(sam.id, 'apRemaining', 9); await kick(S); S.click(S.$('actionsClose')); openActions(S, 'Samwise');
+  ok(await until(async () => { await kick(S); openActions(S, 'Samwise'); return S.$('actionAp').textContent === '9' && !!perform('Push'); }), P('Push is in the Actions list at 2 AP'));
+  S.click(perform('Push'));
+  ok(await until(() => !!S.$('atkTarget') && /Cost: 2 AP/.test(S.$('actionDesc').textContent)), P('Push opens the attack card'));
+  S.$('atkDie').value = '12'; S.click([...S.$('actionDesc').querySelectorAll('button')].find((b) => /MY ROLL/.test(b.textContent)));
+  ok(await until(async () => (await stored(bS, sam.id)).vitals.apRemaining === 7), P('a Push costs 2 AP: ' + S.$('atkOut').textContent));
+  ok(/pushed \d+(\.\d+)? m away/.test(S.$('atkOut').textContent) && /No damage/.test(S.$('atkOut').textContent), P('a hit pushes the target and says no damage: ' + S.$('atkOut').textContent));
   S.click(S.$('actionsClose')); openActions(S, 'Samwise');
   // Movement with 1 SP: the check (CL 10); a pass and a fail both spend its 3 AP too
   await bS.setVital(sam.id, 'spRemaining', 1); await bS.setVital(sam.id, 'apRemaining', 6); await kick(S);

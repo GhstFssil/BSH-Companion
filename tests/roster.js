@@ -92,7 +92,7 @@ async function scenario(label, makeAs) {
   { const ab = [...rowOf(S, 'Alpha').querySelectorAll('button')].map((b) => b.textContent);
     ok(ab.indexOf('ACTIONS') === ab.indexOf('SKILL CHECK') + 1, P('ACTIONS button sits next to SKILL CHECK'));
     S.click([...rowOf(S, 'Alpha').querySelectorAll('button')].find((b) => b.textContent === 'ACTIONS'));
-    ok(!S.$('actionsModal').hidden && [...S.$('actionsList').querySelectorAll('button')].map((b) => b.textContent).join('|') === 'Movement|Half Movement|Shift|Jump|Swim|Climb|Stand from Prone|Unarmed Strike|Improvised Weapon Attack|Combo Attack|Block/Parry|Equip|Draw/Swap Weapon|Prepare Spellbook|Skill Check|Reaction|Rest', P('actions card lists the 17 actions'));
+    ok(!S.$('actionsModal').hidden && [...S.$('actionsList').querySelectorAll('button')].map((b) => b.textContent).join('|') === 'Movement|Half Movement|Shift|Jump|Swim|Climb|Stand from Prone|Unarmed Strike|Improvised Weapon Attack|Combo Attack|Block/Parry|Equip|Draw/Swap Weapon|Prepare Spellbook|Skill Check|Reaction|Push|Rest', P('actions card lists the 18 actions'));
     const rd = S.w.BSH.compute((await bS.listCharacters()).find((x) => x.id === alpha.id)).stat[2];
     { const cb = [...S.$('actionsList').querySelectorAll('.arow')].map((r) => (r.querySelector('.acost') || {}).textContent || '-').join('|'); ok(cb === '3 AP + 2 SP|2 AP + 2 SP|1 AP|2 AP + 2 SP|2 AP + 4 SP|2 AP + 4 SP|3 AP|2 AP|3 AP|3 AP|2 AP|2 AP|2 AP|3 AP|3 AP|-|-', P('cost boxes beside each action: ' + cb)); }
     S.click(S.$('actionsList').querySelectorAll('button')[0]);
