@@ -4,12 +4,12 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 
 ## Bugs
 - [ ] (C261217) tests: `requests.js` on Nightly-backlog failed at 6407d5e (TypeError: Cannot read properties of undefined (reading 'dispatchEvent'))
+- [ ] (C261218) tests: `spend.js` on Nightly-backlog failed at e61f38e (4 FAILED of 148)
+- [ ] (C261218) tests: `roster.js` on Nightly-backlog failed at e61f38e (2 FAILED of 148)
 
 ## Ideas
-- [ ] (C261204, split 2026-12-15-0500-backlog) backlog: Overencumbered (c): weight x quantity of carried items (not loot) plus weapon weights vs CC: RD halved, 10% at double CC, no Jump/Dodge; shown on the sheet.
 - [ ] (C261211, split 2026-12-12-backlog) backlog: Winded (b): while Winded every action costs +1 AP.
 - [ ] (C261211, split 2026-12-12-backlog) backlog: Winded (c): while Winded an action that normally costs SP costs no SP but double its AP +1, plus the Ath/Fit/Cou check (CL SP cost x5).
-- [ ] (C261204, split 2026-12-14-1000-backlog) backlog: Missing actions (d): Push (an Unarmed Attack that moves the target (your WC) - (target's WC) + 10% of your BP metres instead of damage).
 - [ ] (C261204, split 2026-12-14-1000-backlog) backlog: Missing actions (e): Ready (1 AP + Focus) and Dodge (readied, used as a Reaction).
 - [ ] (C261204) backlog: Attack options: extra AP = +10% SA, extra SP = +10% BP; move-and-attack (higher AP cost, SA -20% of RD, BP +20% of RD).
 - [ ] (C261204) backlog: Skill checks: Assist flow (CL 10 + target's mod, half modifier rounded, adv/-3/disadv), result tier label, passive values (+5 / +10 on guard), Contested Check compare.
@@ -30,12 +30,10 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 - [ ] (C261214) perf-etc: Reloading on the characters page or a sheet: stop the second fetch of the campaign lists (and of characters); app.js start up (bshReady) and route; answered 2026-12-14
 
 ## Built on Nightly-backlog (not yet published)
+- [x] (C261204) backlog: Overencumbered (c): carried weight vs CC halves RD, 10% off every stat but EP and CC at 2x CC, sheet notice, no Jump; built from Ricky's answer of 2026-12-18; on Nightly-backlog; tests/bleed.js
+- [x] (C261204) backlog: Missing actions (d) Push: 2 AP Unarmed Attack showing the metres pushed, min 0, no damage; built from Ricky's answer of 2026-12-18; on Nightly-backlog; tests/spend.js, tests/roster.js
 
 ## Nightly Sweep Questions
-- [ ] (C261217) backlog: Overencumbered (c): weight x quantity of carried items plus weapon weights vs CC; the item says RD halved, 10% at double CC (10% of what?), no Jump/Dodge; Q: what does the 10% at double CC cut, and is "weight vs CC" the ratio carried / CC with halved RD above 1x?; Rec: 10% off every Aggregate Stat at 2x CC, RD halved above 1x CC (55%); engine.js compute, app.js sheet; asked 2026-12-17
-  - A (Ricky, 2026-12-18): 10% off every Aggregate Stat at 2x CC, RD halved above 1x CC
-- [ ] (C261217) backlog: Missing actions (d) Push: an Unarmed Attack that moves the target (your WC - target's WC + 10% of your BP) metres instead of damage; Q: is the distance never below 0, and does a Push still use the normal hit roll and AC?; Rec: yes to both, minimum 0 m (65%); app.js Actions list; asked 2026-12-17
-  - A (Ricky, 2026-12-18): Minimum of 0 m, but it does not subtract target's AC.
 
 ## Watch (untested)
 _none_
