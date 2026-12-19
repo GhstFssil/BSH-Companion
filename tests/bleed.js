@@ -31,4 +31,11 @@ ok(Math.abs(B.compute(c).stat[0] - hp0 * 1.1 * 0.8) < 1e-6, 'token cut stacks wi
   ok(Math.abs(L({ epRemaining: ep * 0.5 }).stat[5] - ep) < 1e-9, 'max EP itself is not cut (the levels are measured against it)');
   ok(Math.abs(L({ epRemaining: ep * 0.39, bt: 20, wt: 1 }).stat[0] - hp * 0.6 * 0.8) < 1e-6, 'Exhaustion multiplies with the token cut (Rules 0.3.1)');
   ok(B.EXHAUSTION.level(5, 0) === 0, 'no max EP, no Exhaustion'); }
+{ // Overencumbered (Ricky, 2026-12-18): carried weight (items x qty, weapons' weights, Equipment weight) over CC halves RD; at 2x CC every stat but EP and CC loses 10% more
+  const e = B.blankCharacter(), m = B.compute(e), cc = m.stat[11], rd = m.stat[2], hp = m.stat[0], L = (w, extra) => { e.items = [{ name: 'Rock', qty: 1, weight: w }].concat(extra || []); e.vitals = {}; return B.compute(e); };
+  ok(m.encumbrance === 0 && L(cc).encumbrance === 0 && Math.abs(L(cc).stat[2] - rd) < 1e-9, 'at exactly CC you are not Overencumbered');
+  ok(L(cc + 1).encumbrance === 1 && Math.abs(L(cc + 1).stat[2] - rd / 2) < 1e-9 && Math.abs(L(cc + 1).stat[0] - hp) < 1e-9, 'over CC: RD halved, other stats untouched');
+  const d = L(cc * 2); ok(d.encumbrance === 2 && Math.abs(d.stat[2] - rd * 0.9 / 2) < 1e-9 && Math.abs(d.stat[0] - hp * 0.9) < 1e-9 && Math.abs(d.stat[5] - m.stat[5]) < 1e-9 && Math.abs(d.stat[11] - cc) < 1e-9, 'at 2x CC: every stat but EP and CC loses 10%, RD also halved');
+  ok(L(1, [{ name: 'Pack', qty: 3, weight: 2 }, { name: 'Sword', qty: 2, weapon: true, weaponProps: { weight: '4 lb' } }, { name: 'Loot', qty: 9, weight: 99, loot: true }]).carried === 15, 'carried = weight x quantity, a weapon\'s weight is its number, loot is not carried');
+  e.items = []; e.vitals = { equipWeight: cc + 5 }; ok(B.compute(e).encumbrance === 1 && Math.abs(B.compute(e).capacityAvailable + 5) < 1e-9, 'the Equipment weight box counts too; available capacity goes negative'); }
 console.log(bad ? bad + ' FAILED of ' + n : 'ALL ' + n + ' PASSED');

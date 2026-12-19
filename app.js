@@ -1168,6 +1168,8 @@
   let skillChar = null;
   const skillAdv = advStepper();
   function skillRes() { return BSH.compute(skillChar); }
+  // Overencumbered (carried weight over CC): the sheet and the Jump card say what it costs.
+  const encumbText = (r) => !r.encumbrance ? '' : 'Overencumbered (carrying ' + fmt(r.carried) + ' of ' + fmt(r.stat[11]) + '): RD is halved, no Jump or Dodge' + (r.encumbrance === 2 ? ', and every Aggregate Stat but EP and CC is cut 10% more' : '') + '.';
   // What Wound Tokens and Exhaustion take off a Skill Check's modifier.
   function checkPenalty(c) { return BSH.TOKENS.skillMod(tokenOf(c, 'wt')) + BSH.EXHAUSTION.skillMod(BSH.compute(c).exhaustion); }
   // Disadvantage is the player's to apply (DIS): these say why. Exhaustion 2+ or 3+ Wound Tokens on Skill Checks, Exhaustion 3+ on hit and defend rolls.
@@ -1220,7 +1222,7 @@
     { name: 'Half Movement', desc: 'Run up to half your RD, rounded up.', cost: '2 AP + 2 SP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
     { name: 'Shift', desc: 'Move 1 m in a direction of your choice.', cost: '1 AP' },
     { name: 'Jump', desc: 'Leap up to 1/4 of your RD horizontally or 1/8 vertically. To jump farther, make an Athletics check, CL 10, +5 for each additional meter; if you fail, you land short or fall.', cost: '2 AP + 2 SP',
-      refs: (st) => [['1/4 RD', fmt(st[2] / 4)], ['1/8 RD', fmt(st[2] / 8)]] },
+      refs: (st, c) => c && BSH.compute(c).encumbrance ? [['Overencumbered', 'You cannot Jump']] : [['1/4 RD', fmt(st[2] / 4)], ['1/8 RD', fmt(st[2] / 8)]] },
     { name: 'Swim', desc: 'Move through water, up to half your RD. In rough water the QM may call for an Athletics check.', cost: '2 AP + 4 SP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
     { name: 'Climb', desc: 'Move along a climbable surface, up to half your RD. On a difficult surface the QM may call for an Athletics or Acrobatics check; if you fail, you fall.', cost: '2 AP + 4 SP', refs: (st) => [['1/2 RD', String(Math.ceil(st[2] / 2))]] },
     { name: 'Stand from Prone', desc: 'End the Prone condition.', cost: '3 AP' },
@@ -1234,6 +1236,8 @@
     { name: 'Prepare Spellbook', desc: 'Equip a Spellbook and turn it to the Keyrune, enabling yourself to cast Spells from it.', cost: '3 AP' },
     { name: 'Skill Check', desc: 'Attempt something creative (catch a thrown item, wrestle an opponent, search a crowd). Make a Skill Check against the CL your QM sets; the QM may ask for more AP or other costs.', cost: '3 AP' },
     { name: 'Reaction', desc: 'Use an Action to interrupt another Action. The Action must be Readied, or be useable as a Reaction.' },
+    { name: 'Push', attack: true, push: true, power: '', desc: 'An Unarmed Attack against a target that, instead of damage on a hit, moves the target away from you by your WC - the target\'s WC + 10% of your BP metres (never less than 0).', cost: '2 AP',
+      refs: (st) => [['Your WC', fmt(st[10])], ['10% of BP', fmt(st[8] / 10)], ['Push (target WC 0)', fmt(Math.max(0, r2(st[10] + st[8] / 10))) + ' m']] },
     { name: 'Rest', card: true }
   ];
   let actionChar = null, actionMine = false;
@@ -1697,7 +1701,7 @@
         const combo = comboBox.checked && myCombos[0] ? myCombos[0] : null;
         if (combo && tr.ch.id === combo.leader) { out.textContent = 'Pick a target other than the Leader.'; return; }
         await undoMark(mc, a.name + ' on ' + tn, [tr.ch.id].concat(combo ? [combo.leader] : []));
-        if ((canDef || combo) && pw) {
+        if ((canDef || combo) && pw && !a.push) {
           // the target can block or parry (or this is a Combo Attack): their device answers, then the result comes back here
           if (m && !(paid && sm)) await performAction({ name: a.name, cost: a.cost }, true);
           if (a.weaponUid) await fireWeapon(mc, a.weaponUid);
@@ -1712,6 +1716,11 @@
         const kind = BSH.COMBAT.classify(total, da);
         if (kind === 'critfail') { showRoll(out, 'CRITICAL MISS', line + 'CRITICAL MISS. You recover 2 less AP at the start of your next turn.'); const own = findChar(mc.id); if (own) { own.vitals = Object.assign({}, own.vitals, { apPenalty: 2 }); queueSave(own); } return; }
         if (!(total >= da)) { showRoll(out, 'MISS', line + 'MISS.'); return; }
+        if (a.push) {   // a Push moves the target instead of hurting it: WC - target's WC + 10% of BP metres, never below 0 (Ricky, 2026-12-18)
+          const wcI = ix('WC'), bpI = ix('BP'), dist = Math.max(0, r2(st[wcI] - ts[wcI] + st[bpI] / 10));
+          showRoll(out, 'PUSHED ' + fmt(dist) + ' M', line + (kind === 'crit' ? 'CRITICAL HIT. ' : 'HIT. ') + tn + ' is pushed ' + fmt(dist) + ' m away from you (WC ' + fmt(st[wcI]) + ' - ' + fmt(ts[wcI]) + ' + 10% of BP ' + fmt(st[bpI]) + '). No damage.');
+          return;
+        }
         if (!pw) { showRoll(out, 'HIT', line + 'HIT, but this weapon\'s Attack Dmg ("' + (a.power || '') + '") is not a formula the app can work out. Apply the damage by hand.'); return; }
         const dmg = BSH.COMBAT.damage(pw.total, ac, kind === 'crit');
         if (dmg > 0) await backend.dealDamage(mc.id, tr.ch.id, dmg);
@@ -4387,6 +4396,7 @@
         field('Wound Tokens (WT)', numIn('vitals.wt', 'Wound Tokens')),
         h('label', { class: 'chk' }, bind(h('input', { type: 'checkbox', 'aria-label': 'Bleeding' }), 'vitals.bleeding', 'check'), h('span', { text: 'Bleeding (a Bleed Token each turn and each hit)' }))),
       h('p', { class: 'hint', text: 'Every 20 BT and every WT cuts all Aggregate Stats by 10%. 20+ BT doubles SP costs, 50+ stuns, 100+ incapacitates. 2+ WT is -3 on Skill Checks, 3+ WT is disadvantage on them.' }),
+      out('encumb', 'hint', 'p'),
       sec('Aggregate stats'),
       h('div', { class: 'stats2' },
         h('div', { class: 'statcol' }, statHead(), ...rows.slice(0, half)),
@@ -4963,6 +4973,7 @@
     if (cur.hpIn && document.activeElement !== cur.hpIn) cur.hpIn.value = fmt(r.hpRemaining);
     set('hpTot', fmt(r.stat[0]));
     set('capAvail', fmt(r.capacityAvailable)); set('capTot', fmt(r.stat[11]));
+    set('encumb', encumbText(r)); if (o.encumb) o.encumb.hidden = !r.encumbrance;
     set('apTot', fmt(r.stat[4])); set('spTot', fmt(r.stat[1])); set('epTot', fmt(r.stat[5]));
     if (cur.apIn) cur.apIn.placeholder = fmt(r.stat[4]);
     if (cur.spIn) cur.spIn.placeholder = fmt(r.stat[1]);
