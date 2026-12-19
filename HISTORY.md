@@ -238,3 +238,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-18 19:20 | Nightly-backlog | Overencumbered (c): carried weight (items x qty, weapons, Equipment weight) over CC halves RD and rules out Jump; 2x CC cuts every stat but EP and CC 10% more; sheet notice (backlog: Overencumbered)
 - 2026-12-18 19:20 | Nightly-backlog | Actions list: Push, a 2 AP Unarmed Attack that shows the metres pushed (WC - target WC + 10% BP, min 0) instead of damage (backlog: Missing actions d)
 - 2026-12-18 19:12 | Nightly-backlog | backlog: built Overencumbered (c) and Push; report sweep-reports/2026-12-18-1912-backlog.md; 3 min, efficiency 80
+- 2026-12-18 20:00 | Nightly-perf-etc | perf-etc: slice 9 (campaigns.sql first half) reviewed, nothing to measure, nothing built; report sweep-reports/2026-12-18-2000-perf-etc.md; 1 min, efficiency 90
